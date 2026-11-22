@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { Platform } from "@/db/schema";
+import { PLATFORM_LABEL } from "@/lib/problems";
 
 /**
  * Ma'lumot eskirgan bo'lsa, sahifa ochilganda fon rejimida sinxronlaydi.
@@ -10,6 +12,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 export function SyncStatus({ stale, hasHandles, lastSynced }: { stale: boolean; hasHandles: boolean; lastSynced: string }) {
   const router = useRouter();
   const [state, setState] = useState<"idle" | "syncing" | "error">("idle");
+  const [failed, setFailed] = useState<string[]>([]);
   const started = useRef(false);
 
   const run = useCallback(
@@ -18,9 +21,14 @@ export function SyncStatus({ stale, hasHandles, lastSynced }: { stale: boolean; 
       try {
         const res = await fetch("/api/sync", { method: "POST", body: JSON.stringify({ force }) });
         if (!res.ok) throw new Error();
-        setState("idle");
+        // Bitta platforma ishlamasa ham javob 200 bo'ladi — qaysilari xato berganini ko'rsatamiz.
+        const report = (await res.json()) as { platforms?: { platform: Platform; ok: boolean }[] };
+        const bad = (report.platforms ?? []).filter((p) => !p.ok).map((p) => PLATFORM_LABEL[p.platform]);
+        setFailed(bad);
+        setState(bad.length ? "error" : "idle");
         router.refresh();
       } catch {
+        setFailed([]);
         setState("error");
       }
     },
@@ -45,7 +53,9 @@ export function SyncStatus({ stale, hasHandles, lastSynced }: { stale: boolean; 
   return (
     <div className="flex items-center gap-3 text-sm text-muted">
       <span>
-        {state === "syncing" ? "Sinxronlanmoqda…" : state === "error" ? "Sinxronlashda xato" : `Oxirgi yangilanish: ${lastSynced}`}
+        {state === "syncing" ? "Sinxronlanmoqda…" : state === "error"
+            ? `Sinxronlashda xato${failed.length ? ` (${failed.join(", ")}) — birozdan keyin qayta urinib ko'ring` : ""}`
+            : `Oxirgi yangilanish: ${lastSynced}`}
       </span>
       <button
         type="button"

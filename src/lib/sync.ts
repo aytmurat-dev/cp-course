@@ -8,6 +8,8 @@ import type { SolvedEntry } from "./judges/types";
 export const STALE_AFTER_MS = 10 * 60 * 1000;
 /** Ketma-ket qayta sinxronlashdan himoya. */
 const MIN_INTERVAL_MS = 60 * 1000;
+/** Biror platforma xato bersa, shuncha vaqtdan keyin qayta uriniladi (10 daqiqa emas). */
+const RETRY_AFTER_MS = 2 * 60 * 1000;
 
 export function isStale(lastSyncedAt: Date | null) {
   return !lastSyncedAt || Date.now() - lastSyncedAt.getTime() > STALE_AFTER_MS;
@@ -72,15 +74,27 @@ export async function syncUser(userId: number, { force = false } = {}): Promise<
       }
     }),
   );
+  // Xato bo'lsa, "yangilangan" deb qoldirmaymiz: sahifa 2 daqiqadan keyin qayta urinadi.
+  if (results.some((r) => !r.ok)) {
+    await db
+      .update(users)
+      .set({ lastSyncedAt: new Date(Date.now() - STALE_AFTER_MS + RETRY_AFTER_MS) })
+      .where(eq(users.id, userId));
+  }
   return { platforms: results };
 }
 
-/** Cron uchun: handle'i bor barcha o'quvchilarni ketma-ket sinxronlaydi. */
-export async function syncAll(deadline: number) {
+/**
+ * Handle'i bor o'quvchilarni ketma-ket sinxronlaydi: cron uchun hammasini,
+ * admin sahifasi uchun (staleOnly) faqat ma'lumoti eskirganlarini.
+ */
+export async function syncAll(deadline: number, { staleOnly = false } = {}) {
+  const staleBefore = new Date(Date.now() - STALE_AFTER_MS);
   const rows = await db
     .selectDistinct({ id: handles.userId, last: users.lastSyncedAt })
     .from(handles)
     .innerJoin(users, eq(users.id, handles.userId))
+    .where(staleOnly ? or(isNull(users.lastSyncedAt), lt(users.lastSyncedAt, staleBefore)) : undefined)
     .orderBy(sql`${users.lastSyncedAt} asc nulls first`);
   let done = 0;
   for (const r of rows) {

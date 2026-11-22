@@ -13,10 +13,12 @@ import * as codeforces from "@/lib/judges/codeforces";
 import { getCourse, getProblemsBySlug, type CourseChapter, type CourseTopic, type Difficulty, type Problem } from "@/lib/content";
 import { getUserHandles } from "@/lib/handles";
 import { getUserSolves } from "@/lib/progress";
+import { isStale, syncUser } from "@/lib/sync";
 import { adminSyncStudent, adminUnlinkHandle, deleteStudent } from "../../actions";
 import { ResetPassword } from "./reset-password";
 
 export const metadata: Metadata = { title: "O'quvchi" };
+export const maxDuration = 60;
 
 type Ctx = { problems: Map<string, Problem[]>; solved: Map<string, Date> };
 
@@ -46,6 +48,13 @@ export default async function StudentPage({ params }: PageProps<"/admin/students
   if (!Number.isInteger(id)) notFound();
   const [student] = await db.select().from(users).where(and(eq(users.id, id), eq(users.role, "student")));
   if (!student) notFound();
+
+  // Ma'lumot eskirgan bo'lsa, ko'rsatishdan oldin yangilaymiz; platforma sekin bo'lsa 8 soniyadan ortiq kutmaymiz.
+  if (isStale(student.lastSyncedAt)) {
+    await Promise.race([syncUser(id), new Promise((done) => setTimeout(done, 8000))]);
+    const [fresh] = await db.select({ at: users.lastSyncedAt }).from(users).where(eq(users.id, id));
+    student.lastSyncedAt = fresh.at;
+  }
 
   const [linked, allSolves, problemsBySlug] = await Promise.all([getUserHandles(id), getUserSolves(id), getProblemsBySlug()]);
   const parts = getCourse();

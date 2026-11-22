@@ -1,17 +1,24 @@
 import { asc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { after } from "next/server";
 import { db, handles, users } from "@/db";
 import { formatDate, PlatformBadge, ProgressBar } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { getProblemCount } from "@/lib/content";
 import { getCourseSolveCounts } from "@/lib/progress";
+import { syncAll } from "@/lib/sync";
 import { CreateStudentForm } from "./create-student-form";
 
 export const metadata: Metadata = { title: "Admin" };
+export const maxDuration = 60;
+
+// O'quvchi saytga kirmasa ham natijalari eskirmasin: eskirganlarini fon rejimida yangilaymiz.
+const syncStaleStudents = () => syncAll(Date.now() + 50_000, { staleOnly: true });
 
 export default async function AdminPage() {
   await requireAdmin();
+  after(syncStaleStudents);
   const [students, allHandles, counts, total] = await Promise.all([
     db.select().from(users).where(eq(users.role, "student")).orderBy(asc(users.name)),
     db.select().from(handles),

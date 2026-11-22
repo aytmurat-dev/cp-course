@@ -52,29 +52,34 @@ export async function checkVerification(handle: string, challenge: string, since
 
 const PAGE_SIZE = 100;
 const MAX_PAGES = 50;
+// Urinish tekshirilayotganda undan keyingisi avval "qabul qilinishi" mumkin — shuncha orqaga qaraymiz.
+const OVERLAP_SEC = 2 * 24 * 3600;
 
 /**
  * "Qabul qilindi" urinishlar (API ularni yangisidan eskisiga qaytaradi).
- * cursor — oxirgi ko'rilgan urinish id'si: keyingi safar faqat yangilari yuklanadi.
+ * cursor — oxirgi ko'rilgan AC vaqti (epoch soniya): keyingi safar faqat undan 2 kun oldingacha yuklanadi.
  */
 export async function fetchSolved(handle: string, cursor: number | null): Promise<FetchResult> {
   const solved: SolvedEntry[] = [];
-  let maxId = cursor ?? 0;
+  const stopBefore = cursor ? cursor - OVERLAP_SEC : 0;
+  let newest = cursor ?? 0;
   for (let page = 1; page <= MAX_PAGES; page++) {
     const qs = new URLSearchParams({ username: handle, verdict: String(ACCEPTED), pageSize: String(PAGE_SIZE), page: String(page) });
     const res = await fetchJson<KepPage<KepAttempt>>(`${API}/attempts/?${qs}`);
     let reachedSeen = false;
     for (const a of res.data) {
-      if (cursor && a.id <= cursor) {
+      const at = new Date(a.created);
+      const sec = Math.floor(at.getTime() / 1000);
+      if (sec < stopBefore) {
         reachedSeen = true;
         break;
       }
-      maxId = Math.max(maxId, a.id);
-      if (a.verdict === ACCEPTED) solved.push({ key: `kep:${a.problemId}`, at: new Date(a.created) });
+      newest = Math.max(newest, sec);
+      if (a.verdict === ACCEPTED) solved.push({ key: `kep:${a.problemId}`, at });
     }
     if (reachedSeen || page >= res.pagesCount) break;
   }
-  return { solved, cursor: maxId || null };
+  return { solved, cursor: newest || null };
 }
 
 /** Kep qiyinligi 1–7: 1–3 oson, 4–5 o'rta, 6–7 qiyin. */
