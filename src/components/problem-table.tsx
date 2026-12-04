@@ -1,4 +1,5 @@
 import type { Problem } from "@/db/schema";
+import { TranslateButton } from "./translate-button";
 import { DifficultyLabel, formatDate, PlatformBadge, SolvedIcon } from "./ui";
 
 type Props = {
@@ -27,6 +28,9 @@ export function ProblemTable({ problems, solved, bare, showSolvedAt, numbers }: 
             <th className="py-3 pr-4 font-bold">Platforma</th>
             <th className="py-3 pr-4 font-bold">Qiyinlik</th>
             {showSolvedAt && <th className="py-3 pr-4 font-bold">Yechilgan</th>}
+            <th className="py-3 pr-4">
+              <span className="sr-only">Tarjima</span>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -54,6 +58,9 @@ export function ProblemTable({ problems, solved, bare, showSolvedAt, numbers }: 
                   <DifficultyLabel difficulty={p.difficulty} rating={p.rating ?? undefined} />
                 </td>
                 {showSolvedAt && <td className="whitespace-nowrap py-3 pr-4 text-sm text-muted">{at ? formatDate(at) : "—"}</td>}
+                <td className="py-3 pr-4">
+                  <TranslateButton problem={p} />
+                </td>
               </tr>
             );
           })}

@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import type { Problem } from "@/db/schema";
 import { SubmitButton } from "@/components/submit-button";
+import { TranslateButton } from "@/components/translate-button";
 import { Button, DifficultyLabel, Field, FormError, FormSuccess, PlatformBadge } from "@/components/ui";
 import { addProblem, deleteProblem, moveProblem, updateProblem, type ProblemFormState } from "./actions";
 
@@ -41,6 +42,7 @@ export function AdminProblems({ slug, problems }: { slug: string; problems: Prob
                     <DifficultyLabel difficulty={p.difficulty} rating={p.rating ?? undefined} />
                   </span>
                   <div className="flex items-center gap-1">
+                    <TranslateButton problem={p} />
                     <MoveButton id={p.id} dir="up" disabled={i === 0} />
                     <MoveButton id={p.id} dir="down" disabled={i === problems.length - 1} />
                     <Button type="button" variant="ghost" className="px-2.5 py-1.5" onClick={() => setEditing(p.id)}>

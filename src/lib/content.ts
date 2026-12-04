@@ -1,9 +1,9 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
-import { asc } from "drizzle-orm";
+import { asc, eq, getTableColumns, isNotNull } from "drizzle-orm";
 import { cache } from "react";
-import { db, topicProblems, type Problem } from "@/db";
+import { db, problemTranslations, topicProblems, type Problem } from "@/db";
 import { flattenCourse, parseCourse, type CourseTopic } from "./course-parser";
 import { parseTopic, type TopicContent } from "./topic-parser";
 
@@ -38,7 +38,11 @@ export function getCourseTopic(slug: string) {
 
 /** Barcha mavzular masalalari: slug → tartiblangan ro'yxat (bitta so'rov ichida keshlanadi). */
 export const getProblemsBySlug = cache(async () => {
-  const rows = await db.select().from(topicProblems).orderBy(asc(topicProblems.topicSlug), asc(topicProblems.position));
+  const rows = await db
+    .select({ ...getTableColumns(topicProblems), translated: isNotNull(problemTranslations.problemKey).mapWith(Boolean) })
+    .from(topicProblems)
+    .leftJoin(problemTranslations, eq(problemTranslations.problemKey, topicProblems.problemKey))
+    .orderBy(asc(topicProblems.topicSlug), asc(topicProblems.position));
   const map = new Map<string, Problem[]>();
   for (const r of rows) {
     if (!map.has(r.topicSlug)) map.set(r.topicSlug, []);

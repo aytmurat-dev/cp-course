@@ -99,7 +99,13 @@ export const topicProblems = pgTable(
   ],
 );
 
+/** Masala shartining o'zbekcha tarjimasi (Markdown). Repo ochiq bo'lgani uchun matn faylda emas, bazada. */
+export const problemTranslations = pgTable("problem_translations", {
+  problemKey: text("problem_key").primaryKey(),
+  body: text("body").notNull(),
+});
+
 export type User = typeof users.$inferSelect;
-export type Problem = typeof topicProblems.$inferSelect;
+export type Problem = typeof topicProblems.$inferSelect & { translated: boolean };
 export type Handle = typeof handles.$inferSelect;
 export type Verification = typeof verifications.$inferSelect;
