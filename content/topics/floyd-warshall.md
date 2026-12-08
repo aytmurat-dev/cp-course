@@ -231,7 +231,7 @@ Namunada $1\to4$ uchun `1 2 3 4`, $3\to2$ uchun `3 4 2`. Jadval qo'shimcha $O(n^
 
 ### Manfiy sikllar
 
-Manfiy sikl yo'qligi kafolatlanmagan bo'lsa ham algoritm ishlaydi, faqat `dist` ning ma'nosi o'zgaradi. Oxirida `dist[i][i] < 0` bo'lsa, $i$ dan o'ziga manfiy yopiq yo'l bor, ya'ni $i$ qandaydir manfiy sikl ustida yotadi ($i$ dan chiqib, sikl bo'ylab aylanib, $i$ ga qaytish mumkin). $i$ dan $j$ ga eng qisqa yo'l $-\infty$ bo'ladi, agar shunday $k$ bo'lsa: $i\to k$ va $k\to j$ yo'llari bor va `dist[k][k] < 0`. Bundan tashqari, qiymatlarni $-$INF dan pastga tushirmaslik kerak (pastdagi ogohlantirishga qarang):
+Manfiy sikl yo'qligi kafolatlanmagan bo'lsa ham algoritm ishlaydi, faqat `dist` ning ma'nosi o'zgaradi. Oxirida `dist[i][i] < 0` bo'lsa, $i$ dan o'ziga manfiy yopiq yo'l bor, ya'ni $i$ dan biror manfiy siklga borib, uni aylanib, yana $i$ ga qaytish mumkin. $i$ dan $j$ ga eng qisqa yo'l $-\infty$ bo'ladi, agar shunday $k$ bo'lsa: $i\to k$ va $k\to j$ yo'llari bor va `dist[k][k] < 0`. Bundan tashqari, qiymatlarni $-$INF dan pastga tushirmaslik kerak (pastdagi ogohlantirishga qarang):
 
 ```cpp
 // asosiy sikldagi yangilash o'rniga:
