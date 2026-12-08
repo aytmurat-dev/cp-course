@@ -186,7 +186,7 @@ Qolgan qirralar ham yaxshilamaydi. BFS 6 dan boshlanadi va $6\to5$, $6\to7$ qirr
 Ko'pi bilan $n-1$ ta asosiy davra va bitta tekshiruv davrasi, har birida $m$ ta qirra: vaqt **$O(nm)$**, eng katta chegarada $2500\cdot5000=1{,}25\cdot10^7$ ta tekshiruv. BFS yana $O(n+m)$. Xotira **$O(n+m)$**: 5000 ta qirra va bir necha $n$ uzunlikli massiv — 1 MB ga ham yetmaydi. Biz tuzgan eng yomon testda (yetib boriladigan manfiy sikl, erta to'xtash ishlamaydi) dastur 0,03 soniya ishladi.
 
 > [!TIP]
-> Vaznlar manfiy bo'lmasa, Deykstra'ni tanlang. $n=m=2\cdot10^5$ da Bellman–Ford $nm=4\cdot10^{10}$ ta tekshiruv qiladi, Deykstra esa taxminan $7\cdot10^6$ amal.
+> Vaznlar manfiy bo'lmasa, Deykstrani tanlang. $n=m=2\cdot10^5$ da Bellman–Ford $nm=4\cdot10^{10}$ ta tekshiruv qiladi, Deykstra esa taxminan $7\cdot10^6$ amal.
 
 ## Variantlar
 

@@ -159,7 +159,7 @@ Bu bo'limdagi kodlar to'liq dastur emas, parchalar. `n`, `adj` (va `indeg`) asos
 
 ### Leksikografik eng kichik tartib
 
-Ba'zan javob yagona bo'lishi uchun "leksikografik eng kichik" tartib so'raladi. Leksikografik tartib — "To'liq qidiruv: permutatsiyalar va qism to'plamlar" darsidagi lug'aviy tartib: ikki tartibning birinchi farq qilgan o'rnida kichik son turgani kichik. Navbat o'rniga **ustuvor navbat (priority queue)** olamiz: C++ dagi `priority_queue` da `push` element qo'shadi, `top` eng ustuvor elementni qaytaradi, `pop` uni olib tashlaydi, har bir amal $O(\log n)$. Odatda tepada eng katta element turadi, `greater<int>` bilan esa eng kichigi:
+Ba'zan javob yagona bo'lishi uchun "leksikografik eng kichik" tartib so'raladi. Leksikografik tartib — "To'liq qidiruv: permutatsiyalar va qism to'plamlar" darsidagi lug'aviy tartib: ikki tartibning birinchi farq qilgan o'rnida kichik son turgani kichik. Navbat o'rniga **ustuvor navbat (priority queue)** olamiz: C++ dagi `priority_queue` da `push` element qo'shadi, `top` eng ustuvor elementni qaytaradi, `pop` uni olib tashlaydi; `push` va `pop` $O(\log n)$, `top` esa $O(1)$ vaqt oladi. Odatda tepada eng katta element turadi, `greater<int>` bilan esa eng kichigi:
 
 ```cpp
 priority_queue<int, vector<int>, greater<int>> pq;  // tepada eng kichik uch

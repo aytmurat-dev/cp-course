@@ -61,14 +61,14 @@ Qaysi uch navbatdagi bo'lib ho'llanadi? Quruq $v$ ga suv ho'l $u$ dan $\delta(u)
 
 ### Ustuvor navbat va eskirgan yozuvlar
 
-2-qadamdagi minimumni har safar $n$ ta uch ichidan izlash $O(n^2)$ vaqt oladi ("Variantlar"ga qarang). Tezroq usul — "Topologik saralash" darsida ko'rgan ustuvor navbat: `push`, `top` va `pop` amallari $O(\log k)$ da bajariladi, $k$ — elementlar soni. `priority_queue` tepada odatda eng katta elementni, `greater<...>` bilan esa eng kichigini saqlaydi. Unga `{dist[v], v}` juftliklarini qo'yamiz: juftliklar avval birinchi element bo'yicha solishtiriladi, demak tepada masofasi eng kichigi turadi.
+2-qadamdagi minimumni har safar $n$ ta uch ichidan izlash $O(n^2)$ vaqt oladi ("Variantlar"ga qarang). Tezroq usul — "Topologik saralash" darsida ko'rgan ustuvor navbat: `push` va `pop` amallari $O(\log k)$ da, `top` esa $O(1)$ da bajariladi, $k$ — elementlar soni. `priority_queue` tepada odatda eng katta elementni, `greater<...>` bilan esa eng kichigini saqlaydi. Unga `{dist[v], v}` juftliklarini qo'yamiz: juftliklar avval birinchi element bo'yicha solishtiriladi, demak tepada masofasi eng kichigi turadi.
 
 `dist[to]` kamayganda navbatdagi eski juftlikni o'zgartirib bo'lmaydi, shuning uchun yangi `{dist[to], to}` juftligini qo'shamiz. Eski juftlik **eskirgan yozuv (stale entry)** bo'lib qoladi: navbatdan chiqqanda undagi son `dist` dan katta bo'ladi va biz uni `if (d != dist[v]) continue;` bilan tashlab yuboramiz. Bu usul **dangasa o'chirish (lazy deletion)** deyiladi. Har bir qo'shish `dist` ni qat'iy kamaytiradi, shuning uchun uch `d == dist[v]` bilan faqat bir marta chiqadi — o'shanda u yakunlanadi.
 
 > [!NOTE]
 > To'xtang va o'ylang: `if (d != dist[v]) continue;` qatorini olib tashlasak, javob o'zgaradimi?
 
-Javob o'zgarmaydi: eskirgan juftlik chiqqanda relaksatsiya joriy `dist[v]` bilan qilinadi va hech narsani yaxshilamaydi. Lekin $v$ ning ro'yxati har bir eskirgan juftlik uchun qayta ko'riladi. Biz shunday graf tuzdik: markaziy uchga 50 000 marta tobora qisqaroq yo'l topiladi, uning o'zi esa $10^5$ ta qo'shniga ega. Tekshiruv bilan dastur $3\cdot10^5$ ta qirrani ko'rib, 0,05 soniyada ishladi, tekshiruvsiz — $5\cdot10^9$ ta qirrani ko'rib, 3,6 soniyada.
+Javob o'zgarmaydi: eskirgan juftlik chiqqanda relaksatsiya joriy `dist[v]` bilan qilinadi va hech narsani yaxshilamaydi. Lekin $v$ ning ro'yxati har bir eskirgan juftlik uchun qayta ko'riladi. Biz shunday graf tuzdik: markaziy uchga $50\,000$ marta tobora qisqaroq yo'l topiladi, uning o'zi esa $10^5$ ta qo'shniga ega. Tekshiruv bilan dastur $3\cdot10^5$ ta qirrani ko'rib, 0,05 soniyada ishladi, tekshiruvsiz — $5\cdot10^9$ ta qirrani ko'rib, 3,6 soniyada.
 
 ### Nega bu to'g'ri?
 

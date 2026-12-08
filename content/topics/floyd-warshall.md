@@ -231,7 +231,7 @@ Namunada $1\to4$ uchun `1 2 3 4`, $3\to2$ uchun `3 4 2`. Jadval qo'shimcha $O(n^
 
 ### Manfiy sikllar
 
-Manfiy sikl kafolatlanmagan bo'lsa ham algoritm ishlaydi, faqat `dist` ning ma'nosi o'zgaradi. Oxirida `dist[i][i] < 0` bo'lsa, $i$ dan o'ziga manfiy yopiq yo'l bor, ya'ni $i$ manfiy sikl bilan bog'langan. $i$ dan $j$ ga eng qisqa yo'l $-\infty$ bo'ladi, agar shunday $k$ bo'lsa: $i\to k$ va $k\to j$ yo'llari bor va `dist[k][k] < 0`. Bundan tashqari, qiymatlarni $-$INF dan pastga tushirmaslik kerak (pastdagi ogohlantirishga qarang):
+Manfiy sikl yo'qligi kafolatlanmagan bo'lsa ham algoritm ishlaydi, faqat `dist` ning ma'nosi o'zgaradi. Oxirida `dist[i][i] < 0` bo'lsa, $i$ dan o'ziga manfiy yopiq yo'l bor, ya'ni $i$ qandaydir manfiy sikl ustida yotadi ($i$ dan chiqib, sikl bo'ylab aylanib, $i$ ga qaytish mumkin). $i$ dan $j$ ga eng qisqa yo'l $-\infty$ bo'ladi, agar shunday $k$ bo'lsa: $i\to k$ va $k\to j$ yo'llari bor va `dist[k][k] < 0`. Bundan tashqari, qiymatlarni $-$INF dan pastga tushirmaslik kerak (pastdagi ogohlantirishga qarang):
 
 ```cpp
 // asosiy sikldagi yangilash o'rniga:
@@ -281,7 +281,7 @@ for (int k = 1; k <= n; k++)
 `dist[u][v] = w` deb yozilsa, kirishdagi oxirgi qirra eskisini bosib ketadi. `1 2 3` va `1 2 10` qirralari bo'lsa, `dist[1][2]` $=10$ chiqadi, holbuki 3 ga teng. Shartda "karrali qirralar bo'lishi mumkin" deyilsa, doim `min` oling.
 
 > [!WARNING]
-> Manfiy sikl bo'lsa, qiymatlar bosqichdan bosqichga deyarli ikki baravar kamayishi mumkin. Biz sinagan 30 uchli, barcha vaznlari $-1$ bo'lgan to'liq grafda `long long` 25-bosqichdayoq to'lib ketdi. Manfiy sikl bo'lishi mumkin bo'lsa, "Variantlar"dagidek qiymatlarni $-$INF bilan cheklang.
+> Manfiy sikl bo'lsa, qiymatlar moduli juda tez o'sadi: biz sinagan 30 uchli, barcha vaznlari $-1$ bo'lgan to'liq grafda u har bosqichda 6 baravar oshdi va `long long` 25-bosqichdayoq to'lib ketdi. Manfiy sikl bo'lishi mumkin bo'lsa, "Variantlar"dagidek qiymatlarni $-$INF bilan cheklang.
 
 ## Xulosa
 
