@@ -1,0 +1,13 @@
+▲ Next.js 16.4.2
+- Local:         http://localhost:3999
+- Network:       http://192.0.2.2:3999
+✓ Ready in 122ms
+✓ Running next.config.ts took 31ms
+⨯ Error: DATABASE_URL o'rnatilmagan (.env.local yoki Vercel env)
+    at <unknown> (.next/server/chunks/ssr/_1jgatkddhrtuj._.js:336:44015)
+    at Object.get (.next/server/chunks/ssr/_1jgatkddhrtuj._.js:336:44114)
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__04-8p48nr43ud._.js:79:40675)
+    at hE (.next/server/chunks/ssr/[root-of-the-server]__04-8p48nr43ud._.js:79:41135)
+    at i (.next/server/chunks/ssr/src_app_page_tsx_1q8t6fz8cg31k._.js:1:591) {
+  digest: '1244653328'
+}

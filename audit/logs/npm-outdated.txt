@@ -1,0 +1,16 @@
+Package                    Current    Wanted   Latest  Location                               Depended by
+@neondatabase/serverless     1.2.0     1.2.2    1.2.2  node_modules/@neondatabase/serverless  cp-course
+@tailwindcss/turbopack       4.3.3     4.3.5    4.3.5  node_modules/@tailwindcss/turbopack    cp-course
+@types/node               20.19.43  20.19.43  26.6.11  node_modules/@types/node               cp-course
+@types/react                19.3.0    19.3.3   19.3.3  node_modules/@types/react              cp-course
+dotenv                      18.0.8   18.0.10  18.0.10  node_modules/dotenv                    cp-course
+eslint                      9.39.5    9.39.5  10.16.0  node_modules/eslint                    cp-course
+eslint-config-next          16.4.2    16.4.2   16.5.1  node_modules/eslint-config-next        cp-course
+jose                        6.2.12     6.3.1    6.3.1  node_modules/jose                      cp-course
+katex                      0.16.47   0.16.47   0.19.1  node_modules/katex                     cp-course
+next                        16.4.2    16.4.2   16.5.1  node_modules/next                      cp-course
+react                       19.3.0    19.3.0   19.3.1  node_modules/react                     cp-course
+react-dom                   19.3.0    19.3.0   19.3.1  node_modules/react-dom                 cp-course
+tailwindcss                  4.3.3     4.3.5    4.3.5  node_modules/tailwindcss               cp-course
+typescript                   5.9.3     5.9.3    7.0.2  node_modules/typescript                cp-course
+unist-util-visit             5.1.0     5.2.0    5.2.0  node_modules/unist-util-visit          cp-course

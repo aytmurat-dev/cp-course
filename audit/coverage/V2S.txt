@@ -1,0 +1,17 @@
+src/app/(app)/settings/actions.ts
+src/app/(app)/settings/page.tsx
+src/app/(app)/settings/handle-card.tsx
+src/app/(app)/settings/password-form.tsx
+src/lib/judges/index.ts
+src/lib/judges/types.ts
+src/lib/judges/codeforces.ts
+src/lib/judges/atcoder.ts
+src/lib/judges/kep.ts
+src/lib/judges/problem-info.ts
+src/lib/sync.ts
+src/lib/handles.ts
+src/lib/activity.ts
+src/lib/progress.ts
+src/app/api/sync/route.ts
+src/app/api/cron/sync/route.ts
+src/components/sync-status.tsx

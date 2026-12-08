@@ -1,0 +1,9 @@
+
+> cp-course@0.1.0 typecheck
+> tsc --noEmit
+
+src/app/(app)/admin/students/[id]/page.tsx(45,55): error TS2304: Cannot find name 'PageProps'.
+src/app/(app)/layout.tsx(4,55): error TS2304: Cannot find name 'LayoutProps'.
+src/app/(app)/topics/[slug]/page.tsx(15,52): error TS2304: Cannot find name 'PageProps'.
+src/app/(app)/topics/[slug]/page.tsx(22,67): error TS2304: Cannot find name 'PageProps'.
+src/app/layout.tsx(15,50): error TS2304: Cannot find name 'LayoutProps'.

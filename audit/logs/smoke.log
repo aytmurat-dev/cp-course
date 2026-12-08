@@ -1,0 +1,67 @@
+=== GET /
+HTTP/1.1 500 Internal Server Error
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Link: </_next/static/media/07454f8ad8aaac57-s.p.2kjei9psvcorz.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/70bc3e132a0a741e-s.p.3t6q91iet4nsy.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/7f11d98043fdedc9-s.p.2c8-7nzo1jf9r.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/chunks/033mb_u05mlwm.css>; rel=preload; as="style"
+X-Powered-By: Next.js
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+Content-Type: text/html; charset=utf-8
+Date: Tue, 08 Dec 2026 15:03:36 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+<!DOCTYPE html><html id="__next_error__"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/3xic34odrqk7-.js"/><script src="/_next/static/chunks/3yv9r5nc0_q-2.js" async=""></script><script src="/_next/static/chunks/2zt99t_wel4t9.js" async=""></script><script src="/_next/static/chunks/2ui4b25vuue4q.js" async=""></script><script src="/_next/static/chunks/2gsxhio73malr.js" async=""></script><script src="/_next/static/chunks/turbopack-3-ry682tkyiqk.js" async=""></script><meta name="robots" content="noindex"/><title>CP Kurs</title><meta name="description" content="Sport dasturlash (competitive programming) bo&#x27;yicha mavzular va saralangan masalalar."/><link rel="icon" href="/favicon.ico?favicon.117ezoe8m31dk.ico" sizes="48x48" type="image/x-icon"/><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body>
+=== GET /login
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Link: </_next/static/media/07454f8ad8aaac57-s.p.2kjei9psvcorz.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/70bc3e132a0a741e-s.p.3t6q91iet4nsy.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/7f11d98043fdedc9-s.p.2c8-7nzo1jf9r.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2"
+X-Powered-By: Next.js
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+Content-Type: text/html; charset=utf-8
+Date: Tue, 08 Dec 2026 15:03:36 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+<!DOCTYPE html><html lang="uz" class="_9o9FcG_variable w3uxYa_variable h-full antialiased"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/033mb_u05mlwm.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/3xic34odrqk7-.js"/><script src="/_next/static/chunks/3yv9r5nc0_q-2.js" async=""></script><script src="/_next/static/chunks/2zt99t_wel4t9.js" async=""></script><script src="/_next/static/chunks/2ui4b25vuue4q.js" async=""></script><script src="/_next/static/chunks/2gsxhio73malr.js" async=""></script><script src="/_next/static/chunks/turbopack-3-ry682tkyiqk.js" async=""></script><script src="/_next/static/chunks/30g0jo299pr8e.js" async=""></script><script src="/_next/static/chunks/2hf9tq0afwl1s.js" async=""></script><title>Kirish · CP Kurs</title><meta name="description" content="Sport dasturlash (competitive programming) bo&#x27;yicha mavzular va saralangan masalalar."/><link rel="icon"
+=== GET /topics
+HTTP/1.1 307 Temporary Redirect
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+location: /login
+Link: </_next/static/media/07454f8ad8aaac57-s.p.2kjei9psvcorz.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/70bc3e132a0a741e-s.p.3t6q91iet4nsy.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/7f11d98043fdedc9-s.p.2c8-7nzo1jf9r.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/chunks/033mb_u05mlwm.css>; rel=preload; as="style"
+X-Powered-By: Next.js
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+Content-Type: text/html; charset=utf-8
+Date: Tue, 08 Dec 2026 15:03:36 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+<!DOCTYPE html><html id="__next_error__"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/3xic34odrqk7-.js"/><script src="/_next/static/chunks/3yv9r5nc0_q-2.js" async=""></script><script src="/_next/static/chunks/2zt99t_wel4t9.js" async=""></script><script src="/_next/static/chunks/2ui4b25vuue4q.js" async=""></script><script src="/_next/static/chunks/2gsxhio73malr.js" async=""></script><script src="/_next/static/chunks/turbopack-3-ry682tkyiqk.js" async=""></script><title>Mavzular · CP Kurs</title><meta name="description" content="Sport dasturlash (competitive programming) bo&#x27;yicha mavzular va saralangan masalalar."/><link rel="icon" href="/favicon.ico?favicon.117ezoe8m31dk.ico" sizes="48x48" type="image/x-icon"/><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=
+=== GET /does-not-exist
+HTTP/1.1 404 Not Found
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1
+x-nextjs-prerender: 1
+x-nextjs-stale-time: 300
+X-Powered-By: Next.js
+ETag: "7riwbhbx805d8"
+Content-Type: text/html; charset=utf-8
+Content-Length: 6956
+Date: Tue, 08 Dec 2026 15:03:36 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+<!DOCTYPE html><html lang="uz" class="_9o9FcG_variable w3uxYa_variable h-full antialiased"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/033mb_u05mlwm.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/3xic34odrqk7-.js"/><script src="/_next/static/chunks/3yv9r5nc0_q-2.js" async=""></script><script src="/_next/static/chunks/2zt99t_wel4t9.js" async=""></script><script src="/_next/static/chunks/2ui4b25vuue4q.js" async=""></script><script src="/_next/static/chunks/2gsxhio73malr.js" async=""></script><script src="/_next/static/chunks/turbopack-3-ry682tkyiqk.js" async=""></script><script src="/_next/static/chunks/30g0jo299pr8e.js" async=""></script><script src="/_next/static/chunks/016glzdsa3q5_.js" async=""></script><meta name="robots" content="noindex"/><title>CP Kurs</title><meta name="description" content="Sport dasturlash (competitive programming) bo&#x27;yicha mavzular va saralangan masalalar."/><link rel="icon" href="/favicon.ico?favicon.117ezoe8m31dk.ico" sizes="48x48" type="image/x-icon"/><meta name="next-size-adjust" content=""/><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body class="flex min-h-f
+=== GET /api/cron/sync
+HTTP/1.1 401 Unauthorized
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+content-type: application/json
+Date: Tue, 08 Dec 2026 15:03:36 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"unauthorized"}

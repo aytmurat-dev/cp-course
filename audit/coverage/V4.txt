@@ -1,0 +1,17 @@
+src/app/layout.tsx
+src/app/page.tsx
+src/app/not-found.tsx
+src/app/globals.css
+src/components/ui.tsx
+src/components/activity-heatmap.tsx
+src/components/submit-button.tsx
+next.config.ts
+eslint.config.mjs
+tsconfig.json
+drizzle.config.ts
+vercel.json
+package.json
+.env.example
+.gitignore
+content/course.yaml
+scripts/check-content.ts

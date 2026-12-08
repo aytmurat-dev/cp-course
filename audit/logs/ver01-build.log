@@ -1,0 +1,37 @@
+# VER-01 build: simulated non-agent CI build (Vercel-like). Env: AI_AGENT and CLAUDECODE unset, CI=1, NEXT_TELEMETRY_DISABLED=1. Command: npm run build
+
+> cp-course@0.1.0 build
+> next build
+
+▲ Next.js 16.4.2 (Turbopack)
+✓ Running next.config.ts took 40ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 3.5s
+  Running TypeScript ...
+  Finished TypeScript in 2.9s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/10) ...
+  Generating static pages using 3 workers (2/10) 
+  Generating static pages using 3 workers (4/10) 
+  Generating static pages using 3 workers (7/10) 
+✓ Generating static pages using 3 workers (10/10) in 198ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /admin
+├ ƒ /admin/students/[id]
+├ ƒ /api/cron/sync
+├ ƒ /api/sync
+├ ƒ /login
+├ ƒ /settings
+├ ƒ /topics
+└ ƒ /topics/[slug]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+build=0 dur=9s
