@@ -38,7 +38,7 @@ Chiqish:
 
 ### LIS
 
-$n$ ta butun sondan iborat $a_1,\dots,a_n$ massiv berilgan. "2D dinamik dasturlash" darsidagi kabi, qism ketma-ketlik — ba'zi elementlarni tartibini saqlagan holda tanlash. Uning har bir elementi oldingisidan qat'iy katta bo'lsa, u **o'suvchi (increasing)** deyiladi. Eng uzun o'suvchi qism ketma-ketlik uzunligini toping. Bu **eng uzun o'suvchi qism ketma-ketlik (longest increasing subsequence, LIS)** masalasi.
+$n$ ta butun sondan iborat $a_1,\dots,a_n$ massiv berilgan. "2D dinamik dasturlash" darsidagi kabi, qism ketma-ketlik — ba'zi elementlarni ularning tartibini saqlagan holda tanlash. Uning har bir elementi oldingisidan qat'iy katta bo'lsa, u **o'suvchi (increasing)** deyiladi. Eng uzun o'suvchi qism ketma-ketlik uzunligini toping. Bu **eng uzun o'suvchi qism ketma-ketlik (longest increasing subsequence, LIS)** masalasi.
 
 - **Kirish:** birinchi qatorda $n$, ikkinchi qatorda $a_1,\dots,a_n$.
 - **Chiqish:** LIS uzunligi.

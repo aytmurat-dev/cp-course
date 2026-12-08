@@ -241,7 +241,7 @@ if (s == 0) {
 }
 ```
 
-$[3,4,5]$ uchun $s=2$, $3\oplus2=1<3$: 1-uyumdan 2 ta olinadi va $1\oplus4\oplus5=0$. Vaqt $O(n)$. `(a[i] ^ s)` dagi qavslar shart: `^` amali `<` dan keyin bajariladi. Bir nechta turli o'yin birga o'ynalsa (har bir uyumda o'z yurishlar to'plami), XOR g'oyasi **Sprague–Grundy nazariyasi (Sprague–Grundy theorem)** bilan umumlashtiriladi — uni qo'shimcha o'qish uchun qoldiramiz.
+$[3,4,5]$ uchun $s=2$, $3\oplus2=1<3$: 1-uyumdan 2 ta olinadi va $1\oplus4\oplus5=0$. Vaqt $O(n)$. `(a[i] ^ s)` dagi qavslar shart: `^` amali `<` dan keyin bajariladi. Bir nechta turli o'yin birga o'ynalsa (har bir uyumda o'z yurishlar to'plami), XOR g'oyasi **Sprague–Grundy teoremasi (Sprague–Grundy theorem)** bilan umumlashtiriladi — uni qo'shimcha o'qish uchun qoldiramiz.
 
 ### Misère: oxirgi yurgan yutqazadi
 

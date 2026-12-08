@@ -87,7 +87,7 @@ $$
 C_n^k\equiv n!\cdot(k!)^{-1}\cdot\big((n-k)!\big)^{-1}\pmod p,\qquad p=10^9+7.
 $$
 
-$N=10^6$ gacha barcha $i!$ ni bitta sikl bilan hisoblaymiz: `fact[i] = fact[i-1] * i`. Ularning teskarilarini — **teskari faktoriallarni (inverse factorials)** — har biri uchun alohida Ferma bilan topish ham mumkin, lekin bundan ham oson yo'l bor:
+$N=10^6$ gacha barcha $i!$ ni bitta sikl bilan hisoblaymiz: `fact[i] = fact[i-1] * i`. Ularning teskarilarini — **teskari faktoriallarni (inverse factorials)** — har biri uchun alohida Fermaning kichik teoremasi bilan topish ham mumkin, lekin bundan ham oson yo'l bor:
 
 $$
 \frac{1}{(i-1)!}=\frac{i}{i!}\quad\Longrightarrow\quad \texttt{invFact}[i-1]=\texttt{invFact}[i]\cdot i.
@@ -168,10 +168,10 @@ Teskari faktoriallar qanday hosil bo'lishini ko'rish uchun `MAXN = 5` deb olamiz
 
 | $i$ | `fact[i]` | `invFact[i]` | `invFact[i]` qanday olindi |
 |---|---|---|---|
-| 5 | 120 | 808 333 339 | `power(120, MOD - 2, MOD)` |
-| 4 | 24 | 41 666 667 | $808\,333\,339\cdot5\bmod p$ |
-| 3 | 6 | 166 666 668 | $41\,666\,667\cdot4$ |
-| 2 | 2 | 500 000 004 | $166\,666\,668\cdot3$ |
+| 5 | 120 | $808\,333\,339$ | `power(120, MOD - 2, MOD)` |
+| 4 | 24 | $41\,666\,667$ | $808\,333\,339\cdot5\bmod p$ |
+| 3 | 6 | $166\,666\,668$ | $41\,666\,667\cdot4$ |
+| 2 | 2 | $500\,000\,004$ | $166\,666\,668\cdot3$ |
 | 1 | 1 | 1 | $500\,000\,004\cdot2=1\,000\,000\,008\equiv1$ |
 | 0 | 1 | 1 | $1\cdot1$ |
 
@@ -258,7 +258,7 @@ Tayyorlovni so'rovlar sikli ichiga qo'ysangiz, ish $O(qN)$ bo'ladi: $2\cdot10^5\
 
 - $C_n^k$ — $n$ ta elementdan $k$ tasini tartibsiz tanlashlar soni, $C_n^k=\frac{n!}{k!(n-k)!}$, $k>n$ da 0; simmetriya $C_n^k=C_n^{n-k}$.
 - Paskal qoidasi $C_n^k=C_{n-1}^{k-1}+C_{n-1}^k$: faqat qo'shish, $O(n^2)$, istalgan modulda ishlaydi.
-- Tub $p$ va $n<p$ da: `fact`, keyin bitta Ferma va `invFact[i-1] = invFact[i] * i` — tayyorlov $O(N+\log p)$, so'rov $O(1)$.
+- Tub $p$ va $n<p$ da: `fact`, keyin `invFact[N]` uchun Fermaning kichik teoremasi va `invFact[i-1] = invFact[i] * i` — tayyorlov $O(N+\log p)$, so'rov $O(1)$.
 - Panjara yo'llari $C_{a+b}^a$, yulduzchalar va tayoqchalar $C_{n+k-1}^{k-1}$.
 
 **Qachon kerak?** Masalada "$n$ tadan $k$ tasini tanlash", "nechta yo'l", "nechta taqsimot" so'ralsa va javob $10^9+7$ bo'yicha kerak bo'lsa, ayniqsa so'rovlar ko'p bo'lganda. Keyingi bo'limda graflar bilan tanishamiz va ularning uchlari hamda qirralarini xotirada qanday saqlashni ko'ramiz.

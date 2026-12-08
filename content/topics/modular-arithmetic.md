@@ -180,7 +180,7 @@ Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Ularda `MOD` $=10^9+7$ va yu
 
 **Fermaning kichik teoremasi (Fermat's little theorem):** $p$ tub son va $a$ soni $p$ ga bo'linmasa, $a^{p-1}\equiv1\pmod p$. Namunadagi to'rtinchi so'rov aynan shu: $3^{10^9+6}\bmod(10^9+7)=1$. Kichik misol: $3^6=729=104\cdot7+1$. Teoremani isbotsiz qabul qilamiz.
 
-$a\cdot a^{p-2}=a^{p-1}\equiv1$ bo'lgani uchun $a^{p-2}$ soni $a$ ning **modul bo'yicha teskarisi (modular inverse)** bo'ladi, uni $a^{-1}$ deb belgilaymiz. Endi $x/y$ o'rniga $x\cdot y^{-1}$ ni hisoblaymiz:
+$a\cdot a^{p-2}=a^{p-1}\equiv1$ bo'lgani uchun $a^{p-2}$ soni $a$ ga **modul bo'yicha teskari son (modular inverse)** bo'ladi, uni $a^{-1}$ deb belgilaymiz. Endi $x/y$ o'rniga $x\cdot y^{-1}$ ni hisoblaymiz:
 
 ```cpp
 long long inverse(long long y) {        // y % MOD != 0
@@ -237,7 +237,7 @@ Asos qisqartirilmasa, $a\le10^{18}$ bo'lishi mumkin bo'lgan masalada birinchi `a
 
 ### `pow` funksiyasidan foydalanish
 
-`pow(a, n)` `double` bilan ishlaydi va katta natijani yaxlitlaydi: `(long long)pow(3, 34)` $16\,677\,181\,699\,666\,570$ beradi, aniq qiymat esa $16\,677\,181\,699\,666\,569$. Qoldiq olishdan oldin natija allaqachon buzilgan. Butun sonli `power` funksiyasidan foydalaning.
+`pow(a, n)` `double` bilan ishlaydi va katta natijani yaxlitlaydi: $3^{34}=16\,677\,181\,699\,666\,569$ toq va $2^{53}$ dan katta, shuning uchun `double` da aniq ifodalanmaydi — `(long long)pow(3, 34)` kompilyatorga qarab $\dots568$ yoki $\dots570$ beradi. Qoldiq olishdan oldin natija allaqachon buzilgan. Butun sonli `power` funksiyasidan foydalaning.
 
 > [!WARNING]
 > Qoldiqlarni taqqoslab bo'lmaydi: $a<b$ dan $a\bmod m<b\bmod m$ kelib chiqmaydi. Masalan, $10^9+8>5$, lekin $(10^9+8)\bmod(10^9+7)=1<5$. Masala eng katta qiymatni tanlab, keyin uning qoldig'ini so'rasa, taqqoslashni haqiqiy qiymatlar bilan bajaring — qoldiq faqat oxirgi javob uchun.

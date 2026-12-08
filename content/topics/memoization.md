@@ -90,15 +90,15 @@ Bu yerda $n\le90$: $F_{90}\approx2{,}9\cdot10^{18}$ hali `long long` ga sig'adi.
 | $n$ | $F_n$ | Oddiy rekursiya chaqiruvlari | Memoizatsiya bilan |
 |---|---|---|---|
 | 10 | 55 | 177 | 19 |
-| 20 | 6 765 | 21 891 | 39 |
-| 30 | 832 040 | 2 692 537 | 59 |
-| 40 | 102 334 155 | 331 160 281 | 79 |
+| 20 | $6\,765$ | $21\,891$ | 39 |
+| 30 | $832\,040$ | $2\,692\,537$ | 59 |
+| 40 | $102\,334\,155$ | $331\,160\,281$ | 79 |
 
 Kodga atigi bir necha qator qo'shildi, ish miqdori esa $n=40$ da 4 million marta kamaydi.
 
 ### Holat va o'tish
 
-Zinapoyaga qaytamiz. $f(i)$ — 0-pog'onadan $i$-pog'onaga chiqish usullari soni bo'lsin. Uning qiymati faqat $i$ ga bog'liq: singan pog'onalar ro'yxati butun dastur davomida o'zgarmaydi. Kichik masalani to'liq aniqlaydigan parametrlar to'plami **holat (state)** deyiladi. Bu yerda holat — bitta son $i$.
+Zinapoyaga qaytamiz. $f(i)$ — 0-pog'onadan $i$-pog'onaga chiqish usullari soni bo'lsin. Uning qiymati faqat $i$ ga bog'liq: singan pog'onalar ro'yxati butun dastur davomida o'zgarmaydi. Kichik masalani to'liq aniqlaydigan parametrlar to'plami ham **holat** deyiladi — "Murakkab implementatsiyali masalalar" darsidagi robot holati kabi. Bu yerda holat — bitta son $i$.
 
 $i$-pog'onaga chiqadigan har bir usulning oxirgi qadami 1, 2 yoki 3 pog'onali. Shu bo'yicha barcha usullar uch guruhga bo'linadi: guruhlar kesishmaydi va birgalikda hamma usullarni qamraydi. Holatni kichikroq holatlar orqali ifodalovchi formula **o'tish (transition)** deyiladi:
 
@@ -264,7 +264,7 @@ $N=10^{18}$ da `map` ga atigi 1011 ta holat yoziladi. Chuqurlik esa ko'pi bilan 
 
 ### "Hisoblanmagan" belgisi sifatida 0
 
-1, 2, 3-pog'onalar singan bo'lsa, ulardan yuqoridagi barcha $f(i)$ lar 0 ga teng. `memo[i] != 0` tekshiruvi ularni hech qachon "eslab qolmaydi": biz o'lchaganimizda $n=30$ da 30 905 041 ta chaqiruv bo'ldi, −1 bilan esa atigi 82 ta. Belgi qiymat sifatida haqiqiy javob bo'la olmaydigan son tanlang.
+1, 2, 3-pog'onalar singan bo'lsa, ulardan yuqoridagi barcha $f(i)$ lar 0 ga teng. `memo[i] != 0` tekshiruvi ularni hech qachon "eslab qolmaydi": biz o'lchaganimizda $n=30$ da $30\,905\,041$ ta chaqiruv bo'ldi, −1 bilan esa atigi 82 ta. Belgi qiymat sifatida haqiqiy javob bo'la olmaydigan son tanlang.
 
 ### Holatga kirmagan ma'lumotga tayanish
 

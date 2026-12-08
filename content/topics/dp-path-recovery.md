@@ -148,7 +148,7 @@ Yurish qadamlari:
 | $(2,2)$ | `B`, `D` | $dp_{1,2}=0<dp_{2,1}=1$ | chapga | `ABC` |
 | $(2,1)$ | `B`, `B` | teng belgilar | `B` olinadi | `ABCB` |
 
-$(1,0)$ katakda $j=0$, sikl to'xtaydi; `ABCB` ni teskari o'girsak, `BCBA` chiqadi. Belgi olingan qadamlarda qalin qiymat aynan 1 ga kamaydi, boshqalarida o'zgarmadi — o'zgarmas shart shuni aytadi. $(7,6)$ katakda ikkala qo'shni 4 ga teng edi; chapga yurilsa, `BDAB` hosil bo'ladi.
+$(1,0)$ katakda $j=0$, sikl to'xtaydi; `ABCB` ni teskari o'girsak, `BCBA` chiqadi. Belgi olingan qadamlarda qalin qiymat aynan 1 ga kamaydi, boshqalarida o'zgarmadi — o'zgarmas shart shuni aytadi. $(7,6)$ katakda ikkala qo'shni 4 ga teng edi; faqat shu yerda chapga yurilsa, `BCAB` hosil bo'ladi.
 
 ## Murakkablik
 
@@ -201,7 +201,7 @@ Chegarada jadval to'ldirilgandagidek faqat bitta qo'shni ko'riladi. O'sha darsni
 
 ### Leksikografik eng kichik LCS
 
-Endi "bir nechta LCS bo'lsa, leksikografik eng kichigini chiqaring" deyilsin. **Leksikografik tartib (lexicographic order)** — lug'atdagi tartib: satrlar birinchi farq qiladigan o'rindagi harf bo'yicha solishtiriladi. Namunada `BCAB` < `BCBA` < `BDAB`. Bizning dastur `BCBA` ni, `>` qoidasi esa `BDAB` ni beradi — `BCAB` ni hech biri bermaydi. Sababi: orqaga yurish avval oxirgi harfni hal qiladi, leksikografik tartibda esa birinchi harf eng muhim.
+Endi "bir nechta LCS bo'lsa, leksikografik eng kichigini chiqaring" deyilsin. Leksikografik tartib — "To'liq qidiruv: permutatsiyalar va qism to'plamlar" darsidagi lug'aviy tartib: satrlar birinchi farq qiladigan o'rindagi harf bo'yicha solishtiriladi. Namunada `BCAB` < `BCBA` < `BDAB`. Bizning dastur `BCBA` ni, `>` qoidasi esa `BDAB` ni beradi — `BCAB` ni hech biri bermaydi. Sababi: orqaga yurish avval oxirgi harfni hal qiladi, leksikografik tartibda esa birinchi harf eng muhim.
 
 Shuning uchun javobni boshidan quramiz. "Dinamik dasturlashga kirish" darsidagi $g_i$ kabi suffikslar bo'yicha jadval tuzamiz: `suf[i][j]` — `s[i..n-1]` va `t[j..m-1]` uchun LCS uzunligi. Keyin $(0,0)$ dan oldinga yurib, har qadamda keyingi harf sifatida `A`, `B`, … ni sinaymiz. Harf $c$ ning $s$ da $i$-o'rindan, $t$ da $j$-o'rindan boshlab birinchi o'rinlari $p$ va $q$ bo'lsa, $c$ ni olish mumkin, qachonki `suf[p + 1][q + 1]` qiymati `suf[i][j]` dan bitta kam bo'lsa:
 

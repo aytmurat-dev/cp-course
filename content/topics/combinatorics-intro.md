@@ -164,13 +164,13 @@ $n=3$ uchun hadlarni birma-bir qo'shamiz. Sonlar kichik, shuning uchun qoldiq ol
 
 | Qadam | Had | Qiymati | Amal | Joriy natija |
 |---|---|---|---|---|
-| 1 | $62^3$, barcha parollar | 238 328 | $+$ | 238 328 |
-| 2 | $36^3$, to'plam $X$ | 46 656 | $-$ | 191 672 |
-| 3 | $36^3$, to'plam $Y$ | 46 656 | $-$ | 145 016 |
-| 4 | $52^3$, to'plam $Z$ | 140 608 | $-$ | 4 408 |
-| 5 | $10^3$, kesishma $X\cap Y$ | 1 000 | $+$ | 5 408 |
-| 6 | $26^3$, kesishma $X\cap Z$ | 17 576 | $+$ | 22 984 |
-| 7 | $26^3$, kesishma $Y\cap Z$ | 17 576 | $+$ | 40 560 |
+| 1 | $62^3$, barcha parollar | $238\,328$ | $+$ | $238\,328$ |
+| 2 | $36^3$, to'plam $X$ | $46\,656$ | $-$ | $191\,672$ |
+| 3 | $36^3$, to'plam $Y$ | $46\,656$ | $-$ | $145\,016$ |
+| 4 | $52^3$, to'plam $Z$ | $140\,608$ | $-$ | $4\,408$ |
+| 5 | $10^3$, kesishma $X\cap Y$ | $1\,000$ | $+$ | $5\,408$ |
+| 6 | $26^3$, kesishma $X\cap Z$ | $17\,576$ | $+$ | $22\,984$ |
+| 7 | $26^3$, kesishma $Y\cap Z$ | $17\,576$ | $+$ | $40\,560$ |
 
 4-qadamdan keyin natija $4\,408$: bu paytda ikki to'plamga tegishli parollar ikki marta ayirilgan. 5–7-qadamlar ularni qaytaradi va javob $40\,560$ bo'ladi. Bu Muammo bo'limidagi $3!\cdot26\cdot26\cdot10=40\,560$ hisobi bilan mos keldi.
 
@@ -227,7 +227,7 @@ $$
 C_n^k=\frac{A_n^k}{k!}=\frac{n!}{k!\,(n-k)!}.
 $$
 
-Bu kursda $C_n^k$ belgisidan foydalanamiz; ingliz tilidagi manbalarda u $\binom{n}{k}$ deb yoziladi va "n choose k" deb o'qiladi. Modul bo'yicha $k!$ ga oddiy bo'lish mumkin emas. Uning o'rniga $k!$ ning **modul bo'yicha teskarisiga (modular inverse)** ko'paytiramiz — uni "Modulli arifmetika va tez darajaga ko'tarish" darsidagi Ferma usuli $(k!)^{\text{MOD}-2}$ ko'rinishida beradi:
+Bu kursda $C_n^k$ belgisidan foydalanamiz; ingliz tilidagi manbalarda u $\binom{n}{k}$ deb yoziladi va "n choose k" deb o'qiladi. Modul bo'yicha $k!$ ga oddiy bo'lish mumkin emas. Uning o'rniga $k!$ ning modul bo'yicha teskari soniga ko'paytiramiz — uni "Modulli arifmetika va tez darajaga ko'tarish" darsidagi Fermaning kichik teoremasi $(k!)^{\text{MOD}-2}$ ko'rinishida beradi:
 
 ```cpp
 // MOD tub va k < MOD, shuning uchun k! ning teskarisi mavjud.
