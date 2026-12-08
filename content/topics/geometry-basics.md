@@ -249,8 +249,8 @@ Pifagor tekshiruvini so'zma-so'z $|AB|^2+|AC|^2$ ni $|BC|^2$ bilan solishtirib y
 |---|---|---|
 | Nuqta | Point | Tekislikda koordinatalar juftligi $(x,y)$ bilan berilgan joy. |
 | Vektor | Vector | Yo'nalish va uzunlikka ega kesma; $\vec{AB}=B-A$. |
-| Masofa kvadrati | Squared distance | $|AB|^2=(x_B-x_A)^2+(y_B-y_A)^2$; ildizsiz, butun son. |
-| Skalyar ko'paytma | Dot product | $u_xv_x+u_yv_y=|\vec u|\,|\vec v|\cos\theta$. |
+| Masofa kvadrati | Squared distance | $\lvert AB\rvert^2=(x_B-x_A)^2+(y_B-y_A)^2$; ildizsiz, butun son. |
+| Skalyar ko'paytma | Dot product | $u_xv_x+u_yv_y=\lvert\vec u\rvert\,\lvert\vec v\rvert\cos\theta$. |
 | O'tkir / to'g'ri / o'tmas burchak | Acute / right / obtuse angle | $90^\circ$ dan kichik / teng / katta burchak. |
 | Buzilgan uchburchak | Degenerate triangle | Uchlari bitta to'g'ri chiziqda yotgan "uchburchak". |
 | Epsilon | Epsilon (eps) | Haqiqiy sonlarni solishtirishda yo'l qo'yiladigan kichik xato chegarasi. |
