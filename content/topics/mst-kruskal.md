@@ -39,7 +39,7 @@ Chiqish:
 
 1–3, 2–3, 4–5, 5–6 va 2–4 qirralari tanlanadi: $1+2+2+3+5=13$. Masalan, 1–2 qirrasi (narxi 4) kerak emas: 1 va 2 allaqachon 3 orqali ulangan.
 
-Tanlangan qirralar ichida **sikl (cycle)** — boshlang'ich uchiga qaytib keladigan yo'l — bo'lsa, undagi istalgan qirrani olib tashlash mumkin: uning uchlari sikl qolgan qismi orqali baribir bog'langan, narx esa kamayadi ($w\ge1$). Demak, eng arzon javob siklsiz. Bog'liq va siklsiz graf **daraxt (tree)** deyiladi. Grafning barcha uchlarini bog'laydigan daraxt **ostov daraxt (spanning tree)**, vaznlar yig'indisi eng kichigi esa **minimal ostov daraxt (minimum spanning tree, MST)** deyiladi. Masala — aynan MST ni topish.
+Tanlangan qirralar ichida sikl ("Ikki bo'lakli graf tekshiruvi" darsidagi yopiq yo'l) bo'lsa, undagi istalgan qirrani olib tashlash mumkin: uning uchlari sikl qolgan qismi orqali baribir bog'langan, narx esa kamayadi ($w\ge1$). Demak, eng arzon javob siklsiz. Bog'liq va siklsiz graf **daraxt (tree)** deyiladi. Grafning barcha uchlarini bog'laydigan daraxt **ostov daraxt (spanning tree)**, vaznlar yig'indisi eng kichigi esa **minimal ostov daraxt (minimum spanning tree, MST)** deyiladi. Masala — aynan MST ni topish.
 
 $n$ ta uchli daraxtda doim $n-1$ ta qirra bor. "Kesishmaydigan to'plamlar (DSU)" darsida ko'rganimizdek, sikl yopmaydigan har bir qirra guruhlar sonini 1 ga kamaytiradi, $n$ ta guruhdan bittaga tushish uchun esa aynan $n-1$ ta shunday qirra kerak. Sodda usul — $m$ ta qirradan $n-1$ tasini barcha usullarda tanlab, bog'liqlikni tekshirish. Atigi $n=10$, $m=30$ da ham bu $C_{30}^{9}=14\,307\,150$ ta to'plam, $n=20$, $m=40$ da esa $C_{40}^{19}\approx1{,}3\cdot10^{11}$ — "Brute force va Big-O" darsidagi baho bo'yicha bu umuman vaqtga sig'maydi.
 

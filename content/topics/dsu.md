@@ -232,7 +232,7 @@ Natija va murakkablik rekursiv versiya bilan bir xil.
 
 ### Ortiqcha qirralar va sikllar
 
-Graf $n$ ta uch va $m$ ta qirra ro'yxati bilan berilgan. Boshlang'ich uchiga qaytib keladigan, qirralari takrorlanmaydigan yo'l **sikl (cycle)** deyiladi. Qirralarni birma-bir `unite` qilsak, `false` qaytgan qirraning uchlari allaqachon bog'langan, ya'ni bu qirra sikl yopadi. Bunday qirralarni olib tashlasak ham bog'langanlik o'zgarmaydi.
+Graf $n$ ta uch va $m$ ta qirra ro'yxati bilan berilgan. "Ikki bo'lakli graf tekshiruvi" darsidan eslaymiz: boshlang'ich uchiga qaytib keladigan, uchlari takrorlanmaydigan yopiq yo'l sikl deyiladi. Qirralarni birma-bir `unite` qilsak, `false` qaytgan qirraning uchlari allaqachon bog'langan, ya'ni bu qirra sikl yopadi. Bunday qirralarni olib tashlasak ham bog'langanlik o'zgarmaydi.
 
 ```cpp
 int extra = 0;  // sikl yopgan (ortiqcha) qirralar soni
@@ -290,7 +290,6 @@ $n=5$ va `1 2`, `2 3`, `3 1`, `4 5`, `5 4` qirralarida `3 1` va `5 4` ortiqcha: 
 | O'lcham bo'yicha birlashtirish | Union by size | Kichik daraxt ildizini katta daraxt ildiziga ulash. |
 | Yo'lni siqish | Path compression | `find` yo'lidagi uchlarni to'g'ridan-to'g'ri ildizga ulash. |
 | Teskari Akkerman funksiyasi | Inverse Ackermann function | $\alpha(n)$; juda sekin o'sadi, amalda 4 dan oshmaydi. |
-| Sikl | Cycle | Boshlang'ich uchiga qaytadigan, qirralari takrorlanmaydigan yo'l. |
 
 ### O'zingizni tekshiring
 
