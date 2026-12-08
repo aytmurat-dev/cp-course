@@ -63,7 +63,7 @@ $$
 - $f(m_1)<f(m_2)$ bo'lsa, minimum $m_2$ dan o'ngda emas: `hi = m2`.
 - Aks holda minimum $m_1$ dan chapda emas: `lo = m1`.
 
-Har qadamda oraliqning uchdan biri tashlanadi va $2/3$ qismi qoladi. Bu usul **ternar qidiruv (ternary search)** deyiladi: "ternar" — "uchlik", oraliq uchga bo'linadi. Bu yerda `lo` va `hi` "ha/yo'q" tomonlarini emas, minimum yotgan kesmaning chetlarini bildiradi: invariant — $p^*\in[lo,hi]$. Eng katta qiymat izlansa, belgi teskari bo'ladi: `if (f(m1) > f(m2)) hi = m2; else lo = m1;`.
+Har qadamda oraliqning uchdan biri tashlanadi va $2/3$ qismi qoladi. Bu usul **ternar qidiruv (ternary search)** deyiladi: "ternar" — "uchlik", oraliq uchga bo'linadi. Bu yerda `lo` va `hi` "ha/yo'q" tomonlarini emas, minimum yotgan kesmaning chetlarini bildiradi: o'zgarmas shart — $p^*\in[lo,hi]$. Eng katta qiymat izlansa, belgi teskari bo'ladi: `if (f(m1) > f(m2)) hi = m2; else lo = m1;`.
 
 > [!NOTE]
 > To'xtang va o'ylang: nega ikkilik qidiruvdagidek bitta `mid` yetmaydi?

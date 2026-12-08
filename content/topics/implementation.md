@@ -1,5 +1,5 @@
 ---
-summary: "Simulyatsiya masalalarini xatosiz yozish: holat, dx/dy massivlari, funksiyalarga bo'lish, invariantlar va stress-test."
+summary: "Simulyatsiyani xatosiz yozish: holat, dx/dy massivlari, funksiyalarga bo'lish, o'zgarmas shartlar va stress-test."
 prerequisites: [brute-force]
 ---
 
@@ -73,7 +73,7 @@ Har bir funksiya bitta ishni bajarsin va uni alohida tekshirish mumkin bo'lsin. 
 
 ### Nega bu to'g'ri?
 
-Har bir buyruqdan keyin ham to'g'ri qoladigan tasdiq **o'zgarmas shart (invariant)** deyiladi. Bizda uchta invariant bor:
+Har bir buyruqdan keyin ham to'g'ri qoladigan tasdiqni "Ikki ko'rsatkich" darsida o'zgarmas shart deb atagan edik. Bizda uchta shunday shart bor:
 
 1. Robot xarita ichida va bo'sh katakda turibdi.
 2. $0\le d\le3$.
@@ -81,7 +81,7 @@ Har bir buyruqdan keyin ham to'g'ri qoladigan tasdiq **o'zgarmas shart (invarian
 
 Boshida uchalasi to'g'ri: robot o'z katagida, $d$ — `NESW` satridagi o'rin, faqat bitta katak belgilangan. `L` va `R` faqat $d$ ni o'zgartiradi va $\bmod 4$ uni 0–3 oralig'ida saqlaydi. `tryMove` joyni faqat `isFree` rost bo'lganda o'zgartiradi, yangi katakni belgilaydi va `cnt` ni aynan katak 0 dan 1 ga o'tganda oshiradi.
 
-Demak, har bir buyruq invariantlarni saqlaydi va oxirida chiqarilgan qiymatlar to'g'ri. Invariantlarni kodda `assert` bilan ham tekshiramiz — bu haqda kod ostida.
+Demak, har bir buyruq o'zgarmas shartlarni saqlaydi va oxirida chiqarilgan qiymatlar to'g'ri. Ularni kodda `assert` bilan ham tekshiramiz — bu haqda kod ostida.
 
 > [!TIP]
 > Yuborishdan oldin **chegaraviy holatlar (edge cases)** ni qo'lda sinang: $1\times1$ xarita; to'rt tomoni to'siq bilan o'ralgan robot; xarita chetida tashqariga qarab turgan robot; faqat burilishlardan iborat $s$; `N` dan `L` va `W` dan `R` (0 va 3 orasidagi o'tish); orqasida to'siq turgan robotga `B`.
@@ -142,7 +142,7 @@ string simulate(const vector<string>& grid, const string& s) {
     cnt = 1;
     for (char ch : s) {
         doCommand(ch);
-        assert(isFree(x, y) && 0 <= d && d < 4);  // invariant
+        assert(isFree(x, y) && 0 <= d && d < 4);  // o'zgarmas shart
     }
     return to_string(x + 1) + " " + to_string(y + 1) + " " + DIRS[d] + "\n" + to_string(cnt) + "\n";
 }
@@ -165,7 +165,7 @@ int main() {
 - `isFree` avval `inside` ni tekshiradi: `&&` birinchi shart yolg'on bo'lsa, ikkinchisini hisoblamaydi, shuning uchun `g[i][j]` faqat xarita ichida o'qiladi.
 - Robot katagi `'.'` ga almashtiriladi: xaritada faqat ikki xil belgi qoladi va `isFree` sodda bo'ladi.
 - `simulate` barcha global holatni o'zi qayta o'rnatadi, shuning uchun uni bir dasturda ko'p marta chaqirish xavfsiz.
-- `assert(shart)` shart yolg'on bo'lsa, dasturni darhol to'xtatadi: invariant buzilgan qadam shu zahoti ko'rinadi. U har bir buyruqqa $O(1)$ ish qo'shadi. Barcha sonlar kichik (`cnt` $\le10^6$), `int` yetarli.
+- `assert(shart)` shart yolg'on bo'lsa, dasturni darhol to'xtatadi: o'zgarmas shart buzilgan qadam shu zahoti ko'rinadi. U har bir buyruqqa $O(1)$ ish qo'shadi. Barcha sonlar kichik (`cnt` $\le10^6$), `int` yetarli.
 
 ## Misol
 
@@ -244,7 +244,7 @@ cout << setw(2) << setfill('0') << t / 60 << ':' << setw(2) << t % 60 << '\n';
 
 ### Sekin yechim bilan stress-test
 
-Ikkinchi, sodda yechimni yozing: "Muammo" bo'limidagi 16 ta `if` li versiya, ko'rilgan kataklar esa `set<pair<int, int>>` da. U sekinroq va uzunroq, lekin boshqacha yozilgani uchun xatolari ham boshqa joyda bo'ladi. Uni `string slow(vector<string> grid, string s)` deb nomlab, ko'p tasodifiy kichik testlarda `simulate` bilan solishtiramiz. Bu **stress-test (stress testing)** deyiladi:
+Ikkinchi, sodda yechimni yozing: "Muammo" bo'limidagi 16 ta `if` li versiya, ko'rilgan kataklar esa `set<pair<int, int>>` da. U sekinroq va uzunroq, lekin boshqacha yozilgani uchun xatolari ham boshqa joyda bo'ladi. Uni `string slow(vector<string> grid, string s)` deb nomlab, ko'p tasodifiy kichik testlarda `simulate` bilan solishtiramiz. Bu — "Greedy algoritmlar" darsidan tanish stress-test:
 
 ```cpp
 mt19937 rng(1);  // tasodifiy sonlar generatori
@@ -293,7 +293,7 @@ Kirishda bir nechta test bo'lsa, `seen`, `cnt` va robot holati har bir test bosh
 - Kod yozishdan oldin holatni yozing: bizda `x`, `y`, `d`, `seen`, `cnt`; har bir buyruq holatning qaysi qismini o'zgartirishini aniqlang.
 - Yo'nalishlar soat strelkasi bo'yicha: `dx = {-1, 0, 1, 0}`, `dy = {0, 1, 0, -1}`; o'ngga $(d+1)\bmod4$, chapga $(d+3)\bmod4$, orqaga $(d+2)\bmod4$.
 - Har bir funksiya bitta ish qilsin; chegara tekshiruvi `inside` da, holatni o'rnatish `simulate` boshida.
-- Invariantlarni yozing va `assert` bilan tekshiring; chegaraviy holatlarni ataylab sinang.
+- O'zgarmas shartlarni yozing va `assert` bilan tekshiring; chegaraviy holatlarni ataylab sinang.
 - Murakkab kodni sekin, boshqacha yozilgan yechim bilan tasodifiy kichik testlarda solishtiring.
 
 **Qachon kerak?** Shartda jarayon qadam-baqadam tasvirlangan va "oxirida nima bo'ladi?" deb so'ralgan masalalarda: robotlar, o'yin taxtalari, navbatlar, soat va kalendar. Keyingi bo'limda sonlar nazariyasiga o'tamiz va tub sonlardan boshlaymiz.

@@ -94,7 +94,7 @@ Geometriyada aniqlik — alohida mavzu. Uchta qoidaga amal qiling:
 
 1. **Kirish butun bo'lsa, butun sonlarda qoling.** Ayirish, ko'paytirish va qo'shish natijasi aniq. `sqrt`, bo'lish va trigonometriya faqat javobni chiqarishda, eng oxirida kerak bo'lsin.
 2. **Qiymatlar chegarasini baholang.** $|x|\le10^9$ bo'lsa, vektor koordinatalari $2\cdot10^9$ gacha, ularning ko'paytmasi $4\cdot10^{18}$ gacha, skalyar ko'paytma esa $8\cdot10^{18}$ gacha yetadi. Bu `long long` chegarasidan (taxminan $9{,}22\cdot10^{18}$) kichik.
-3. **Haqiqiy son muqarrar bo'lsa, `long double` va eps ishlating.** `double` taxminan 15–16 ta, odatdagi x86 kompyuterdagi GCC ning `long double` i esa 18–19 ta o'nlik raqamni saqlaydi. Lekin `long double` da ham $\sqrt2\cdot\sqrt2=1{,}99999999999999999989$. Shuning uchun $a=b$ o'rniga $|a-b|<\varepsilon$, $a<b$ o'rniga $a<b-\varepsilon$ tekshiriladi. Bu kichik son **epsilon (eps)** deyiladi. U yig'ilgan yaxlitlash xatosidan katta, lekin ma'noli farqlardan kichik bo'lishi kerak; qiymatlar $10^4$ atrofida bo'lsa, odatda $10^{-9}$ mos keladi.
+3. **Haqiqiy son muqarrar bo'lsa, `long double` va eps ishlating.** `double` taxminan 15–16 ta, odatdagi x86 kompyuterdagi GCC ning `long double` i esa 18–19 ta o'nli raqamni saqlaydi. Lekin `long double` da ham $\sqrt2\cdot\sqrt2=1{,}99999999999999999989$. Shuning uchun $a=b$ o'rniga $|a-b|<\varepsilon$, $a<b$ o'rniga $a<b-\varepsilon$ tekshiriladi. Bu kichik son **epsilon (eps)** deyiladi. U yig'ilgan yaxlitlash xatosidan katta, lekin ma'noli farqlardan kichik bo'lishi kerak; qiymatlar $10^4$ atrofida bo'lsa, odatda $10^{-9}$ mos keladi.
 
 ### Nega bu to'g'ri?
 
@@ -210,7 +210,7 @@ long double deg = acosl(cosA) * 180 / acosl(-1.0L);
 cout << fixed << setprecision(6) << deg << '\n';
 ```
 
-To'rtinchi uchburchakning $C$ uchi uchun $\cos C=-4/\sqrt{52}\approx-0{,}5547$ va dastur `123.690068` chiqaradi. Cheklash qatori shart: $\vec u=(1,1)$, $\vec v=(2,2)$ uchun yaxlitlash tufayli $\cos$ birdan $10^{-19}$ ga katta chiqadi va `acosl` NaN qaytaradi. $\pi$ ni `acosl(-1.0L)` bilan olamiz. Burchak $0^\circ$ yoki $180^\circ$ ga yaqin bo'lsa, `acos` ning aniqligi pasayadi; keyingi darsdagi vektor ko'paytma bilan yaxshiroq formula yoziladi.
+Kodda `a` — burchagi so'ralayotgan uch. To'rtinchi uchburchakdagi $(1,1)$ uchini `a`, qolgan ikkitasini `b` va `c` qilib bersak, $\vec u=(-1,-1)$, $\vec v=(5,-1)$, $\cos=-4/\sqrt{52}\approx-0{,}5547$ va dastur `123.690068` chiqaradi. Cheklash qatori shart: $\vec u=(1,1)$, $\vec v=(2,2)$ uchun yaxlitlash tufayli $\cos$ birdan $10^{-19}$ ga katta chiqadi va `acosl` NaN qaytaradi. $\pi$ ni `acosl(-1.0L)` bilan olamiz. Burchak $0^\circ$ yoki $180^\circ$ ga yaqin bo'lsa, `acos` ning aniqligi pasayadi; keyingi darsdagi vektor ko'paytma bilan yaxshiroq formula yoziladi.
 
 ## Ko'p uchraydigan xatolar
 

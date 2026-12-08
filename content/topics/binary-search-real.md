@@ -40,7 +40,7 @@ Eng sodda usul — $x$ ni 0 dan boshlab $10^{-6}$ qadam bilan oshirib, birinchi 
 
 "Ikkilik qidiruv asoslari" darsidagi monoton predikat bu yerda ham bor: "$f(x)\ge C$ mi?". $f$ o'sgani uchun son o'qida avval "yo'q", keyin "ha" keladi, chegaradagi nuqta esa izlanayotgan yechim $x^*$. Farqi shundaki, endi $x$ butun emas, istalgan **haqiqiy son (real number)**. Oraliq $x^*$ atrofida cheksiz qisqarishi mumkin va hech qachon "qo'shni ikki butun son"ga kelmaydi, shuning uchun `hi - lo > 1` sharti ma'nosini yo'qotadi.
 
-Invariant esa o'sha: `lo` — "yo'q" tomonda ($f(lo)<C$), `hi` — "ha" tomonda ($f(hi)\ge C$). Boshlang'ich chegaralar:
+O'zgarmas shart esa o'sha: `lo` — "yo'q" tomonda ($f(lo)<C$), `hi` — "ha" tomonda ($f(hi)\ge C$). Boshlang'ich chegaralar:
 
 - $lo=0$: $f(0)=0<1\le C$ — "yo'q";
 - $hi=C$: $C\ge1$ bo'lgani uchun $f(C)=C^2+\sqrt C\ge C^2\ge C$ — "ha".
@@ -76,7 +76,7 @@ Farqi yo'q. 100 qadamdan keyin ular qo'shni `double` lar, $x^*$ esa ular orasida
 
 ### Nega bu to'g'ri?
 
-Invariant butun sonlardagidek saqlanadi: `hi` ga faqat "ha" bergan, `lo` ga faqat "yo'q" bergan nuqta yoziladi. $f(lo)<C$ bo'lgani uchun $lo<x^*$ (aks holda o'sish tufayli $f(x^*)\le f(lo)<C$ bo'lardi), $f(hi)\ge C$ bo'lgani uchun $x^*\le hi$. Demak, $x^*$ doim $(lo,hi]$ ichida va (yaxlitlashni hisobga olmaganda) $|hi-x^*|\le L/2^k$.
+O'zgarmas shart butun sonlardagidek saqlanadi: `hi` ga faqat "ha" bergan, `lo` ga faqat "yo'q" bergan nuqta yoziladi. $f(lo)<C$ bo'lgani uchun $lo<x^*$ (aks holda o'sish tufayli $f(x^*)\le f(lo)<C$ bo'lardi), $f(hi)\ge C$ bo'lgani uchun $x^*\le hi$. Demak, $x^*$ doim $(lo,hi]$ ichida va (yaxlitlashni hisobga olmaganda) $|hi-x^*|\le L/2^k$.
 
 Yechim borligi uchun $f$ ning **uzluksiz (continuous)**, ya'ni grafigi uzilishsiz ekani kerak: shunda $f(0)<C\le f(C)$ dan $f(x^*)=C$ bo'ladigan nuqta borligi kelib chiqadi. Funksiya sakrasa, qidiruv baribir predikat "yo'q"dan "ha"ga o'tadigan nuqtani topadi, lekin u yerda $f(x)=C$ bajarilmasligi mumkin.
 
@@ -215,7 +215,7 @@ $m$ ga erishilsa, undan kichik har qanday qiymatga ham erishiladi, shuning uchun
 
 ### Javobni yetarli aniqlikda chiqarmaslik
 
-`cout << hi` standart holatda faqat 6 ta ma'noli raqam chiqaradi, bu esa $5\cdot10^{-6}$ gacha nisbiy xatolik demak. $C=20000$ da javob $141{,}379311417$, `cout` esa `141.379` bosadi — nisbiy xatolik $2{,}2\cdot10^{-6}$ va javob rad etiladi. $10^{10}$ kabi sonlar esa `1e+10` bo'lib chiqadi. Har doim `cout << fixed << setprecision(9)` yozing.
+`cout << hi` standart holatda faqat 6 ta ma'noli raqam chiqaradi, bu esa $5\cdot10^{-6}$ gacha nisbiy xatolik demak. $C=20\,000$ da javob $141{,}379311417$, `cout` esa `141.379` bosadi — nisbiy xatolik $2{,}2\cdot10^{-6}$ va javob rad etiladi. $10^{10}$ kabi sonlar esa `1e+10` bo'lib chiqadi. Har doim `cout << fixed << setprecision(9)` yozing.
 
 ### Chegarani tekshirmasdan olish
 

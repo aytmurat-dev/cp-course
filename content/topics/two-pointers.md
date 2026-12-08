@@ -37,7 +37,7 @@ $a_3+a_5=4+11=15$. Bu yagona mos juftlik: masalan, $1+15=16$ va $7+11=18$ ortiqc
 
 ### Eng arzon va eng qimmat
 
-Sertifikat misoliga qaytamiz. Eng arzon va eng qimmat mahsulotni olamiz: $1+15=16$ — sertifikatdan 1 ming ortiq. Bundan 15 so'mlik mahsulot haqida qat'iy xulosa chiqadi: u eng arzon mahsulot bilan ham sig'madi, qolganlari esa undan arzon emas. Demak, 15 hech qanday mos juftlikka kirmaydi va uni ro'yxatdan o'chiramiz.
+Sertifikat misoliga qaytamiz. Eng arzon va eng qimmat mahsulotni olamiz: $1+15=16$ — sertifikatdan 1 ming ortiq. Bundan 15 ming so'mlik mahsulot haqida qat'iy xulosa chiqadi: u eng arzon mahsulot bilan ham sig'madi, qolganlari esa undan arzon emas. Demak, 15 hech qanday mos juftlikka kirmaydi va uni ro'yxatdan o'chiramiz.
 
 Qolgan ro'yxatda yana chetdagilarni olamiz: $1+11=12$, bu safar 3 ming yetmaydi. Endi 1 ni o'chiramiz: u hatto qolganlarning eng qimmati bilan ham yetmadi. $2+11=13$ — yana kam, 2 ni o'chiramiz. $4+11=15$ — topdik.
 

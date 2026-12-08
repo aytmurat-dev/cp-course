@@ -68,7 +68,7 @@ Bo'lmaydi. Javob $t=2$ bo'lsin. 1 lik sakrash qabul qilinadi ($P(1)$ "ha"), `pos
 
 ### Nega bu to'g'ri?
 
-Quyidagi invariantni ko'rsatamiz: $2^k$ lik sakrash sinalgandan keyin $pos\le t$ va $t-pos<2^k$. Boshida $pos=0$ va $t\le n<2^{LOG+1}$, ya'ni invariant birinchi sakrashdan oldin ham bajariladi.
+Quyidagi o'zgarmas shartni ko'rsatamiz: $2^k$ lik sakrash sinalgandan keyin $pos\le t$ va $t-pos<2^k$. Boshida $pos=0$ va $t\le n<2^{LOG+1}$, ya'ni o'zgarmas shart birinchi sakrashdan oldin ham bajariladi.
 
 $2^k$ lik sakrashdan oldin $t-pos<2^{k+1}$. Ikki hol bor. Agar $t-pos\ge2^k$ bo'lsa, $pos+2^k\le t\le n$ va monotonlik tufayli $P(pos+2^k)$ "ha" — sakraymiz, qolgan masofa $t-pos-2^k<2^{k+1}-2^k=2^k$. Agar $t-pos<2^k$ bo'lsa, $pos+2^k>t$ va $P$ "yo'q" (yoki indeks $n$ dan oshadi) — sakramaymiz, masofa baribir $2^k$ dan kichik. Oxirgi, $k=0$ qadamdan keyin $0\le t-pos<1$, ya'ni $pos=t$.
 
@@ -199,7 +199,7 @@ Bir nuqtadan $2^k$ qadam oldinga sakrash g'oyasi **ikkilik ko'tarilish (binary l
 
 ### `LOG` ni kichik olish
 
-Toshlar yig'indisi $2^{LOG+1}-1$ javobdan kichik bo'lsa, katta javoblarga yetib bo'lmaydi. $n=2\cdot10^5$, `LOG = 16` va hamma tovar narxi 1 bo'lsa, boy xaridor uchun dastur 200000 o'rniga $2^{17}-1=131071$ chiqaradi. Doim $2^{LOG+1}-1\ge$ eng katta mumkin bo'lgan javob ekanini tekshiring.
+Toshlar yig'indisi $2^{LOG+1}-1$ javobdan kichik bo'lsa, katta javoblarga yetib bo'lmaydi. $n=2\cdot10^5$, `LOG = 16` va hamma tovar narxi 1 bo'lsa, boy xaridor uchun dastur $200\,000$ o'rniga $2^{17}-1=131\,071$ chiqaradi. Doim $2^{LOG+1}-1\ge$ eng katta mumkin bo'lgan javob ekanini tekshiring.
 
 ### Chegara tekshiruvini unutish
 

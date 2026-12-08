@@ -1,5 +1,5 @@
 ---
-summary: "Saralangan massivda kerakli o'rinni O(log n) da topish: lo/hi invarianti, lower_bound va upper_bound."
+summary: "Saralangan massivda kerakli o'rinni O(log n) da topish: lo/hi o'zgarmas sharti, lower_bound va upper_bound."
 prerequisites: [brute-force]
 ---
 
@@ -64,14 +64,14 @@ yo'q yo'q ... yo'q | ha ha ... ha
 
 O'rtadagi indeks $mid$ ni tekshiramiz. $P(mid)$ "ha" bo'lsa, birinchi "ha" $mid$ ning o'zida yoki undan chapda — o'ng yarmini tashlaymiz. "Yo'q" bo'lsa, birinchi "ha" $mid$ dan o'ngda — chap yarmini tashlaymiz. Har qadamda qidiruv sohasini ikki baravar qisqartiradigan bu usul **ikkilik qidiruv (binary search)** deyiladi.
 
-### Invariant: `lo` chapda, `hi` o'ngda
+### O'zgarmas shart: `lo` chapda, `hi` o'ngda
 
 Ikkilik qidiruvdagi xatolarning aksariyati chegaralarning ma'nosi noaniq bo'lishidan kelib chiqadi. Shuning uchun ikkita o'zgaruvchiga qat'iy ma'no beramiz:
 
 - $P(lo)$ har doim "yo'q" — `lo` chap guruhda;
 - $P(hi)$ har doim "ha" — `hi` o'ng guruhda.
 
-Algoritm davomida har qadamda saqlanib qoladigan bunday tasdiq **o'zgarmas shart (invariant)** deyiladi. Boshida $lo=-1$, $hi=n$. Massivda bunday indekslar yo'q: $(-1)$-o'rinda $-\infty$, $n$-o'rinda $+\infty$ turibdi deb tasavvur qilamiz. Shunda $P(-1)$ "yo'q", $P(n)$ "ha" va invariant boshidanoq bajariladi.
+Algoritm davomida har qadamda saqlanib qoladigan bunday tasdiqni "Ikki ko'rsatkich" darsida o'zgarmas shart deb atagan edik. Boshida $lo=-1$, $hi=n$. Massivda bunday indekslar yo'q: $(-1)$-o'rinda $-\infty$, $n$-o'rinda $+\infty$ turibdi deb tasavvur qilamiz. Shunda $P(-1)$ "yo'q", $P(n)$ "ha" va o'zgarmas shart boshidanoq bajariladi.
 
 Har qadamda $mid=lo+\lfloor(hi-lo)/2\rfloor$ ni tekshiramiz: $P(mid)$ "ha" bo'lsa $hi=mid$, aks holda $lo=mid$. $hi-lo=1$ bo'lganda to'xtaymiz: $lo$ — oxirgi "yo'q", $hi$ — birinchi "ha".
 
@@ -91,7 +91,7 @@ Yo'q. Sikl ishlayotganda $hi-lo\ge2$, demak $1\le\lfloor(hi-lo)/2\rfloor\le hi-l
 
 ### Nega bu to'g'ri?
 
-Invariant boshida bajariladi va har qadamda saqlanadi: $hi$ ga faqat "ha" bergan $mid$, $lo$ ga faqat "yo'q" bergan $mid$ yoziladi. $lo<mid<hi$ bo'lgani uchun $hi-lo$ har qadamda kamayadi va sikl albatta tugaydi. Tugaganda $hi=lo+1$, $P(lo)$ "yo'q", $P(hi)$ "ha". Monotonlik tufayli $lo$ va undan chapdagi hamma o'rinlar "yo'q", $hi$ va undan o'ngdagilar "ha". Demak, $hi$ — aynan birinchi "ha".
+O'zgarmas shart boshida bajariladi va har qadamda saqlanadi: $hi$ ga faqat "ha" bergan $mid$, $lo$ ga faqat "yo'q" bergan $mid$ yoziladi. $lo<mid<hi$ bo'lgani uchun $hi-lo$ har qadamda kamayadi va sikl albatta tugaydi. Tugaganda $hi=lo+1$, $P(lo)$ "yo'q", $P(hi)$ "ha". Monotonlik tufayli $lo$ va undan chapdagi hamma o'rinlar "yo'q", $hi$ va undan o'ngdagilar "ha". Demak, $hi$ — aynan birinchi "ha".
 
 Har qadamdan keyin $hi-lo$ ko'pi bilan $\lceil(hi-lo)/2\rceil$ ga tushadi. Boshida $hi-lo=n+1$, shuning uchun qadamlar soni ko'pi bilan $\lceil\log_2(n+1)\rceil$. $n=2\cdot10^5$ uchun bu 18, chunki $2^{18}=262\,144\ge200\,001$.
 
@@ -241,11 +241,11 @@ Saralanmagan massivda predikat monoton emas va ikkilik qidiruv ma'nosiz javob be
 
 ### Chegaralarni `0` va `n - 1` dan boshlash
 
-`lo = 0`, `hi = n - 1` invariantni tekshirmasdan qabul qiladi: go'yo `a[0] < x` va `a[n - 1] >= x`. $[5,6]$ va $x=1$ uchun sikl bir marta ham ishlamaydi va 1 qaytadi, to'g'risi 0. $x=10$ da ham 1 qaytadi, to'g'risi 2. Xayoliy chegaralar $-1$ va $n$ bu holatlarni o'z-o'zidan qamrab oladi.
+`lo = 0`, `hi = n - 1` o'zgarmas shartni tekshirmasdan qabul qiladi: go'yo `a[0] < x` va `a[n - 1] >= x`. $[5,6]$ va $x=1$ uchun sikl bir marta ham ishlamaydi va 1 qaytadi, to'g'risi 0. $x=10$ da ham 1 qaytadi, to'g'risi 2. Xayoliy chegaralar $-1$ va $n$ bu holatlarni o'z-o'zidan qamrab oladi.
 
 ### `while (lo < hi)` va cheksiz sikl
 
-Bu shablonda sikl sharti `hi - lo > 1`. `lo < hi` deb yozsangiz, $hi=lo+1$ bo'lganda $mid=lo$ chiqadi va "yo'q" holatida `lo = mid` hech narsani o'zgartirmaydi — dastur osilib qoladi. Masalan, $[1,2]$ va $x=2$. Boshqa manbalardagi `lo = mid + 1` yoki `hi = mid - 1` qatorlari boshqa invariantga tegishli; ularni bu shablonga aralashtirmang.
+Bu shablonda sikl sharti `hi - lo > 1`. `lo < hi` deb yozsangiz, $hi=lo+1$ bo'lganda $mid=lo$ chiqadi va "yo'q" holatida `lo = mid` hech narsani o'zgartirmaydi — dastur osilib qoladi. Masalan, $[1,2]$ va $x=2$. Boshqa manbalardagi `lo = mid + 1` yoki `hi = mid - 1` qatorlari boshqa o'zgarmas shartga tegishli; ularni bu shablonga aralashtirmang.
 
 ### O'ng chegara uchun `firstAtLeast` ishlatish
 
@@ -261,7 +261,7 @@ Keyingi darsda biz sonlarning o'zi bo'yicha qidiramiz va chegaralar $10^9$ dan o
 ## Xulosa
 
 - Saralangan massivda "$a_i\ge x$" kabi shart monoton: avval "yo'q", keyin "ha". Ikkilik qidiruv birinchi "ha" ni $O(\log n)$ da topadi.
-- Invariant: `lo` chap guruhda, `hi` o'ng guruhda; boshida `lo = -1`, `hi = n`; sikl `hi - lo > 1`; `mid = lo + (hi - lo) / 2`; javob `hi`.
+- O'zgarmas shart: `lo` chap guruhda, `hi` o'ng guruhda; boshida `lo = -1`, `hi = n`; sikl `hi - lo > 1`; `mid = lo + (hi - lo) / 2`; javob `hi`.
 - `lower_bound` — birinchi $a_i\ge x$, `upper_bound` — birinchi $a_i>x$. $[l,r]$ dagi elementlar soni $\text{upper}(r)-\text{lower}(l)$.
 - Qadamlar soni $\lceil\log_2(n+1)\rceil$: $n=2\cdot10^5$ uchun 18 ta.
 - Saralashni unutmang va chegaraviy holatlarni alohida sinang.

@@ -72,7 +72,7 @@ $hi\le10^9\cdot10^9=10^{18}$. Bu son `int` ga (taxminan $2{,}1\cdot10^9$) sig'ma
 > [!NOTE]
 > To'xtang va o'ylang: $hi$ ni kerakligidan kattaroq olsak nima bo'ladi? Kichikroq olsak-chi?
 
-Kattaroq $hi$ ham to'g'ri: invariant baribir bajariladi, qadamlar esa logarifmik o'sadi — chegarani ikki baravar oshirish ko'pi bilan bitta qadam qo'shadi. Faqat `check` ichidagi yig'indini to'lib ketishdan himoya qilish kerak bo'ladi (pastda ko'ramiz). Kichikroq $hi$ esa xavfli: aslida `check(hi)` "yo'q" bo'lsa, invariant boshidanoq buzilgan va dastur yetarli bo'lmagan vaqtni javob qilib chiqaradi.
+Kattaroq $hi$ ham to'g'ri: o'zgarmas shart baribir bajariladi, qadamlar esa logarifmik o'sadi — chegarani ikki baravar oshirish ko'pi bilan bitta qadam qo'shadi. Faqat `check` ichidagi yig'indini to'lib ketishdan himoya qilish kerak bo'ladi (pastda ko'ramiz). Kichikroq $hi$ esa xavfli: aslida `check(hi)` "yo'q" bo'lsa, o'zgarmas shart boshidanoq buzilgan va dastur yetarli bo'lmagan vaqtni javob qilib chiqaradi.
 
 ### Eng kichik yoki eng katta javob
 
@@ -87,7 +87,7 @@ Ba'zi masalalarda eng katta mumkin bo'lgan qiymat so'raladi. Unda `check` avval 
 
 Avval `check(T)` aynan "$T$ soniya yetarlimi?" savoliga javob berishini ko'raylik. Printerlar mustaqil, har biri 0-soniyadan to'xtamay ishlasa, $T$ gacha $\lfloor T/k_i\rfloor$ ta sahifani tugatadi va bundan ko'pini tugata olmaydi. Demak, $f(T)$ — $T$ soniyada mumkin bo'lgan eng ko'p sahifalar soni.
 
-`check` monoton bo'lgani uchun $[lo,hi]$ oralig'idagi qiymatlar "yo'q…ha" ko'rinishida. "Ikkilik qidiruv asoslari" darsidagi isbot so'zma-so'z ishlaydi: invariant saqlanadi, sikl tugaydi va oxirida `hi` — birinchi "ha", ya'ni eng kam yetarli vaqt. Qadamlar soni $\lceil\log_2(hi-lo)\rceil\le\lceil\log_2 10^{18}\rceil=60$, chunki $2^{60}\approx1{,}15\cdot10^{18}$.
+`check` monoton bo'lgani uchun $[lo,hi]$ oralig'idagi qiymatlar "yo'q…ha" ko'rinishida. "Ikkilik qidiruv asoslari" darsidagi isbot so'zma-so'z ishlaydi: o'zgarmas shart saqlanadi, sikl tugaydi va oxirida `hi` — birinchi "ha", ya'ni eng kam yetarli vaqt. Qadamlar soni $\lceil\log_2(hi-lo)\rceil\le\lceil\log_2 10^{18}\rceil=60$, chunki $2^{60}\approx1{,}15\cdot10^{18}$.
 
 ## Amalga oshirish
 
@@ -241,7 +241,7 @@ Erta to'xtashsiz va $hi=10^{18}$ bilan yig'indi `long long` dan oshib ketadi va 
 
 ### Eng kichik va eng kattani adashtirish
 
-Sigirlar masalasida "odatdagidek" `if (canPlace(...)) hi = mid; else lo = mid;` deb yozsangiz, `hi` "ha" guruhiga o'tib qoladi va invariant buziladi. Namunada bu kod 3 o'rniga 8 chiqaradi. Avval qaysi guruh chapda ekanini yozib oling (yuqoridagi jadvaldek), yangilash qatorlarini shundan chiqaring.
+Sigirlar masalasida "odatdagidek" `if (canPlace(...)) hi = mid; else lo = mid;` deb yozsangiz, `hi` "ha" guruhiga o'tib qoladi va o'zgarmas shart buziladi. Namunada bu kod 3 o'rniga 8 chiqaradi. Avval qaysi guruh chapda ekanini yozib oling (yuqoridagi jadvaldek), yangilash qatorlarini shundan chiqaring.
 
 > [!WARNING]
 > `int mn, m;` bo'lsa, `long long hi = mn * m;` qatori himoya qilmaydi: ko'paytirish avval `int` da bajariladi, $10^9\cdot10^9$ to'lib ketadi va `long long` ga allaqachon buzilgan son yoziladi. `1LL * mn * m` deb yozing yoki qiymatlarni boshidanoq `long long` da saqlang.

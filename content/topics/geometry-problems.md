@@ -121,7 +121,7 @@ int main() {
 }
 ```
 
-- `struct P` va `onSegment` — oldingi ikki darsdagining aynan o'zi.
+- `struct P` va `onSegment` — oldingi darslardagining aynan o'zi.
 - `sgn` faqat ishorani ($-1$, $0$, $1$) qaytaradi. Vektor ko'paytmalar $8\cdot10^{18}$ gacha yetadi, ularning ko'paytmasi `long long` ga sig'maydi; ishoralar ko'paytmasi esa xavfsiz.
 - Dasturda bo'lish ham, haqiqiy son ham yo'q, shuning uchun javob aniq.
 - Nol uzunlikdagi kesma alohida tekshirilmaydi: $A=B$ bo'lsa $d_1=d_2=0$, `onSegment(c, d, a)` esa nuqtaning $CD$ da yotishini to'g'ri aniqlaydi.
