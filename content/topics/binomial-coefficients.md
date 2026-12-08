@@ -81,7 +81,7 @@ Masalan, $C_6^3=C_5^2+C_5^3=10+10=20$. Jadval faqat qo'shishdan foydalanadi, lek
 
 ### Faktoriallar va teskari faktoriallar
 
-Formuladagi bo'lishni "Modulli arifmetika va tez darajaga ko'tarish" darsidagidek teskari elementga ko'paytirish bilan almashtiramiz:
+Formuladagi bo'lishni "Modulli arifmetika va tez darajaga ko'tarish" darsidagidek modul bo'yicha teskari songa ko'paytirish bilan almashtiramiz:
 
 $$
 C_n^k\equiv n!\cdot(k!)^{-1}\cdot\big((n-k)!\big)^{-1}\pmod p,\qquad p=10^9+7.
@@ -100,7 +100,7 @@ Faqat `invFact[N]` ni bitta tez darajaga ko'tarish bilan topamiz, qolganlarining
 > [!NOTE]
 > To'xtang va o'ylang: nega $k!$ ning teskarisi albatta mavjud? Modul $p=7$ bo'lsa, $C_{10}^3$ ni shu usul bilan hisoblash mumkinmi?
 
-$p$ tub va barcha $i\le10^6<p$. Shuning uchun $k!$ ko'paytuvchilarining birortasi ham $p$ ga bo'linmaydi va teskari element mavjud. $p=7$ da esa $10!$ ichida 7 bor: `fact[10]` $\equiv0$ va uning teskarisi yo'q. Usul 0 beradi, to'g'ri javob esa $120\bmod7=1$. Demak, usul faqat $n<p$ bo'lganda ishlaydi.
+$p$ tub va barcha $i\le10^6<p$. Shuning uchun $k!$ ko'paytuvchilarining birortasi ham $p$ ga bo'linmaydi va modul bo'yicha teskari son mavjud. $p=7$ da esa $10!$ ichida 7 bor: `fact[10]` $\equiv0$ va uning teskarisi yo'q. Usul 0 beradi, to'g'ri javob esa $120\bmod7=1$. Demak, usul faqat $n<p$ bo'lganda ishlaydi.
 
 ### Nega bu to'g'ri?
 
@@ -288,6 +288,6 @@ Tayyorlovni so'rovlar sikli ichiga qo'ysangiz, ish $O(qN)$ bo'ladi: $2\cdot10^5\
 2. Faqat `invFact[MAXN]` Ferma bilan topiladi. Keyin $\frac{1}{(i-1)!}=i\cdot\frac{1}{i!}$ tengligi bo'yicha `invFact[i-1] = invFact[i] * i` — har bir qadamda yuqoridagi qiymat kerak.
 3. $C_7^3=35$: yettita qadamdan qaysi uchtasi o'ngga ekanini tanlaymiz.
 4. $C_{13}^3=286$; kamida bittadan bo'lsa, $C_9^3=84$.
-5. Paskal uchburchagini: u faqat qo'shishdan foydalanadi, $10^9$ bo'yicha esa teskari element hamma vaqt mavjud emas. $O(n^2)$ — taxminan $2\cdot10^6$ ta amal.
+5. Paskal uchburchagini: u faqat qo'shishdan foydalanadi, $10^9$ bo'yicha esa modul bo'yicha teskari son hamma vaqt mavjud emas. $O(n^2)$ — taxminan $2\cdot10^6$ ta amal.
 
 </details>

@@ -71,7 +71,7 @@ Ikkilik qidiruvdagi xatolarning aksariyati chegaralarning ma'nosi noaniq bo'lish
 - $P(lo)$ har doim "yo'q" — `lo` chap guruhda;
 - $P(hi)$ har doim "ha" — `hi` o'ng guruhda.
 
-Algoritm davomida har qadamda saqlanib qoladigan bunday shart **invariant (invariant)** deyiladi. Boshida $lo=-1$, $hi=n$. Massivda bunday indekslar yo'q: $(-1)$-o'rinda $-\infty$, $n$-o'rinda $+\infty$ turibdi deb tasavvur qilamiz. Shunda $P(-1)$ "yo'q", $P(n)$ "ha" va invariant boshidanoq bajariladi.
+Algoritm davomida har qadamda saqlanib qoladigan bunday tasdiq **o'zgarmas shart (invariant)** deyiladi. Boshida $lo=-1$, $hi=n$. Massivda bunday indekslar yo'q: $(-1)$-o'rinda $-\infty$, $n$-o'rinda $+\infty$ turibdi deb tasavvur qilamiz. Shunda $P(-1)$ "yo'q", $P(n)$ "ha" va invariant boshidanoq bajariladi.
 
 Har qadamda $mid=lo+\lfloor(hi-lo)/2\rfloor$ ni tekshiramiz: $P(mid)$ "ha" bo'lsa $hi=mid$, aks holda $lo=mid$. $hi-lo=1$ bo'lganda to'xtaymiz: $lo$ — oxirgi "yo'q", $hi$ — birinchi "ha".
 
@@ -275,7 +275,7 @@ Keyingi darsda biz sonlarning o'zi bo'yicha qidiramiz va chegaralar $10^9$ dan o
 | Ikkilik qidiruv | Binary search | Qidiruv sohasini har qadamda ikki baravar qisqartiruvchi usul. |
 | Predikat | Predicate | Har bir o'ringa "ha" yoki "yo'q" javob beradigan shart. |
 | Monoton predikat | Monotone predicate | Avval faqat "yo'q", keyin faqat "ha" beradigan shart. |
-| Invariant | Invariant | Algoritmning har qadamida saqlanib qoladigan shart. |
+| O'zgarmas shart | Invariant | Algoritmning har qadamida saqlanib qoladigan shart. |
 | `lower_bound` | Lower bound | Saralangan massivda $a_i\ge x$ bo'lgan birinchi o'rin. |
 | `upper_bound` | Upper bound | Saralangan massivda $a_i>x$ bo'lgan birinchi o'rin. |
 | Bittaga adashish | Off-by-one error | Indeks yoki chegarani 1 ga noto'g'ri olish xatosi. |

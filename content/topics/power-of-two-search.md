@@ -210,7 +210,7 @@ Toshlar yig'indisi $2^{LOG+1}-1$ javobdan kichik bo'lsa, katta javoblarga yetib 
 Chap guruh "yo'q" bo'lsa, `pos` oxirgi "yo'q"da to'xtaydi. Printerlar misolida `pos` $=11$, 11 soniyada esa atigi 9 ta sahifa chiqadi. Javob `pos + 1` $=12$. Har safar avval "chap guruh qaysi — «ha»mi yoki «yo'q»mi?" deb yozib oling.
 
 > [!WARNING]
-> Katta sakrashlarda `1 << b` emas, `1LL << b` yozing. `1` — 32 bitli `int`: $b=31$ da `1 << b` manfiy son beradi, $b\ge32$ da esa bu **aniqlanmagan xatti-harakat (undefined behavior)**. Natijani `long long` ga yozish uni tuzatmaydi. Printerlar variantida $b$ 60 gacha boradi; `1 << b` bilan sinab ko'rganimizda 12 o'rniga 11 chiqdi.
+> Katta sakrashlarda `1 << b` emas, `1LL << b` yozing. `1` — 32 bitli `int`: $b=31$ da `1 << b` manfiy son beradi, $b\ge32$ da esa bu **aniqlanmagan xatti-harakat (undefined behavior)**. Natijani `long long` ga yozish uni tuzatmaydi. Printerlar variantida $b$ 60 gacha boradi: `1 << b` bilan dastur jim turib noto'g'ri javob berishi mumkin, natija esa kompilyator va optimallashtirish darajasiga qarab o'zgaradi.
 
 ## Xulosa
 

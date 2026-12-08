@@ -227,7 +227,7 @@ $$
 C_n^k=\frac{A_n^k}{k!}=\frac{n!}{k!\,(n-k)!}.
 $$
 
-Bu kursda $C_n^k$ belgisidan foydalanamiz; ingliz tilidagi manbalarda u $\binom{n}{k}$ deb yoziladi va "n choose k" deb o'qiladi. Modul bo'yicha $k!$ ga oddiy bo'lish mumkin emas. Uning o'rniga $k!$ ning **teskari elementiga (modular inverse)** ko'paytiramiz — uni "Modulli arifmetika va tez darajaga ko'tarish" darsidagi Ferma usuli $(k!)^{\text{MOD}-2}$ ko'rinishida beradi:
+Bu kursda $C_n^k$ belgisidan foydalanamiz; ingliz tilidagi manbalarda u $\binom{n}{k}$ deb yoziladi va "n choose k" deb o'qiladi. Modul bo'yicha $k!$ ga oddiy bo'lish mumkin emas. Uning o'rniga $k!$ ning **modul bo'yicha teskarisiga (modular inverse)** ko'paytiramiz — uni "Modulli arifmetika va tez darajaga ko'tarish" darsidagi Ferma usuli $(k!)^{\text{MOD}-2}$ ko'rinishida beradi:
 
 ```cpp
 // MOD tub va k < MOD, shuning uchun k! ning teskarisi mavjud.
@@ -257,7 +257,7 @@ C++ da `(a - b) % MOD` manfiy bo'lishi mumkin: masalan, `-5 % 3` natijasi `-2`. 
 Medallar (720) va jamoa (120) bir xil uch kishidan iborat, lekin javoblar 6 baravar farq qiladi. Sanashdan oldin o'zingizga savol bering: "$(a,b,c)$ va $(b,a,c)$ — har xil variantmi?" Ha bo'lsa — o'rinlashtirish, yo'q bo'lsa — kombinatsiya.
 
 > [!WARNING]
-> Qoldiqlarni oddiy bo'lib bo'lmaydi. $13!/12!=13$, lekin $13!\bmod(10^9+7)=227\,020\,758$, $12!\bmod(10^9+7)=479\,001\,600$ va birinchisini ikkinchisiga bo'lish hatto butun son ham bermaydi. Modul bo'yicha bo'lish o'rniga har doim teskari elementga ko'paytiring.
+> Qoldiqlarni oddiy bo'lib bo'lmaydi. $13!/12!=13$, lekin $13!\bmod(10^9+7)=227\,020\,758$, $12!\bmod(10^9+7)=479\,001\,600$ va birinchisini ikkinchisiga bo'lish hatto butun son ham bermaydi. Modul bo'yicha bo'lish o'rniga har doim modul bo'yicha teskari songa ko'paytiring.
 
 ## Xulosa
 
@@ -265,7 +265,7 @@ Medallar (720) va jamoa (120) bir xil uch kishidan iborat, lekin javoblar 6 bara
 - "Kamida bitta" — to'ldiruvchi orqali: hammasi minus "birorta ham yo'q".
 - Bir nechta shart: $|Y\cup Z|=|Y|+|Z|-|Y\cap Z|$; uch to'plamda juft kesishmalar ayiriladi, uchlik kesishma qaytariladi.
 - Tartib muhim: $n!$ va $A_n^k=\frac{n!}{(n-k)!}$. Tartib muhim emas: $C_n^k=\frac{A_n^k}{k!}$.
-- Modul bo'yicha: har bir ko'paytirishdan keyin qoldiq, ayirishdan keyin manfiylikni tuzatish, bo'lish o'rniga teskari element.
+- Modul bo'yicha: har bir ko'paytirishdan keyin qoldiq, ayirishdan keyin manfiylikni tuzatish, bo'lish o'rniga modul bo'yicha teskari songa ko'paytirish.
 
 **Qachon kerak?** Masalada "nechta usul", "nechta satr", "kamida bitta" va "javobni $10^9+7$ ga bo'lgandagi qoldiqni chiqaring" kabi so'zlar bo'lsa. Keyingi darsda $C_n^k$ qiymatlarini ko'p marta tez hisoblashni — Paskal uchburchagi va faktoriallar yordamida — o'rganamiz.
 

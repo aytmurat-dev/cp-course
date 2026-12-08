@@ -73,7 +73,7 @@ Har bir funksiya bitta ishni bajarsin va uni alohida tekshirish mumkin bo'lsin. 
 
 ### Nega bu to'g'ri?
 
-Har bir buyruqdan keyin ham to'g'ri qoladigan shart **invariant (invariant)** deyiladi. Bizda uchta invariant bor:
+Har bir buyruqdan keyin ham to'g'ri qoladigan tasdiq **o'zgarmas shart (invariant)** deyiladi. Bizda uchta invariant bor:
 
 1. Robot xarita ichida va bo'sh katakda turibdi.
 2. $0\le d\le3$.
@@ -305,7 +305,7 @@ Kirishda bir nechta test bo'lsa, `seen`, `cnt` va robot holati har bir test bosh
 | Holat | State | Jarayonni davom ettirish uchun yetarli bo'lgan barcha ma'lumotlar. |
 | Simulyatsiya | Simulation | Shartdagi jarayonni qadam-baqadam aynan takrorlash. |
 | Yo'nalishlar massivi | Direction arrays | Har bir tomon uchun qator va ustun o'zgarishini saqlaydigan `dx`, `dy`. |
-| Invariant | Invariant | Har bir qadamdan keyin ham to'g'ri qoladigan shart. |
+| O'zgarmas shart | Invariant | Har bir qadamdan keyin ham to'g'ri qoladigan shart. |
 | Chegaraviy holat | Edge case | Kirishning eng kichik, eng katta yoki g'ayrioddiy ko'rinishi. |
 | Stress-test | Stress testing | Ko'p tasodifiy kichik testlarda ikki yechimni solishtirish. |
 
