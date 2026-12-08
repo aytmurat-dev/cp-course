@@ -34,7 +34,7 @@ Chiqish:
 1 2 7 5 3 4 6
 ```
 
-Har bir talab bajarilgan: masalan, 4-fan 3 va 5 dan keyin, 6 esa 4 dan keyin turibdi. 7-fan hech kimga bog'liq emas, uni istalgan joyga qo'yish mumkin, shuning uchun `1 2 3 5 4 6 7` kabi tartiblar ham to'g'ri. Namunaga `6 1` qatori qo'shilsa, $1\to5\to4\to6\to1$ aylanasi paydo bo'ladi va javob $-1$.
+Har bir talab bajarilgan: masalan, 4-fan 3 va 5 dan keyin, 6 esa 4 dan keyin turibdi. 7-fan hech kimga bog'liq emas, uni istalgan joyga qo'yish mumkin, shuning uchun `1 2 3 5 4 6 7` kabi tartiblar ham to'g'ri. Namunaga `6 1` qatori qo'shilsa, $1\to5\to4\to6\to1$ sikli paydo bo'ladi va javob $-1$.
 
 "To'liq qidiruv: permutatsiyalar va qism to'plamlar" darsidagidek barcha $n!$ tartibni tekshirsak, $n=12$ da ham $479\,001\,600$ ta permutatsiya chiqadi. Aqlliroq usul: har safar barcha qirralarni ko'rib, qolgan uchlar ichidan kiruvchi qirrasi qolmagan uchni topamiz, uni tartibga qo'shib, o'chiramiz. Bu $n$ ta qadam, har biri $O(n+m)$ — jami $10^5\cdot3\cdot10^5=3\cdot10^{10}$ amal, vaqtga sig'maydi.
 
@@ -159,7 +159,7 @@ Bu bo'limdagi kodlar to'liq dastur emas, parchalar. `n`, `adj` (va `indeg`) asos
 
 ### Leksikografik eng kichik tartib
 
-Ba'zan javob yagona bo'lishi uchun "leksikografik eng kichik" tartib so'raladi: ikki tartibning birinchi farq qilgan o'rnida kichik son turgani kichik hisoblanadi. Navbat o'rniga **ustuvor navbat (priority queue)** olamiz: C++ dagi `priority_queue` da `push` element qo'shadi, `top` eng ustuvor elementni qaytaradi, `pop` uni olib tashlaydi, har bir amal $O(\log n)$. Odatda tepada eng katta element turadi, `greater<int>` bilan esa eng kichigi:
+Ba'zan javob yagona bo'lishi uchun "leksikografik eng kichik" tartib so'raladi. Leksikografik tartib — "To'liq qidiruv: permutatsiyalar va qism to'plamlar" darsidagi lug'aviy tartib: ikki tartibning birinchi farq qilgan o'rnida kichik son turgani kichik. Navbat o'rniga **ustuvor navbat (priority queue)** olamiz: C++ dagi `priority_queue` da `push` element qo'shadi, `top` eng ustuvor elementni qaytaradi, `pop` uni olib tashlaydi, har bir amal $O(\log n)$. Odatda tepada eng katta element turadi, `greater<int>` bilan esa eng kichigi:
 
 ```cpp
 priority_queue<int, vector<int>, greater<int>> pq;  // tepada eng kichik uch
@@ -250,7 +250,7 @@ DFS variantida uchni kirishda yozsak, tartib noto'g'ri bo'lishi mumkin. $1\to2$,
 | Siklsiz yo'naltirilgan graf | Directed acyclic graph (DAG) | Yo'naltirilgan sikli yo'q graf. |
 | Kahn algoritmi | Kahn's algorithm | Kirish darajasi 0 bo'lgan uchlarni navbat bilan chiqarib boradigan topologik saralash. |
 | Ustuvor navbat | Priority queue | Har safar eng ustuvor (bu yerda eng kichik) elementni beradigan tuzilma. |
-| Leksikografik tartib | Lexicographic order | Ketma-ketliklarni birinchi farq qilgan o'rni bo'yicha solishtirish. |
+| Leksikografik tartib | Lexicographic order | Lug'aviy tartib: ketma-ketliklarni birinchi farq qilgan o'rni bo'yicha solishtirish. |
 | Teskari topologik tartib | Reverse topological order | Topologik tartibning oxiridan boshiga qarab o'qilishi. |
 
 ### O'zingizni tekshiring

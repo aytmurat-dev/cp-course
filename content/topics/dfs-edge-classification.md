@@ -5,7 +5,7 @@ prerequisites: [dfs, topological-sort]
 
 ## Kirish
 
-Jadval dasturida katakdagi formula boshqa kataklarga tayanadi: `A1 = B1 + 1`, `B1 = C1 * 2`, `C1 = A1 - 3`. Bunday jadvalni hisoblab bo'lmaydi va dastur "aylanma havola" xatosini beradi. Foydali dastur shunchaki "xato bor" demaydi, aynan qaysi kataklar aylanaga tushganini ko'rsatadi. "Topologik saralash" darsidagi Kahn algoritmi sikl borligini aniqlardi, lekin siklning o'zini ko'rsatmasdi. Bu darsda DFS ni uch rang va vaqt belgilari bilan boyitib, har bir qirraning turini aniqlashni, siklni topib chiqarishni va "$u$ uch $v$ ning ajdodimi?" savoliga $O(1)$ da javob berishni o'rganasiz.
+Jadval dasturida katakdagi formula boshqa kataklarga tayanadi: `A1 = B1 + 1`, `B1 = C1 * 2`, `C1 = A1 - 3`. Bunday jadvalni hisoblab bo'lmaydi va dastur "aylanma havola" xatosini beradi. Foydali dastur shunchaki "xato bor" demaydi, aynan qaysi kataklar siklga tushganini ko'rsatadi. "Topologik saralash" darsidagi Kahn algoritmi sikl borligini aniqlardi, lekin siklning o'zini ko'rsatmasdi. Bu darsda DFS ni uch rang va vaqt belgilari bilan boyitib, har bir qirraning turini aniqlashni, siklni topib chiqarishni va "$u$ uch $v$ ning ajdodimi?" savoliga $O(1)$ da javob berishni o'rganasiz.
 
 ## Muammo
 
@@ -47,7 +47,7 @@ Sodda usul: har bir $u\to v$ qirra uchun $v$ dan DFS qilib, $u$ ga qaytish mumki
 
 "Chuqurlik bo'yicha qidiruv (DFS)" darsidagi `visited` uchlarni ikkiga ajratadi: ko'rilgan va ko'rilmagan. Ko'rilganlarni yana ikkiga bo'lamiz. **Oq (white)** uch — hali ko'rilmagan. **Kulrang (grey)** uch — `dfs(v)` boshlangan, lekin hali tugamagan: $v$ chaqiruvlar stekida turibdi. **Qora (black)** uch — `dfs(v)` tugagan. Kodda `color[v]` 0, 1 yoki 2 bo'ladi.
 
-DFS daraxtida $u$ dan $v$ ga daraxt bo'ylab pastga yo'l bo'lsa, $u$ — $v$ ning **ajdodi (ancestor)**, $v$ esa $u$ ning **avlodi (descendant)**; uchning o'zini ham o'z ajdodi deb hisoblaymiz. Istalgan paytda kulrang uchlar — ildizdan joriy uchgacha bo'lgan yo'l, ya'ni joriy uchning ajdodlari.
+DFS daraxtida $u$ dan $v$ ga daraxt bo'ylab pastga yo'l bo'lsa, $u$ — $v$ ning **ajdodi (ancestor)**, $v$ esa $u$ ning **avlodi (descendant)**; uchning o'zini ham o'z ajdodi deb hisoblaymiz. Istalgan paytda kulrang uchlar — ildizdan (DFS boshlangan uchdan) joriy uchgacha bo'lgan yo'l, ya'ni joriy uchning ajdodlari.
 
 ### Kirish va chiqish vaqtlari
 
@@ -286,7 +286,7 @@ Sikl 1 dan yetib bo'lmaydigan joyda bo'lishi mumkin: $1\to2$, $3\to4$, $4\to3$ g
 - Sikl bor $\Leftrightarrow$ orqaga qirra bor; sikl `parent` bo'ylab $v$ dan `to` gacha tiklanib, teskari o'giriladi. Vaqt $O(n+m)$.
 - Yo'naltirilmagan grafda faqat daraxt va orqaga qirralar bo'ladi.
 
-**Qachon kerak?** "Aylanma bog'liqlikni ko'rsating", "siklni chiqaring", "$u$ — $v$ ning ajdodimi?", "bog'liqliklar orasida aylana bormi?" kabi savollarda. Keyingi darsda qirralari vaznli graflarga o'tib, eng qisqa yo'llarni topishni boshlaymiz.
+**Qachon kerak?** "Aylanma bog'liqlikni ko'rsating", "siklni chiqaring", "$u$ — $v$ ning ajdodimi?", "bog'liqliklar orasida sikl bormi?" kabi savollarda. Keyingi darsda qirralari vaznli graflarga o'tib, eng qisqa yo'llarni topishni boshlaymiz.
 
 ### Atamalar
 

@@ -54,9 +54,9 @@ Sodda usul — har bir `same` so'rovida "Bog'liqlik komponentalari" darsidagidek
 
 ### Har bir guruhning boshlig'i
 
-Har bir guruhdan bitta uchni guruhning **vakili (representative)** qilib tanlaymiz. Har bir uch o'z vakilini bilsa, `same a b` bitta taqqoslashga aylanadi. Lekin vakilni har bir uchda to'g'ridan-to'g'ri saqlasak, `union` da bir guruhning barcha a'zolariga yangi vakil yozishga to'g'ri keladi — bu $O(n)$.
+Har bir guruhdan bitta uchni "Bog'liqlik komponentalari" darsidagidek guruhning vakili qilib tanlaymiz. Har bir uch o'z vakilini bilsa, `same a b` bitta taqqoslashga aylanadi. Lekin vakilni har bir uchda to'g'ridan-to'g'ri saqlasak, `union` da bir guruhning barcha a'zolariga yangi vakil yozishga to'g'ri keladi — bu $O(n)$.
 
-Shuning uchun uch vakilning o'zini emas, vakilga yaqinroq bitta uchni eslaydi: `parent[v]` — $v$ ning **otasi (parent)**, vakilda esa `parent[r] == r`. Otalar bo'ylab yursak, oxiri vakilga yetamiz. Har bir guruh daraxtga aylanadi, vakil esa uning **ildizi (root)** bo'ladi. Namunadagi dastlabki beshta so'rovdan keyingi holat:
+Shuning uchun uch vakilning o'zini emas, vakilga yaqinroq bitta uchni eslaydi: `parent[v]` — $v$ ning otasi, vakilda esa `parent[r] == r`. Otalar bo'ylab yursak, oxiri vakilga yetamiz. Har bir guruh daraxtga aylanadi, vakil esa uning **ildizi (root)** bo'ladi. Namunadagi dastlabki beshta so'rovdan keyingi holat:
 
 ```text
     1        5      7
@@ -176,7 +176,7 @@ int main() {
 | 9 | `union 7 5` | 7, 5 | `parent[7] = 5`, `sz[5] = 3` | — |
 | 10 | `same 6 7` | 5, 5 | — | `YES` |
 
-1- va 5-qadamlarda o'lchamlar teng va birinchi argumentning ildizi qoladi; 5-qadamdan keyingi holat yuqoridagi rasmda. 9-qadamda $1<2$ bo'lgani uchun `swap` ishlaydi. Yakuniy massiv:
+1-, 2-, 4- va 5-qadamlarda o'lchamlar teng va birinchi argumentning ildizi qoladi; 5-qadamdan keyingi holat yuqoridagi rasmda. 9-qadamda $1<2$ bo'lgani uchun `swap` ishlaydi. Yakuniy massiv:
 
 | $v$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|

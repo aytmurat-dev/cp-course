@@ -69,7 +69,7 @@ void dfs(int v) {
 
 ### Otalar orqali yo'lni tiklash
 
-`to` uchiga birinchi marta `v` dan kirganda `parent[to] = v` deb yozamiz: `v` — `to` ning **otasi (parent)**. $s$ ning otasi yo'q, uni 0 bilan belgilaymiz: uchlar 1 dan boshlangani uchun 0 hech qaysi uchning raqami emas.
+`to` uchiga birinchi marta `v` dan kirganda `parent[to] = v` deb yozamiz: `v` — `to` ning otasi, xuddi "DP'da yo'lni tiklash" darsidagi kabi. $s$ ning otasi yo'q, uni 0 bilan belgilaymiz: uchlar 1 dan boshlangani uchun 0 hech qaysi uchning raqami emas.
 
 $s$ dan boshqa har bir ko'rilgan uchning aynan bitta otasi bor va ota undan oldin ko'rilgan. Shuning uchun $t\to\text{parent}[t]\to\dots$ zanjiri albatta $s$ ga yetib keladi, uni teskari o'girsak, $s$ dan $t$ ga yo'l hosil bo'ladi. Namunada: $6\to5\to2\to1$, o'girilgach `1 2 5 6`. `parent` ko'rsatgan qirralar birgalikda **DFS daraxti (DFS tree)** deyiladi: unda har bir ko'rilgan uchdan $s$ ga yagona yo'l bor.
 

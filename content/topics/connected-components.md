@@ -149,7 +149,7 @@ Ro'yxatlar: `adj[1] = {4, 6}`, `adj[4] = {1, 6}`, `adj[6] = {4, 1}`, `adj[2] = {
 | 5 | 0 | `dfs(5, 4)` | 5, 8, 9 | 4 |
 | 6, 7, 8, 9 | 1, 2, 4, 4 | o'tkazib yuboriladi | — | 4 |
 
-1–4–6 uchburchagida DFS 6 ga yetganda 1 allaqachon raqamlangan bo'ladi: aylana DFS ni chalg'itmaydi. Yakuniy massiv:
+1–4–6 uchburchagida DFS 6 ga yetganda 1 allaqachon raqamlangan bo'ladi: yopiq yo'l DFS ni chalg'itmaydi. Yakuniy massiv:
 
 | $v$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -298,6 +298,6 @@ Ba'zi masalalarda kataklar burchagi bilan tegsa ham bitta orol hisoblanadi (8 ta
 2. $10^5$ ta komponenta — har bir uch alohida. Kamida $10^5-1=99\,999$ ta qirra.
 3. $\{1,4,6\}$: 3 ta, $\{2,7\}$: 1 ta, $\{3\}$: 0 ta, $\{5,8,9\}$: 3 ta — jami 7. Bitta komponentada $9\cdot8/2=36$ ta.
 4. 2 ta orol. Markazdagi katak diagonal bo'yicha o'ng tomondagi orolga ham, pastki chapdagi ikki katakka ham tegadi va ularni bitta orolga birlashtiradi: $6+1+2=9$. Chap yuqoridagi 3 katakli orol alohida qoladi.
-5. `1`, `YES`, `NO`, `YES`, `YES`, `YES`. Faqat 1, 4, 6 raqamlanadi, qolganlarida `comp` 0. Oxirgi `2 8` so'rovida $0=0$ bo'lgani uchun noto'g'ri `YES` chiqadi; `9 5` ga esa `YES` tasodifan to'g'ri.
+5. `1`, `YES`, `NO`, `YES`, `YES`, `YES`. Faqat 1, 4, 6 raqamlanadi, qolganlarida `comp` 0. Komponentalar soni 4 o'rniga 1, oxirgi `2 8` so'rovida esa $0=0$ bo'lgani uchun noto'g'ri `YES` chiqadi; `9 5` ga `YES` tasodifan to'g'ri.
 
 </details>

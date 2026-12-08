@@ -53,7 +53,7 @@ Algoritm: `dist[s] = 0`, $s$ ni navbatga qo'yamiz. Navbat bo'shaguncha boshidagi
 > [!NOTE]
 > To'xtang va o'ylang: navbat o'rniga stek ishlatsak (oxirgi qo'yilgan birinchi olinadi), masofalar to'g'ri chiqadimi?
 
-Yo'q. 1–2–3–4–5–1 aylanasida `adj[1] = {2, 5}` bo'lsin. Stekdan avval 5 olinadi, 4 ga masofa 2 yoziladi, keyin 4 dan 3 ga masofa 3 yoziladi. Haqiqiy masofa esa 2 ($1\to2\to3$). Stek chuqurlikka ketadi, qatlamlar aralashadi.
+Yo'q. 1–2–3–4–5–1 yopiq yo'lida `adj[1] = {2, 5}` bo'lsin. Stekdan avval 5 olinadi, 4 ga masofa 2 yoziladi, keyin 4 dan 3 ga masofa 3 yoziladi. Haqiqiy masofa esa 2 ($1\to2\to3$). Stek chuqurlikka ketadi, qatlamlar aralashadi.
 
 ### Yo'lni tiklash
 
