@@ -1,8 +1,10 @@
 import "server-only";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, count, eq, inArray } from "drizzle-orm";
 import { db, solves, topicProblems } from "@/db";
+import { getCourseSlugs } from "./content";
 
-const courseKeys = () => db.selectDistinct({ key: topicProblems.problemKey }).from(topicProblems);
+const courseKeys = () =>
+  db.selectDistinct({ key: topicProblems.problemKey }).from(topicProblems).where(inArray(topicProblems.topicSlug, getCourseSlugs()));
 
 /** Kursdagi masalalardan o'quvchi yechganlari: problemKey → solvedAt. */
 export async function getCourseSolves(userId: number) {
@@ -22,10 +24,9 @@ export async function getUserSolves(userId: number) {
 /** Har bir o'quvchi uchun kursdagi yechimlar soni. */
 export async function getCourseSolveCounts() {
   const rows = await db
-    .select({ userId: solves.userId })
+    .select({ userId: solves.userId, solved: count() })
     .from(solves)
-    .where(inArray(solves.problemKey, courseKeys()));
-  const counts = new Map<number, number>();
-  for (const r of rows) counts.set(r.userId, (counts.get(r.userId) ?? 0) + 1);
-  return counts;
+    .where(inArray(solves.problemKey, courseKeys()))
+    .groupBy(solves.userId);
+  return new Map(rows.map((r) => [r.userId, r.solved]));
 }

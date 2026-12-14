@@ -9,7 +9,7 @@ Bo'sh shablon: [content/topics/_template.md](../content/topics/_template.md) —
 
 ## 1. Kurs tuzilmasi va fayllar
 
-Kurs uch darajadan iborat: **qism (Part) → bo'lim → mavzu**. Masalan: *Part 1 → 5. Prefiks yig'indi va farqlar massivi → 5.1. Prefiks yig'indi*.
+Kurs uch darajadan iborat: **qism → bo'lim → mavzu**. Masalan: *1-qism → 5. Prefiks yig'indi va farqlar massivi → 5.1. Prefiks yig'indi*.
 
 - Tuzilma bitta faylda: [content/course.yaml](../content/course.yaml). Unda har bir mavzuning **nomi** va **slug**'i yozilgan. Raqamlar (5, 5.1, 5.2…) tartibdan avtomatik qo'yiladi.
 - Har bir mavzu matni — alohida fayl: `content/topics/<slug>.md`. `slug` aynan `course.yaml` dagidek bo'lishi shart.
@@ -187,7 +187,7 @@ Quyidagi matnni nusxalang, `<...>` joylarini to'ldiring va **shu faylning to'liq
 ```text
 Sen tajribali competitive programming murabbiyisan. O'zbek tilida (lotin) kurs mavzusi yozib ber.
 
-Mavzu: <masalan: 6.1. Ikki ko'rsatkich>   (Part 1 → 6. Ikki ko'rsatkich va sirpanuvchi oyna)
+Mavzu: <masalan: 6.1. Ikki ko'rsatkich>   (1-qism → 6. Ikki ko'rsatkich va sirpanuvchi oyna)
 slug: <two-pointers>
 Shu bo'limdagi boshqa mavzular: <6.2. Sirpanuvchi oyna>   (takrorlanmasin, keyingi mavzuga qoldirilsin)
 prerequisites: <[prefix-sums, binary-search]>

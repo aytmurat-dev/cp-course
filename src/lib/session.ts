@@ -1,11 +1,14 @@
 import "server-only";
 import { jwtVerify, SignJWT } from "jose";
 import { cookies } from "next/headers";
+import type { Role, User } from "@/db/schema";
 
 const COOKIE = "session";
-const MAX_AGE = 60 * 60 * 24 * 30; // 30 kun
+const DAY = 60 * 60 * 24;
+const MAX_AGE: Record<Role, number> = { student: 30 * DAY, admin: 7 * DAY };
 
-type SessionPayload = { uid: number; v: number };
+/** c — akkaunt yaratilgan vaqt: baza qayta yaratilsa, shu id'ga tushgan boshqa odamning sessiyasi bo'lib qolmaydi. */
+type SessionPayload = { uid: number; v: number; c?: number };
 
 function secret() {
   const s = process.env.SESSION_SECRET;
@@ -13,27 +16,29 @@ function secret() {
   return new TextEncoder().encode(s);
 }
 
-export async function createSession(uid: number, version: number) {
-  const token = await new SignJWT({ uid, v: version } satisfies SessionPayload)
+export async function createSession(user: Pick<User, "id" | "role" | "sessionVersion" | "createdAt">) {
+  const maxAge = MAX_AGE[user.role];
+  const token = await new SignJWT({ uid: user.id, v: user.sessionVersion, c: user.createdAt.getTime() } satisfies SessionPayload)
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime(`${MAX_AGE}s`)
+    .setExpirationTime(`${maxAge}s`)
     .sign(secret());
   (await cookies()).set(COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: MAX_AGE,
+    maxAge,
   });
 }
 
 export async function readSession(): Promise<SessionPayload | null> {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
+  const key = secret(); // sozlama xatosi "sessiya yo'q" bo'lib ko'rinmasin
   try {
-    const { payload } = await jwtVerify<SessionPayload>(token, secret(), { algorithms: ["HS256"] });
-    return typeof payload.uid === "number" ? { uid: payload.uid, v: payload.v ?? 0 } : null;
+    const { payload } = await jwtVerify<SessionPayload>(token, key, { algorithms: ["HS256"] });
+    return typeof payload.uid === "number" ? { uid: payload.uid, v: payload.v ?? 0, c: payload.c } : null;
   } catch {
     return null;
   }

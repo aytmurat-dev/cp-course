@@ -1,12 +1,12 @@
-import { config } from "dotenv";
 import { defineConfig } from "drizzle-kit";
-
-config({ path: ".env.local" });
-config();
+import { databaseUrl } from "./scripts/env";
 
 export default defineConfig({
   schema: "./src/db/schema.ts",
   out: "./drizzle",
   dialect: "postgresql",
-  dbCredentials: { url: process.env.DATABASE_URL! },
+  // Migratsiya yaratish (db:generate) bazaga ulanmaydi.
+  ...(process.argv.includes("generate") ? {} : { dbCredentials: { url: databaseUrl() } }),
+  strict: true,
+  verbose: true,
 });

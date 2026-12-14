@@ -43,8 +43,8 @@ export function AdminProblems({ slug, problems }: { slug: string; problems: Prob
                   </span>
                   <div className="flex items-center gap-1">
                     <TranslateButton problem={p} />
-                    <MoveButton id={p.id} dir="up" disabled={i === 0} />
-                    <MoveButton id={p.id} dir="down" disabled={i === problems.length - 1} />
+                    <MoveButton id={p.id} title={p.title} dir="up" disabled={i === 0} />
+                    <MoveButton id={p.id} title={p.title} dir="down" disabled={i === problems.length - 1} />
                     <Button type="button" variant="ghost" className="px-2.5 py-1.5" onClick={() => setEditing(p.id)}>
                       Tahrirlash
                     </Button>
@@ -66,7 +66,7 @@ export function AdminProblems({ slug, problems }: { slug: string; problems: Prob
   );
 }
 
-function MoveButton({ id, dir, disabled }: { id: number; dir: "up" | "down"; disabled: boolean }) {
+function MoveButton({ id, title, dir, disabled }: { id: number; title: string; dir: "up" | "down"; disabled: boolean }) {
   return (
     <form action={moveProblem}>
       <input type="hidden" name="id" value={id} />
@@ -75,7 +75,7 @@ function MoveButton({ id, dir, disabled }: { id: number; dir: "up" | "down"; dis
         variant="ghost"
         className="px-2 py-1.5"
         disabled={disabled}
-        aria-label={dir === "up" ? "Yuqoriga" : "Pastga"}
+        aria-label={`${title}: ${dir === "up" ? "yuqoriga" : "pastga"}`}
       >
         {dir === "up" ? "↑" : "↓"}
       </SubmitButton>
@@ -96,13 +96,14 @@ function AddForm({ slug }: { slug: string }) {
           name="url"
           type="url"
           placeholder="https://codeforces.com/problemset/problem/313/B"
-          defaultValue={state.url}
+          defaultValue={state.values?.url}
           required
           autoComplete="off"
         />
         <label className="block">
           <span className="mb-1.5 block text-sm font-semibold text-muted">Qiyinlik</span>
-          <select name="difficulty" defaultValue="" className={selectCls}>
+          {/* key — forma tozalangach ham defaultValue qayta qo'llanishi uchun */}
+          <select key={state.values?.difficulty} name="difficulty" defaultValue={state.values?.difficulty ?? ""} className={selectCls}>
             <option value="">Avtomatik</option>
             {DIFFICULTY_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
@@ -113,10 +114,19 @@ function AddForm({ slug }: { slug: string }) {
         </label>
       </div>
       <Field
+        label="Nomi (ixtiyoriy)"
+        name="title"
+        placeholder="bo'sh qolsa — platformadan olinadi"
+        defaultValue={state.values?.title}
+        maxLength={200}
+        autoComplete="off"
+      />
+      <Field
         label="Izoh (ixtiyoriy)"
         name="note"
         placeholder="Qisqa maslahat, yechimni oshkor qilmasin"
-        defaultValue={state.note}
+        defaultValue={state.values?.note}
+        maxLength={500}
         autoComplete="off"
       />
       <FormError message={state.error} />
@@ -143,10 +153,15 @@ function EditForm({ problem, onDone }: { problem: Problem; onDone: () => void })
     <form action={action} className="space-y-3">
       <input type="hidden" name="id" value={problem.id} />
       <div className="grid gap-3 sm:grid-cols-[1fr_9rem_7rem]">
-        <Field label="Nomi" name="title" defaultValue={problem.title} required />
+        <Field label="Nomi" name="title" defaultValue={state.values?.title ?? problem.title} required maxLength={200} />
         <label className="block">
           <span className="mb-1.5 block text-sm font-semibold text-muted">Qiyinlik</span>
-          <select name="difficulty" defaultValue={problem.difficulty} className={selectCls}>
+          <select
+            key={state.values?.difficulty}
+            name="difficulty"
+            defaultValue={state.values?.difficulty ?? problem.difficulty}
+            className={selectCls}
+          >
             {DIFFICULTY_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
@@ -154,9 +169,9 @@ function EditForm({ problem, onDone }: { problem: Problem; onDone: () => void })
             ))}
           </select>
         </label>
-        <Field label="Reyting" name="rating" inputMode="numeric" defaultValue={problem.rating ?? ""} />
+        <Field label="Reyting" name="rating" inputMode="numeric" defaultValue={state.values?.rating ?? problem.rating ?? ""} />
       </div>
-      <Field label="Izoh" name="note" defaultValue={problem.note ?? ""} />
+      <Field label="Izoh" name="note" defaultValue={state.values?.note ?? problem.note ?? ""} maxLength={500} />
       <p className="truncate text-xs text-faint">{problem.url}</p>
       <FormError message={state.error} />
       <div className="flex gap-2">

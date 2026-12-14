@@ -18,8 +18,12 @@ const formatDay = (date: string) => date.split("-").reverse().join(".");
 /** Yillik faollik xaritasi: har bir katak — bir kun, rangi — o'sha kuni yuborilgan urinishlar soni. */
 export function ActivityHeatmap({ activity }: { activity: Activity }) {
   return (
-    <div className="overflow-x-auto pb-1">
-      <div className="min-w-[640px]">
+    <div className="overflow-x-auto pb-1" role="group" aria-label="Faollik xaritasi" tabIndex={0}>
+      <div
+        role="img"
+        aria-label={`Yillik faollik: ${activity.total} ta urinish, ${activity.activeDays} faol kun, bir kunda eng ko'pi ${activity.maxPerDay} ta`}
+        className="min-w-[660px]"
+      >
         <div className="mb-1.5 grid gap-[3px] text-[10px] leading-none text-faint" style={COLUMNS}>
           {activity.months.map((m) => (
             <span key={m.col} className="whitespace-nowrap" style={{ gridColumnStart: m.col + 2 }}>
@@ -46,7 +50,7 @@ export function ActivityHeatmap({ activity }: { activity: Activity }) {
           )}
         </div>
       </div>
-      <div className="mt-3 flex items-center justify-end gap-1.5 text-xs text-faint">
+      <div aria-hidden className="mt-3 flex items-center justify-end gap-1.5 text-xs text-faint">
         Kam
         {LEVELS.map((cls) => (
           <span key={cls} className={`size-3 rounded-[3px] ${cls}`} />

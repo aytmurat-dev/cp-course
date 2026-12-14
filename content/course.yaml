@@ -7,7 +7,7 @@
 # - Fayli hali yo'q mavzular saytda "Tez orada" deb ko'rinadi.
 
 parts:
-  - title: "Part 1"
+  - title: "1-qism"
     chapters:
       - title: "To'liq qidiruv"
         topics:
@@ -57,7 +57,7 @@ parts:
       - title: "Memoizatsiyali rekursiya"
         slug: memoization
 
-  - title: "Part 2"
+  - title: "2-qism"
     chapters:
       - title: "Ikkilik qidiruv turlari"
         topics:

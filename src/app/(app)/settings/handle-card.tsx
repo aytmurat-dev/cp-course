@@ -14,8 +14,8 @@ import {
 
 type Props = {
   platform: Platform;
-  linked: { handle: string; verifiedAt: string } | null;
-  pending: { handle: string; challenge: string; problemUrl: string | null } | null;
+  linked: { handle: string; verifiedAt: string; error: string | null } | null;
+  pending: { handle: string; challenge: string; problemUrl: string | null; attempt: string; expiresAt: string } | null;
 };
 
 const PROFILE_URL: Record<Platform, (h: string) => string> = {
@@ -49,10 +49,11 @@ export function HandleCard({ platform, linked, pending }: Props) {
               {linked.handle} ↗
             </a>
             <p className="text-sm text-muted">Tasdiqlangan: {linked.verifiedAt}</p>
+            {linked.error && <p className="mt-1 text-sm text-bad">{linked.error}</p>}
           </div>
           <form action={unlinkHandle}>
             <input type="hidden" name="platform" value={platform} />
-            <SubmitButton variant="ghost" confirm="Handle uzilsinmi? Qayta ulash uchun yana tasdiqlash kerak bo'ladi.">
+            <SubmitButton variant="ghost" confirm="Handle uzilsinmi? Bu platformadan yuklangan yechimlar kursdan o'chadi, qayta ulash uchun yana tasdiqlash kerak bo'ladi.">
               Uzish
             </SubmitButton>
           </form>
@@ -66,7 +67,8 @@ export function HandleCard({ platform, linked, pending }: Props) {
             Handle: <b className="text-fg">{pending.handle}</b>
           </p>
           <Instructions platform={platform} pending={pending} />
-          <FormError message={confirmState.error} />
+          {/* Oldingi topshiriqning xatosi yangisida ko'rinmasin. */}
+          <FormError message={confirmState.attempt === pending.attempt ? confirmState.error : undefined} />
           <div className="flex flex-wrap gap-2">
             <form action={confirm}>
               <input type="hidden" name="platform" value={platform} />
@@ -84,12 +86,21 @@ export function HandleCard({ platform, linked, pending }: Props) {
         <form action={start} className="mt-4 space-y-3">
           <input type="hidden" name="platform" value={platform} />
           <div className="flex flex-wrap items-end gap-3">
-            <Field label="Handle" name="handle" placeholder="handle" required className="min-w-0 flex-1" autoComplete="off" />
+            <Field
+              label="Handle"
+              name="handle"
+              placeholder="handle"
+              defaultValue={startState.handle}
+              required
+              maxLength={150}
+              className="min-w-0 flex-1"
+              autoComplete="off"
+            />
             <Button type="submit" pending={starting}>
               Ulash
             </Button>
           </div>
-          <FormError message={startState.error} />
+          <FormError message={startState.error ?? (confirmState.attempt ? undefined : confirmState.error)} />
         </form>
       )}
     </div>
@@ -112,7 +123,7 @@ function Instructions({ platform, pending }: { platform: Platform; pending: NonN
           <b className="text-fg">{pending.handle}</b> akkauntidan <b className="text-fg">Compilation Error</b> beradigan
           kod yuboring (masalan, faqat <code className="font-mono">qwerty</code> deb yozing).
         </li>
-        <li>15 daqiqa ichida &quot;Tekshirish&quot; tugmasini bosing.</li>
+        <li>Soat {pending.expiresAt} gacha &quot;Tekshirish&quot; tugmasini bosing.</li>
       </ol>
     );
   }
@@ -127,7 +138,7 @@ function Instructions({ platform, pending }: { platform: Platform; pending: NonN
           <code className="font-mono">qwerty</code> deb yuboring — natija <b className="text-fg">Compilation error</b> bo&apos;lishi
           kerak (Python&apos;da bu Runtime error beradi va hisoblanmaydi).
         </li>
-        <li>15 daqiqa ichida &quot;Tekshirish&quot; tugmasini bosing.</li>
+        <li>Soat {pending.expiresAt} gacha &quot;Tekshirish&quot; tugmasini bosing.</li>
       </ol>
     );
   }
@@ -139,7 +150,7 @@ function Instructions({ platform, pending }: { platform: Platform; pending: NonN
         </a>{" "}
         <b className="text-fg">Affiliation</b> maydoniga quyidagi kodni yozib saqlang: {code}
       </li>
-      <li>&quot;Tekshirish&quot;ni bosing. Tasdiqlangandan keyin kodni o&apos;chirib tashlashingiz mumkin.</li>
+      <li>Soat {pending.expiresAt} gacha &quot;Tekshirish&quot;ni bosing. Tasdiqlangandan keyin kodni o&apos;chirib tashlashingiz mumkin.</li>
     </ol>
   );
 }

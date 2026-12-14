@@ -1,23 +1,17 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
+import { CopyButton } from "./copy-button";
 
 export function CodeBlock({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLPreElement>(null);
-  const [copied, setCopied] = useState(false);
-
-  async function copy() {
-    await navigator.clipboard.writeText(ref.current?.innerText ?? "");
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  }
-
   return (
     <div className="code-block group">
-      <button type="button" onClick={copy} className="code-copy" aria-label="Kodni nusxalash">
-        {copied ? "Nusxalandi" : "Nusxalash"}
-      </button>
-      <pre ref={ref}>{children}</pre>
+      <CopyButton target={ref} className="code-copy" label="Kodni nusxalash" />
+      {/* tabIndex — uzun qatorlarni klaviatura bilan ham surish uchun */}
+      <pre ref={ref} tabIndex={0}>
+        {children}
+      </pre>
     </div>
   );
 }

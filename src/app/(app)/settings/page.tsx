@@ -1,14 +1,24 @@
 import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { db, PLATFORMS, verifications } from "@/db";
-import { formatDate } from "@/components/ui";
+import { formatDate, formatTime } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { getUserHandles } from "@/lib/handles";
+import { MIN_PASSWORD } from "@/lib/credentials";
 import { verifyProblemUrl } from "@/lib/judges";
+import { HANDLE_NOT_FOUND } from "@/lib/sync";
 import { HandleCard } from "./handle-card";
 import { PasswordForm } from "./password-form";
+import { verificationExpiresAt } from "./verify-ttl";
 
 export const metadata: Metadata = { title: "Sozlamalar" };
+// Handle tekshiruvi platformaning so'rovlar navbatini kutishi mumkin.
+export const maxDuration = 60;
+
+const syncErrorText = (error: string | null) =>
+  error === HANDLE_NOT_FOUND
+    ? "Platformada bu handle topilmadi (nomi o'zgargan bo'lishi mumkin). Uzib, yangi nomi bilan qayta ulang."
+    : error && `Oxirgi sinxronlash xatosi: ${error}`;
 
 export default async function SettingsPage() {
   const user = await requireUser();
@@ -44,13 +54,15 @@ export default async function SettingsPage() {
               <HandleCard
                 key={platform}
                 platform={platform}
-                linked={h ? { handle: h.handle, verifiedAt: formatDate(h.verifiedAt) } : null}
+                linked={h ? { handle: h.handle, verifiedAt: formatDate(h.verifiedAt), error: syncErrorText(h.lastError) } : null}
                 pending={
                   v
                     ? {
                         handle: v.handle,
                         challenge: v.challenge,
                         problemUrl: verifyProblemUrl(platform, v.challenge),
+                        attempt: v.createdAt.toISOString(),
+                        expiresAt: formatTime(verificationExpiresAt(v)),
                       }
                     : null
                 }
@@ -62,7 +74,7 @@ export default async function SettingsPage() {
 
       <section>
         <h2 className="text-xl font-extrabold">Parolni o&apos;zgartirish</h2>
-        <PasswordForm />
+        <PasswordForm minLength={MIN_PASSWORD[user.role]} />
       </section>
     </div>
   );

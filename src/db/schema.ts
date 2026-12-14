@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   bigint,
+  check,
   index,
   integer,
   pgTable,
@@ -9,22 +10,44 @@ import {
   text,
   timestamp,
   uniqueIndex,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 
 export const PLATFORMS = ["codeforces", "atcoder", "kep"] as const;
 export type Platform = (typeof PLATFORMS)[number];
 
-export const users = pgTable("users", {
-  id: serial("id").primaryKey(),
-  username: text("username").notNull().unique(),
-  name: text("name").notNull(),
-  passwordHash: text("password_hash").notNull(),
-  role: text("role", { enum: ["admin", "student"] }).notNull().default("student"),
-  // Parol almashtirilganda oshiriladi — eski sessiyalar bekor bo'ladi.
-  sessionVersion: integer("session_version").notNull().default(0),
-  lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number];
+
+export const ROLES = ["admin", "student"] as const;
+export type Role = (typeof ROLES)[number];
+
+// CHECK'lar matnli "enum"larni bazada ham majburlaydi (Studio yoki SQL orqali yozilganda ham).
+const oneOf = (column: AnyPgColumn, values: readonly string[]) =>
+  sql`${column} in (${sql.raw(values.map((v) => `'${v}'`).join(", "))})`;
+const isProblemKey = (column: AnyPgColumn) => sql`${column} ~ '^(cf|ac|kep):[A-Za-z0-9_-]+$'`;
+
+export const users = pgTable(
+  "users",
+  {
+    id: serial("id").primaryKey(),
+    username: text("username").notNull().unique(),
+    name: text("name").notNull(),
+    passwordHash: text("password_hash").notNull(),
+    role: text("role", { enum: ROLES }).notNull().default("student"),
+    // Parol almashtirilganda va "Chiqish"da oshiriladi — eski sessiyalar bekor bo'ladi.
+    sessionVersion: integer("session_version").notNull().default(0),
+    // Oxirgi MUVAFFAQIYATLI sinxronlash (ekranda ko'rsatiladi).
+    lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
+    // Oxirgi urinish boshlangan vaqt: parallel sinxronlashdan qulf va qayta urinish hisobi.
+    syncStartedAt: timestamp("sync_started_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check("users_role_ck", oneOf(t.role, ROLES)),
+    check("users_username_lower_ck", sql`${t.username} = lower(${t.username})`),
+  ],
+);
 
 /** Tasdiqlangan (egaligi isbotlangan) handle'lar. */
 export const handles = pgTable(
@@ -37,11 +60,14 @@ export const handles = pgTable(
     handle: text("handle").notNull(),
     // Platformaga xos sinxronizatsiya kursori (AtCoder: from_second, Codeforces: 1 = to'liq yuklangan).
     cursor: bigint("cursor", { mode: "number" }),
+    // Oxirgi sinxronlash xatosi; HANDLE_NOT_FOUND bo'lsa, avtomatik sinxronlash bu handle'ni o'tkazib yuboradi.
+    lastError: text("last_error"),
     verifiedAt: timestamp("verified_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     primaryKey({ columns: [t.userId, t.platform] }),
     uniqueIndex("handles_platform_handle_uq").on(t.platform, sql`lower(${t.handle})`),
+    check("handles_platform_ck", oneOf(t.platform, PLATFORMS)),
   ],
 );
 
@@ -56,9 +82,14 @@ export const verifications = pgTable(
     handle: text("handle").notNull(),
     // Codeforces: masala ("4/A"), AtCoder: profilga yoziladigan kod.
     challenge: text("challenge").notNull(),
+    // Codeforces/Kep: boshlangan paytdagi oxirgi urinish id'si — faqat undan keyingilari hisobga olinadi.
+    watermark: bigint("watermark", { mode: "number" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.userId, t.platform] })],
+  (t) => [
+    primaryKey({ columns: [t.userId, t.platform] }),
+    check("verifications_platform_ck", oneOf(t.platform, PLATFORMS)),
+  ],
 );
 
 /** O'quvchi yechgan masalalar. problemKey: "cf:1234A", "ac:abc300_a". */
@@ -73,9 +104,6 @@ export const solves = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.problemKey] }), index("solves_key_idx").on(t.problemKey)],
 );
-
-export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
-export type Difficulty = (typeof DIFFICULTIES)[number];
 
 /** Mavzu oxiridagi masalalar — admin paneldan qo'shiladi. topicSlug: content/course.yaml dagi slug. */
 export const topicProblems = pgTable(
@@ -96,13 +124,27 @@ export const topicProblems = pgTable(
   (t) => [
     uniqueIndex("topic_problems_topic_key_uq").on(t.topicSlug, t.problemKey),
     index("topic_problems_topic_pos_idx").on(t.topicSlug, t.position),
+    check("topic_problems_platform_ck", oneOf(t.platform, PLATFORMS)),
+    check("topic_problems_difficulty_ck", oneOf(t.difficulty, DIFFICULTIES)),
+    check("topic_problems_key_ck", isProblemKey(t.problemKey)),
   ],
 );
 
 /** Masala shartining o'zbekcha tarjimasi (Markdown). Repo ochiq bo'lgani uchun matn faylda emas, bazada. */
-export const problemTranslations = pgTable("problem_translations", {
-  problemKey: text("problem_key").primaryKey(),
-  body: text("body").notNull(),
+export const problemTranslations = pgTable(
+  "problem_translations",
+  {
+    problemKey: text("problem_key").primaryKey(),
+    body: text("body").notNull(),
+  },
+  (t) => [check("problem_translations_key_ck", isProblemKey(t.problemKey))],
+);
+
+/** Urinishlar hisobi: login, handle tasdiqlash, fon sinxronlash (src/lib/rate-limit.ts). */
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull(),
+  resetAt: timestamp("reset_at", { withTimezone: true }).notNull(),
 });
 
 export type User = typeof users.$inferSelect;

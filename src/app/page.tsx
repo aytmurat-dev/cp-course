@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Header } from "@/components/header";
+import { ContactLink } from "@/components/contact-link";
 import { site } from "@/config";
-import { getCurrentUser } from "@/lib/auth";
-import { getCourse, getCourseTopics, getProblemCount } from "@/lib/content";
+import { getVisitor } from "@/lib/auth";
+import { getCachedProblemCount, getCourse, getCourseTopics } from "@/lib/content";
+import { logError } from "@/lib/log";
 
 const STEPS = [
   {
@@ -20,16 +22,16 @@ const STEPS = [
 ];
 
 export default async function Home() {
-  const user = await getCurrentUser();
+  const user = await getVisitor();
   const parts = getCourse();
   const chapterCount = parts.reduce((n, p) => n + p.chapters.length, 0);
-  const topicCount = getCourseTopics().length;
-  const problemCount = await getProblemCount();
+  const topicCount = getCourseTopics().filter((t) => t.content).length;
+  const problemCount = await getCachedProblemCount().catch((e) => logError("home.problem_count", e));
 
   return (
     <>
       <Header user={user} />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4">
+      <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4">
         <section className="py-20 text-center sm:py-28">
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-muted">Competitive Programming</p>
           <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-extrabold leading-tight sm:text-6xl">
@@ -47,10 +49,10 @@ export default async function Home() {
               {user ? "Kursga o'tish" : "Kirish"}
             </Link>
           </div>
-          <dl className="mx-auto mt-14 grid max-w-md grid-cols-3 gap-4">
+          <dl className="mx-auto mt-14 flex max-w-md justify-around gap-4">
             <Stat label="bo'lim" value={chapterCount} />
             <Stat label="mavzu" value={topicCount} />
-            <Stat label="masala" value={problemCount} />
+            {problemCount !== undefined && <Stat label="masala" value={problemCount} />}
           </dl>
         </section>
 
@@ -64,10 +66,18 @@ export default async function Home() {
           ))}
         </section>
 
-        <p className="border-t border-line py-8 text-center text-sm text-faint">
-          Ro&apos;yxatdan o&apos;tish faqat administrator orqali. © {new Date().getFullYear()} {site.author}
-        </p>
       </main>
+      <footer className="mx-auto w-full max-w-5xl space-y-2 border-t border-line px-4 py-8 text-center text-sm text-faint">
+        <p>
+          Ro&apos;yxatdan o&apos;tish faqat <ContactLink>administrator</ContactLink> orqali.{" "}
+          <Link href="/privacy" className="underline hover:text-fg">
+            Maxfiylik
+          </Link>
+        </p>
+        <p>
+          © {new Date().getFullYear()} {site.author}
+        </p>
+      </footer>
     </>
   );
 }

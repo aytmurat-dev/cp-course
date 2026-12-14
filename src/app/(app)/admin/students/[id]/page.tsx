@@ -1,21 +1,26 @@
 import { and, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { unstable_cache } from "next/cache";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
+import { Suspense } from "react";
 import { db, users } from "@/db";
 import { ActivityHeatmap } from "@/components/activity-heatmap";
 import { ProblemTable } from "@/components/problem-table";
 import { SubmitButton } from "@/components/submit-button";
-import { formatDate, PlatformBadge, ProgressBar } from "@/components/ui";
+import { DIFFICULTY, formatDate, PlatformBadge, ProgressBar } from "@/components/ui";
+import { parseId } from "@/lib/action";
 import { buildActivity } from "@/lib/activity";
 import { requireAdmin } from "@/lib/auth";
 import * as codeforces from "@/lib/judges/codeforces";
-import { getCourse, getProblemsBySlug, type CourseChapter, type CourseTopic, type Difficulty, type Problem } from "@/lib/content";
+import { getCourse, getProblemsBySlug, type CourseChapter, type CourseTopic, type Problem } from "@/lib/content";
 import { getUserHandles } from "@/lib/handles";
+import { logError } from "@/lib/log";
 import { getUserSolves } from "@/lib/progress";
-import { isStale, syncUser } from "@/lib/sync";
-import { adminSyncStudent, adminUnlinkHandle, deleteStudent } from "../../actions";
-import { ResetPassword } from "./reset-password";
+import { HANDLE_NOT_FOUND, isStale, syncUser } from "@/lib/sync";
+import { adminUnlinkHandle, deleteStudent } from "../../actions";
+import { RenameStudent, ResetPassword, SyncStudent } from "./forms";
 
 export const metadata: Metadata = { title: "O'quvchi" };
 export const maxDuration = 60;
@@ -25,34 +30,42 @@ type Ctx = { problems: Map<string, Problem[]>; solved: Map<string, Date> };
 const topicProblems = (t: CourseTopic, ctx: Ctx) => ctx.problems.get(t.slug) ?? [];
 const countDone = (ps: Problem[], ctx: Ctx) => ps.filter((p) => ctx.solved.has(p.problemKey)).length;
 
-const DIFFICULTY: Record<Difficulty, { label: string; cls: string }> = {
-  easy: { label: "Oson", cls: "text-ok" },
-  medium: { label: "O'rta", cls: "text-warn" },
-  hard: { label: "Qiyin", cls: "text-bad" },
-};
-
-/** Codeforces faolligi; Codeforces ishlamasa sahifa baribir ochiladi. */
-async function getCfActivity(handle: string | undefined) {
-  if (!handle) return null;
-  try {
+/** Javob bir necha MB bo'lishi mumkin — tayyor hisob 10 daqiqa saqlanadi (xato keshlanmaydi). */
+const getCfActivity = unstable_cache(
+  async (handle: string) => {
     const { submissions, solvedLastYear } = await codeforces.fetchActivity(handle);
-    return { handle, activity: buildActivity(submissions), solvedLastYear, error: false };
-  } catch {
-    return { handle, activity: null, solvedLastYear: 0, error: true };
-  }
-}
+    return { activity: buildActivity(submissions), solvedLastYear };
+  },
+  ["cf-activity"],
+  { revalidate: 600 },
+);
+
+const syncStudent = (id: number) =>
+  syncUser(id, { deadline: Date.now() + 40_000 }).catch((e) => logError("sync.student_page", e));
 
 export default async function StudentPage({ params }: PageProps<"/admin/students/[id]">) {
   await requireAdmin();
-  const id = Number((await params).id);
-  if (!Number.isInteger(id)) notFound();
-  const [student] = await db.select().from(users).where(and(eq(users.id, id), eq(users.role, "student")));
+  const id = parseId((await params).id);
+  if (!id) notFound();
+  const [student] = await db
+    .select({
+      name: users.name,
+      username: users.username,
+      createdAt: users.createdAt,
+      lastSyncedAt: users.lastSyncedAt,
+      syncStartedAt: users.syncStartedAt,
+    })
+    .from(users)
+    .where(and(eq(users.id, id), eq(users.role, "student")));
   if (!student) notFound();
 
   // Ma'lumot eskirgan bo'lsa, ko'rsatishdan oldin yangilaymiz; platforma sekin bo'lsa 8 soniyadan ortiq kutmaymiz.
-  if (isStale(student.lastSyncedAt)) {
-    await Promise.race([syncUser(id), new Promise((done) => setTimeout(done, 8000))]);
+  if (isStale(student)) {
+    const sync = syncStudent(id);
+    after(() => sync); // 8 soniyada tugamasa, javobdan keyin davom etadi
+    await Promise.race([sync, new Promise((done) => setTimeout(done, 8000))]);
     const [fresh] = await db.select({ at: users.lastSyncedAt }).from(users).where(eq(users.id, id));
+    if (!fresh) notFound();
     student.lastSyncedAt = fresh.at;
   }
 
@@ -76,7 +89,7 @@ export default async function StudentPage({ params }: PageProps<"/admin/students
     return { difficulty: d, total: keys.length, done: keys.filter((k) => solved.has(k)).length };
   });
 
-  const cf = await getCfActivity(linked.find((h) => h.platform === "codeforces")?.handle);
+  const cfHandle = linked.find((h) => h.platform === "codeforces")?.handle;
   const recent = [...solved]
     .sort((a, b) => b[1].getTime() - a[1].getTime())
     .slice(0, 10)
@@ -128,33 +141,29 @@ export default async function StudentPage({ params }: PageProps<"/admin/students
       <section className="card p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-extrabold">Codeforces faolligi</h2>
-          {cf && (
+          {cfHandle && (
             <a
-              href={`https://codeforces.com/profile/${cf.handle}`}
+              href={`https://codeforces.com/profile/${cfHandle}`}
               target="_blank"
               rel="noreferrer"
               className="text-sm font-semibold text-muted hover:text-accent"
             >
-              {cf.handle} ↗
+              {cfHandle} ↗
             </a>
           )}
         </div>
-        {!cf ? (
-          <p className="mt-2 text-sm text-muted">Codeforces handle ulanmagan.</p>
-        ) : !cf.activity ? (
-          <p className="mt-2 text-sm text-bad">Codeforces&apos;dan ma&apos;lumot olib bo&apos;lmadi — birozdan keyin sahifani yangilang.</p>
+        {cfHandle ? (
+          <Suspense
+            fallback={
+              <p role="status" className="mt-2 text-sm text-muted">
+                Yuklanmoqda…
+              </p>
+            }
+          >
+            <CfActivity handle={cfHandle} />
+          </Suspense>
         ) : (
-          <>
-            <p className="mt-1 text-sm text-muted">
-              Oxirgi yil: <b className="text-fg">{cf.activity.total}</b> ta urinish · <b className="text-fg">{cf.solvedLastYear}</b> ta masala
-              yechilgan · <b className="text-fg">{cf.activity.activeDays}</b> faol kun · joriy seriya{" "}
-              <b className="text-fg">{cf.activity.currentStreak}</b> kun · eng uzun seriya{" "}
-              <b className="text-fg">{cf.activity.longestStreak}</b> kun
-            </p>
-            <div className="mt-5">
-              <ActivityHeatmap activity={cf.activity} />
-            </div>
-          </>
+          <p className="mt-2 text-sm text-muted">Codeforces handle ulanmagan.</p>
         )}
       </section>
 
@@ -175,7 +184,7 @@ export default async function StudentPage({ params }: PageProps<"/admin/students
         })}
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[3fr_2fr]">
         <section className="card p-5">
           <h2 className="font-extrabold">Oxirgi yechimlar</h2>
           {recent.length === 0 ? (
@@ -183,13 +192,13 @@ export default async function StudentPage({ params }: PageProps<"/admin/students
           ) : (
             <ul className="mt-3 divide-y divide-line">
               {recent.map(({ problem, topic, at }) => (
-                <li key={problem.problemKey} className="flex items-center gap-3 py-2.5 text-sm">
+                <li key={problem.problemKey} className="flex flex-wrap items-center gap-x-3 py-2.5 text-sm">
                   <PlatformBadge platform={problem.platform} />
-                  <div className="min-w-0 flex-1">
-                    <a href={problem.url} target="_blank" rel="noreferrer" className="font-semibold hover:text-accent">
+                  <div className="min-w-28 flex-1">
+                    <a href={problem.url} target="_blank" rel="noreferrer" className="inline-block py-1 font-semibold hover:text-accent">
                       {problem.title}
                     </a>
-                    <Link href={`/topics/${topic.slug}`} className="block truncate text-xs text-faint hover:text-muted">
+                    <Link href={`/topics/${topic.slug}`} className="block truncate py-1 text-xs text-faint hover:text-muted">
                       {topic.number} {topic.title}
                     </Link>
                   </div>
@@ -206,27 +215,38 @@ export default async function StudentPage({ params }: PageProps<"/admin/students
             <ul className="mt-3 space-y-2">
               {linked.length === 0 && <li className="text-sm text-muted">Hali handle ulanmagan</li>}
               {linked.map((h) => (
-                <li key={h.platform} className="flex items-center gap-3">
+                <li key={h.platform} className="flex flex-wrap items-center gap-x-3">
                   <PlatformBadge platform={h.platform} />
                   <span className="font-semibold">{h.handle}</span>
                   <form action={adminUnlinkHandle} className="ml-auto">
                     <input type="hidden" name="id" value={id} />
                     <input type="hidden" name="platform" value={h.platform} />
-                    <button className="text-xs font-semibold text-muted hover:text-bad">Uzish</button>
+                    <SubmitButton
+                      variant="ghost"
+                      className="px-2 py-1 text-xs hover:text-bad"
+                      confirm={`${h.handle} uzilsinmi? Bu platformadan yuklangan yechimlar ham o'chadi.`}
+                    >
+                      Uzish
+                    </SubmitButton>
                   </form>
+                  {h.lastError && (
+                    <p className="w-full text-xs text-bad">
+                      {h.lastError === HANDLE_NOT_FOUND ? "Platformada bunday handle topilmadi — qayta ulash kerak." : h.lastError}
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>
-            <form action={adminSyncStudent} className="mt-4 flex flex-wrap items-center gap-3">
-              <input type="hidden" name="id" value={id} />
-              <SubmitButton variant="secondary">Hozir sinxronlash</SubmitButton>
-              <span className="text-xs text-muted">Oxirgi: {formatDate(student.lastSyncedAt)}</span>
-            </form>
+            <SyncStudent id={id} lastSynced={formatDate(student.lastSyncedAt)} />
           </section>
 
           <section className="card space-y-4 p-5">
             <h2 className="font-extrabold">Akkaunt</h2>
+            <RenameStudent id={id} name={student.name} />
             <ResetPassword id={id} />
+            <a href={`/admin/students/${id}/export`} download className="block text-sm font-semibold text-accent hover:underline">
+              Ma&apos;lumotlarini yuklab olish (JSON)
+            </a>
             <form action={deleteStudent}>
               <input type="hidden" name="id" value={id} />
               <SubmitButton variant="danger" confirm={`${student.name} va uning barcha natijalari o'chirilsinmi?`}>
@@ -237,6 +257,26 @@ export default async function StudentPage({ params }: PageProps<"/admin/students
         </div>
       </div>
     </div>
+  );
+}
+
+async function CfActivity({ handle }: { handle: string }) {
+  const cf = await getCfActivity(handle).catch((e) => logError("cf.activity", e));
+  if (!cf) {
+    return <p className="mt-2 text-sm text-bad">Codeforces&apos;dan ma&apos;lumot olib bo&apos;lmadi — birozdan keyin sahifani yangilang.</p>;
+  }
+  return (
+    <>
+      <p className="mt-1 text-sm text-muted">
+        Oxirgi yil: <b className="text-fg">{cf.activity.total}</b> ta urinish · <b className="text-fg">{cf.solvedLastYear}</b> ta masala
+        yechilgan · <b className="text-fg">{cf.activity.activeDays}</b> faol kun · joriy seriya{" "}
+        <b className="text-fg">{cf.activity.currentStreak}</b> kun · eng uzun seriya{" "}
+        <b className="text-fg">{cf.activity.longestStreak}</b> kun
+      </p>
+      <div className="mt-5">
+        <ActivityHeatmap activity={cf.activity} />
+      </div>
+    </>
   );
 }
 

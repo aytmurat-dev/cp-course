@@ -1,0 +1,55 @@
+"use client";
+
+import { useActionState } from "react";
+import { Credentials } from "@/components/credentials";
+import { SubmitButton } from "@/components/submit-button";
+import { Button, Field, FormError, FormSuccess } from "@/components/ui";
+import { adminSyncStudent, renameStudent, resetPassword, type AdminState } from "../../actions";
+
+export function ResetPassword({ id }: { id: number }) {
+  const [state, action] = useActionState<AdminState, FormData>(resetPassword, {});
+  return (
+    <form action={action} className="space-y-3">
+      <input type="hidden" name="id" value={id} />
+      <SubmitButton variant="secondary" confirm="Yangi parol yaratilsinmi? Eski parol ishlamay qoladi va o'quvchi barcha qurilmalardan chiqariladi.">
+        Parolni tiklash
+      </SubmitButton>
+      <FormError message={state.error} />
+      {state.credentials && <Credentials {...state.credentials} />}
+    </form>
+  );
+}
+
+export function RenameStudent({ id, name }: { id: number; name: string }) {
+  const [state, action, pending] = useActionState<AdminState, FormData>(renameStudent, {});
+  return (
+    <form action={action} className="space-y-3">
+      <input type="hidden" name="id" value={id} />
+      <div className="flex flex-wrap items-end gap-3">
+        <Field label="Ism familiya" name="name" defaultValue={name} required maxLength={100} className="min-w-0 flex-1" autoComplete="off" />
+        <Button variant="secondary" type="submit" pending={pending}>
+          Saqlash
+        </Button>
+      </div>
+      <FormError message={state.error} />
+      <FormSuccess message={state.success} />
+    </form>
+  );
+}
+
+export function SyncStudent({ id, lastSynced }: { id: number; lastSynced: string }) {
+  const [state, action, pending] = useActionState<AdminState, FormData>(adminSyncStudent, {});
+  return (
+    <form action={action} className="mt-4 space-y-3">
+      <input type="hidden" name="id" value={id} />
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="secondary" type="submit" pending={pending}>
+          Hozir sinxronlash
+        </Button>
+        <span className="text-xs text-muted">Oxirgi: {lastSynced}</span>
+      </div>
+      <FormError message={state.error} />
+      <FormSuccess message={state.success} />
+    </form>
+  );
+}

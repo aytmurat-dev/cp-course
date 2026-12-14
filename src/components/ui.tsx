@@ -20,7 +20,7 @@ export function Button({ variant = "primary", pending, className = "", children,
       disabled={disabled || pending}
       className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${className}`}
     >
-      {pending && <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />}
+      {pending && <span aria-hidden className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />}
       {children}
     </button>
   );
@@ -43,18 +43,25 @@ export function Field({ label, hint, className = "", ...rest }: FieldProps) {
 
 export function FormError({ message }: { message?: string }) {
   if (!message) return null;
-  return <p className="rounded-lg bg-bad/10 px-3 py-2 text-sm text-bad ring-1 ring-bad/25">{message}</p>;
+  return <p role="alert" className="rounded-lg bg-bad/10 px-3 py-2 text-sm text-bad ring-1 ring-bad/25">{message}</p>;
 }
 
 export function FormSuccess({ message }: { message?: string }) {
   if (!message) return null;
-  return <p className="rounded-lg bg-ok/10 px-3 py-2 text-sm text-ok ring-1 ring-ok/25">{message}</p>;
+  return <p role="status" className="rounded-lg bg-ok/10 px-3 py-2 text-sm text-ok ring-1 ring-ok/25">{message}</p>;
 }
 
 export function ProgressBar({ value, total, className = "" }: { value: number; total: number; className?: string }) {
-  const pct = total ? Math.round((value / total) * 100) : 0;
+  const pct = total ? Math.min(100, Math.max(0, Math.round((value / total) * 100))) : 0;
   return (
-    <div className={`h-1.5 overflow-hidden rounded-full bg-line ${className}`} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+    <div
+      className={`h-1.5 overflow-hidden rounded-full bg-line ${className}`}
+      role="progressbar"
+      aria-label={`Yechilgan: ${value} / ${total}`}
+      aria-valuenow={pct}
+      aria-valuemin={0}
+      aria-valuemax={100}
+    >
       <div
         className={`h-full rounded-full ${pct === 100 ? "bg-ok" : "bg-gradient-to-r from-accent to-accent-2"}`}
         style={{ width: `${pct}%` }}
@@ -71,20 +78,21 @@ const PLATFORM_STYLE: Record<Platform, string> = {
 
 export function PlatformBadge({ platform }: { platform: Platform }) {
   return (
-    <span className={`inline-block rounded-md px-2 py-0.5 text-xs font-bold ring-1 ${PLATFORM_STYLE[platform]}`}>
-      {PLATFORM_LABEL[platform]}
+    <span className={`inline-block rounded-md px-2 py-0.5 text-xs font-bold ring-1 ${PLATFORM_STYLE[platform] ?? ""}`}>
+      {PLATFORM_LABEL[platform] ?? platform}
     </span>
   );
 }
 
-const DIFFICULTY: Record<Difficulty, { label: string; cls: string }> = {
+export const DIFFICULTY: Record<Difficulty, { label: string; cls: string }> = {
   easy: { label: "Oson", cls: "text-ok" },
   medium: { label: "O'rta", cls: "text-warn" },
   hard: { label: "Qiyin", cls: "text-bad" },
 };
 
 export function DifficultyLabel({ difficulty, rating }: { difficulty: Difficulty; rating?: number }) {
-  const d = DIFFICULTY[difficulty];
+  // Bazada kutilmagan qiymat bo'lsa ham sahifa yiqilmasin.
+  const d = DIFFICULTY[difficulty] ?? { label: "—", cls: "text-muted" };
   return (
     <span className={`text-sm font-semibold ${d.cls}`}>
       {d.label}
@@ -106,6 +114,11 @@ export function SolvedIcon({ solved }: { solved: boolean }) {
       <span className="sr-only">Yechilmagan</span>
     </span>
   );
+}
+
+/** "14:05" — Toshkent vaqti. */
+export function formatTime(d: Date) {
+  return new Intl.DateTimeFormat("uz-UZ", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tashkent" }).format(d);
 }
 
 export function formatDate(d: Date | null | undefined) {

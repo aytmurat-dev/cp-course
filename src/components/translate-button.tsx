@@ -5,25 +5,30 @@ import type { Problem } from "@/db/schema";
 import { getTranslation } from "./translation-action";
 
 // Markdown + KaTeX og'ir — faqat tugma bosilganda yuklanadi.
-const Markdown = lazy(() => import("./markdown").then((m) => ({ default: m.Markdown })));
+const Markdown = lazy(() =>
+  import("./markdown")
+    .then((m) => ({ default: m.Markdown }))
+    // Tarmoq uzilsa yoki sayt yangilangan bo'lsa, butun sahifa emas, faqat oyna ichida xato ko'rinsin.
+    .catch(() => ({ default: () => <p role="alert" className="text-bad">Tarjimani ko&apos;rsatib bo&apos;lmadi. Sahifani yangilab, qayta urinib ko&apos;ring.</p> })),
+);
 
 /** Masala shartini o'zbek tilida modal oynada ochadi. Tarjimasi yo'q masalada ko'rinmaydi. */
 export function TranslateButton({ problem }: { problem: Problem }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [body, setBody] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   if (!problem.translated) return null;
 
   async function open() {
     dialog.current?.showModal();
+    setError(null);
     if (body) return;
-    setFailed(false);
     try {
       const translation = await getTranslation(problem.problemKey);
       setBody(translation);
-      setFailed(!translation);
+      if (!translation) setError("Bu masalaning tarjimasi topilmadi.");
     } catch {
-      setFailed(true);
+      setError("Tarjimani yuklab bo'lmadi. Oynani yopib, qayta urinib ko'ring.");
     }
   }
 
@@ -57,11 +62,11 @@ export function TranslateButton({ problem }: { problem: Problem }) {
           </button>
         </div>
         <div className="px-5 py-4">
-          {failed ? (
-            <p className="text-bad">Tarjimani yuklab bo&apos;lmadi. Oynani yopib, qayta urinib ko&apos;ring.</p>
+          {error ? (
+            <p role="alert" className="text-bad">{error}</p>
           ) : (
-            <Suspense fallback={<p className="text-muted">Yuklanmoqda…</p>}>
-              {body ? <Markdown>{body}</Markdown> : <p className="text-muted">Yuklanmoqda…</p>}
+            <Suspense fallback={<p role="status" className="text-muted">Yuklanmoqda…</p>}>
+              {body ? <Markdown>{body}</Markdown> : <p role="status" className="text-muted">Yuklanmoqda…</p>}
             </Suspense>
           )}
         </div>

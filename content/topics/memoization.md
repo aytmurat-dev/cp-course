@@ -285,7 +285,7 @@ Chuqurlik $10^6$ ga yetadigan bo'lsa, `ways(1)`, `ways(2)`, …, `ways(n)` ni o'
 - Vaqt = holatlar × o'tishlar; xotira = memo + rekursiya chuqurligi.
 - Holatlar katta, lekin siyrak bo'lsa, massiv o'rniga `map` ishlating.
 
-**Qachon kerak?** Rekursiv yechim tayyor, lekin u bir xil argumentlar bilan qayta-qayta chaqiriladi va turli argumentlar soni kichik: "necha xil usul", "eng kam narx", "yetib borish mumkinmi". Part 1 shu dars bilan yakunlanadi; kursning keyingi qismida xuddi shu holat va o'tishlarni rekursiyasiz, jadvalni kichik holatlardan boshlab to'ldirib hisoblaymiz — bu dinamik dasturlash deyiladi.
+**Qachon kerak?** Rekursiv yechim tayyor, lekin u bir xil argumentlar bilan qayta-qayta chaqiriladi va turli argumentlar soni kichik: "necha xil usul", "eng kam narx", "yetib borish mumkinmi". 1-qism shu dars bilan yakunlanadi; kursning keyingi qismida xuddi shu holat va o'tishlarni rekursiyasiz, jadvalni kichik holatlardan boshlab to'ldirib hisoblaymiz — bu dinamik dasturlash deyiladi.
 
 ### Atamalar
 

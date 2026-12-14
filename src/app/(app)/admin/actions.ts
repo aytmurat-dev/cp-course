@@ -4,75 +4,122 @@ import bcrypt from "bcryptjs";
 import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { db, handles, PLATFORMS, users, type Platform } from "@/db";
+import { db, PLATFORMS, users, type Platform } from "@/db";
+import { parseId, safely } from "@/lib/action";
 import { requireAdmin } from "@/lib/auth";
-import { syncUser } from "@/lib/sync";
+import { generatePassword, passwordError, USERNAME_RE } from "@/lib/credentials";
+import { removeHandle } from "@/lib/handles";
+import { log } from "@/lib/log";
+import { PLATFORM_LABEL } from "@/lib/problems";
+import { HANDLE_NOT_FOUND, syncUser } from "@/lib/sync";
 
-export type AdminState = { error?: string; success?: string; password?: string; username?: string };
+export type AdminState = {
+  error?: string;
+  success?: string;
+  /** Bir marta ko'rsatiladigan kirish ma'lumotlari. */
+  credentials?: { username: string; password: string };
+  /** Xato bo'lganda formada saqlab qolinadigan qiymatlar. */
+  values?: { username: string; name: string };
+};
 
-const USERNAME_RE = /^[a-z0-9_.-]{3,32}$/;
+const MAX_NAME = 100;
+const NOT_FOUND = { error: "O'quvchi topilmadi" };
 
-function generatePassword() {
-  const alphabet = "abcdefghjkmnpqrstuvwxyz23456789";
-  const bytes = crypto.getRandomValues(new Uint8Array(10));
-  return [...bytes].map((b) => alphabet[b % alphabet.length]).join("");
-}
+const isStudent = (id: number) => and(eq(users.id, id), eq(users.role, "student"));
 
-export async function createStudent(_: AdminState, form: FormData): Promise<AdminState> {
-  await requireAdmin();
+export async function createStudent(prev: AdminState, form: FormData): Promise<AdminState> {
   const username = String(form.get("username") ?? "").trim().toLowerCase();
-  const name = String(form.get("name") ?? "").trim();
+  const name = String(form.get("name") ?? "").trim().slice(0, MAX_NAME);
   const password = String(form.get("password") ?? "").trim() || generatePassword();
 
-  if (!USERNAME_RE.test(username)) {
-    return { error: "Login 3–32 belgi: kichik lotin harflari, raqamlar, _ . -" };
-  }
-  if (!name) return { error: "Ismni kiriting" };
-  if (password.length < 6) return { error: "Parol kamida 6 belgi bo'lsin" };
+  const result = await safely<AdminState>("student.create", async () => {
+    const admin = await requireAdmin();
+    if (!USERNAME_RE.test(username)) return { error: "Login 3–32 belgi: kichik lotin harflari, raqamlar, _ . -" };
+    if (!name) return { error: "Ismni kiriting" };
+    const invalid = passwordError(password, "student", username);
+    if (invalid) return { error: invalid };
 
-  const inserted = await db
-    .insert(users)
-    .values({ username, name, passwordHash: await bcrypt.hash(password, 10), role: "student" })
-    .onConflictDoNothing({ target: users.username })
-    .returning({ id: users.id });
-  if (inserted.length === 0) return { error: `"${username}" logini band` };
+    const [created] = await db
+      .insert(users)
+      .values({ username, name, passwordHash: await bcrypt.hash(password, 10), role: "student" })
+      .onConflictDoNothing({ target: users.username })
+      .returning({ id: users.id });
+    if (!created) return { error: `"${username}" logini band` };
 
-  revalidatePath("/admin");
-  return { success: "O'quvchi qo'shildi", username, password };
+    log("admin.student_created", { actor: admin.id, target: created.id });
+    revalidatePath("/admin");
+    return { success: "O'quvchi qo'shildi", credentials: { username, password } };
+  });
+  // Oldingi o'quvchining hali ko'chirilmagan paroli yangi xato sabab yo'qolmasin.
+  return result.error ? { ...result, values: { username, name }, credentials: prev.credentials } : result;
 }
 
 export async function resetPassword(_: AdminState, form: FormData): Promise<AdminState> {
-  await requireAdmin();
-  const id = Number(form.get("id"));
-  const password = generatePassword();
-  await db
-    .update(users)
-    .set({ passwordHash: await bcrypt.hash(password, 10), sessionVersion: sql`${users.sessionVersion} + 1` })
-    .where(and(eq(users.id, id), eq(users.role, "student")));
-  return { success: "Yangi parol yaratildi", password };
+  return safely<AdminState>("student.reset_password", async () => {
+    const admin = await requireAdmin();
+    const id = parseId(form.get("id"));
+    if (!id) return NOT_FOUND;
+    const password = generatePassword();
+    const [student] = await db
+      .update(users)
+      .set({ passwordHash: await bcrypt.hash(password, 10), sessionVersion: sql`${users.sessionVersion} + 1` })
+      .where(isStudent(id))
+      .returning({ username: users.username });
+    if (!student) return NOT_FOUND;
+    log("admin.password_reset", { actor: admin.id, target: id });
+    return { credentials: { username: student.username, password } };
+  });
+}
+
+export async function renameStudent(_: AdminState, form: FormData): Promise<AdminState> {
+  return safely<AdminState>("student.rename", async () => {
+    const admin = await requireAdmin();
+    const id = parseId(form.get("id"));
+    const name = String(form.get("name") ?? "").trim().slice(0, MAX_NAME);
+    if (!id) return NOT_FOUND;
+    if (!name) return { error: "Ismni kiriting" };
+    const [student] = await db.update(users).set({ name }).where(isStudent(id)).returning({ id: users.id });
+    if (!student) return NOT_FOUND;
+    log("admin.student_renamed", { actor: admin.id, target: id });
+    revalidatePath(`/admin/students/${id}`);
+    return { success: "Saqlandi" };
+  });
 }
 
 export async function deleteStudent(form: FormData) {
-  await requireAdmin();
-  const id = Number(form.get("id"));
-  await db.delete(users).where(and(eq(users.id, id), eq(users.role, "student")));
+  const admin = await requireAdmin();
+  const id = parseId(form.get("id"));
+  if (id) {
+    await db.delete(users).where(isStudent(id));
+    log("admin.student_deleted", { actor: admin.id, target: id });
+  }
   revalidatePath("/admin");
   redirect("/admin");
 }
 
 export async function adminUnlinkHandle(form: FormData) {
-  await requireAdmin();
-  const id = Number(form.get("id"));
+  const admin = await requireAdmin();
+  const id = parseId(form.get("id"));
   const platform = String(form.get("platform")) as Platform;
-  if (!PLATFORMS.includes(platform)) return;
-  await db.delete(handles).where(and(eq(handles.userId, id), eq(handles.platform, platform)));
+  if (!id || !PLATFORMS.includes(platform)) return;
+  await removeHandle(id, platform);
+  log("admin.handle_unlinked", { actor: admin.id, target: id, platform });
   revalidatePath(`/admin/students/${id}`);
 }
 
-export async function adminSyncStudent(form: FormData) {
-  await requireAdmin();
-  const id = Number(form.get("id"));
-  await syncUser(id, { force: true });
-  revalidatePath(`/admin/students/${id}`);
-  revalidatePath("/admin");
+export async function adminSyncStudent(_: AdminState, form: FormData): Promise<AdminState> {
+  return safely<AdminState>("student.sync", async () => {
+    await requireAdmin();
+    const id = parseId(form.get("id"));
+    if (!id) return NOT_FOUND;
+    // Sahifaning maxDuration'i (60 s) ichida qayta render'ga ham vaqt qolsin.
+    const report = await syncUser(id, { manual: true, deadline: Date.now() + 40_000 });
+    if (report.skipped) return { error: "Sinxronlash hozirgina bo'lgan. Bir daqiqadan keyin qayta urinib ko'ring." };
+    revalidatePath(`/admin/students/${id}`);
+    const failed = report.platforms.filter((p) => !p.ok);
+    if (failed.length === 0) return { success: "Sinxronlandi" };
+    return {
+      error: failed.map((p) => `${PLATFORM_LABEL[p.platform]}: ${p.error === HANDLE_NOT_FOUND ? "handle topilmadi" : p.error}`).join(" · "),
+    };
+  });
 }

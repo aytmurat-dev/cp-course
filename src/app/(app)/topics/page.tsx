@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/auth";
 import { getCourse, getProblemCount, getProblemsBySlug, isAvailable, type CourseChapter, type CourseTopic, type Problem } from "@/lib/content";
 import { getUserHandles } from "@/lib/handles";
 import { getCourseSolves } from "@/lib/progress";
-import { isStale } from "@/lib/sync";
+import { HANDLE_NOT_FOUND, isStale } from "@/lib/sync";
 
 export const metadata: Metadata = { title: "Mavzular" };
 
@@ -39,7 +39,11 @@ export default async function TopicsPage() {
           </p>
         </div>
         {user.role === "student" && (
-          <SyncStatus stale={isStale(user.lastSyncedAt)} hasHandles={linked.length > 0} lastSynced={formatDate(user.lastSyncedAt)} />
+          <SyncStatus
+            stale={isStale(user)}
+            lastSynced={formatDate(user.lastSyncedAt)}
+            handles={linked.map((h) => ({ platform: h.platform, notFound: h.lastError === HANDLE_NOT_FOUND }))}
+          />
         )}
       </div>
 

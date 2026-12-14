@@ -12,10 +12,14 @@ export const PLATFORM_PREFIX: Record<Platform, string> = {
   kep: "kep",
 };
 
-export type ParsedProblem = { platform: Platform; key: string };
+/** Codeforces'da shundan katta contest id — gym (problemset'da sahifasi yo'q). */
+export const isGym = (contestId: string | number) => Number(contestId) >= 100_000;
+
+/** url — standart ko'rinishdagi https havola (foydalanuvchi kiritgan matn emas, qismlaridan qayta yig'iladi). */
+export type ParsedProblem = { platform: Platform; key: string; url: string };
 
 /**
- * Masala URL'idan platforma va yagona kalitni ajratadi.
+ * Masala URL'idan platforma, yagona kalit va standart havolani ajratadi.
  *  - https://codeforces.com/problemset/problem/1234/A    → cf:1234A
  *  - https://codeforces.com/contest/1234/problem/A       → cf:1234A
  *  - https://codeforces.com/gym/100001/problem/B         → cf:100001B
@@ -29,32 +33,33 @@ export function parseProblemUrl(raw: string): ParsedProblem | null {
   } catch {
     return null;
   }
-  const host = url.hostname.replace(/^www\./, "").replace(/^m\d?\./, "");
+  if (!/^https?:$/.test(url.protocol) || url.port || url.username || url.password) return null;
+  const host = url.hostname.replace(/^(www|mirror|m\d?)\./, "");
   const path = url.pathname.replace(/\/+$/, "");
 
   if (host === "codeforces.com" || host === "codeforces.ml") {
     const m =
-      path.match(/^\/problemset\/problem\/(\d+)\/([A-Za-z]\d?)$/) ??
+      path.match(/^\/problemset\/(?:problem|gymProblem)\/(\d+)\/([A-Za-z]\d?)$/) ??
       path.match(/^\/(?:contest|gym)\/(\d+)\/problem\/([A-Za-z]\d?)$/);
-    return m ? { platform: "codeforces", key: `cf:${m[1]}${m[2].toUpperCase()}` } : null;
+    if (!m) return null;
+    const [contest, index] = [m[1], m[2].toUpperCase()];
+    return {
+      platform: "codeforces",
+      key: `cf:${contest}${index}`,
+      url: isGym(contest)
+        ? `https://codeforces.com/gym/${contest}/problem/${index}`
+        : `https://codeforces.com/problemset/problem/${contest}/${index}`,
+    };
   }
   if (host === "atcoder.jp") {
-    const m = path.match(/^\/contests\/[^/]+\/tasks\/([^/]+)$/);
-    return m ? { platform: "atcoder", key: `ac:${m[1]}` } : null;
+    const m = path.match(/^\/contests\/([\w-]+)\/tasks\/([\w-]+)$/);
+    return m ? { platform: "atcoder", key: `ac:${m[2]}`, url: `https://atcoder.jp/contests/${m[1]}/tasks/${m[2]}` } : null;
   }
   if (host === "kep.uz") {
     const m = path.match(/^\/(?:practice\/)?problems\/(?:problem\/)?(\d+)$/);
-    return m ? { platform: "kep", key: `kep:${Number(m[1])}` } : null;
+    if (!m) return null;
+    const id = Number(m[1]);
+    return { platform: "kep", key: `kep:${id}`, url: `https://kep.uz/practice/problems/problem/${id}` };
   }
   return null;
-}
-
-/** Bir xil ko'rinish uchun havolani standart formatga keltiradi (Codeforces gym va AtCoder o'zgarmaydi). */
-export function canonicalProblemUrl({ platform, key }: ParsedProblem, url: string) {
-  if (platform === "kep") return `https://kep.uz/practice/problems/problem/${key.slice(4)}`;
-  if (platform === "codeforces" && !/\/gym\//.test(url)) {
-    const [, contest, index] = key.match(/^cf:(\d+)([A-Z]\d?)$/)!;
-    return `https://codeforces.com/problemset/problem/${contest}/${index}`;
-  }
-  return url;
 }

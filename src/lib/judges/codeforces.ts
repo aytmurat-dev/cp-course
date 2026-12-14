@@ -1,34 +1,33 @@
-import { fetchJson, JudgeError, type FetchResult } from "./types";
+import { fetchJsonAnyStatus, HandleNotFoundError, JudgeError, type SolvedPage } from "./types";
 
-type CfResponse<T> = { status: "OK"; result: T } | { status: "FAILED"; comment: string };
+type CfResponse<T> = { status: "OK"; result: T } | { status: "FAILED"; comment?: string };
 
 type CfSubmission = {
   id: number;
   creationTimeSeconds: number;
-  problem: { contestId?: number; index: string };
+  problem: { contestId?: number; index: string; name: string };
   verdict?: string;
 };
 
-async function cf<T>(method: string, params: Record<string, string | number>) {
+/** Codeforces API. Handle mavjud bo'lmasa — HandleNotFoundError (API 400 + "... not found" qaytaradi). */
+async function cf<T>(method: string, params: Record<string, string | number>, signal?: AbortSignal): Promise<T> {
   const qs = new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]));
-  const url = `https://codeforces.com/api/${method}?${qs}`;
-  let data: CfResponse<T>;
-  try {
-    data = await fetchJson<CfResponse<T>>(url);
-  } catch (e) {
-    // Codeforces mavjud bo'lmagan handle uchun HTTP 400 + FAILED qaytaradi.
-    if (e instanceof JudgeError && e.message.includes("400")) return null;
-    throw e;
-  }
-  if (data.status !== "OK") return null;
-  return data.result;
+  const { status, data } = await fetchJsonAnyStatus<CfResponse<T>>(`https://codeforces.com/api/${method}?${qs}`, signal);
+  if (data?.status === "OK") return data.result;
+  const comment = data?.comment ?? `HTTP ${status}`;
+  if (/not found/i.test(comment)) throw new HandleNotFoundError("Codeforces: handle topilmadi");
+  throw new JudgeError(`codeforces.com: ${comment}`, status);
 }
 
 /** Handle mavjud bo'lsa, uning to'g'ri yozilishini qaytaradi. */
 export async function lookupHandle(handle: string) {
   if (!/^[A-Za-z0-9_.-]{3,24}$/.test(handle)) return null;
-  const res = await cf<{ handle: string }[]>("user.info", { handles: handle });
-  return res?.[0]?.handle ?? null;
+  try {
+    return (await cf<{ handle: string }[]>("user.info", { handles: handle }))[0]?.handle ?? null;
+  } catch (e) {
+    if (e instanceof HandleNotFoundError) return null;
+    throw e;
+  }
 }
 
 /** Tasdiqlash uchun Compilation Error yuboriladigan masalalar. */
@@ -43,18 +42,21 @@ export function verifyProblemUrl(challenge: string) {
   return `https://codeforces.com/problemset/problem/${contest}/${index}`;
 }
 
-/** Tasdiqlash boshlangandan keyin shu masalaga Compilation Error yuborilganmi? */
-export async function checkVerification(handle: string, challenge: string, since: Date) {
+/** Handle'ning oxirgi urinishi id'si (urinishi bo'lmasa 0). */
+export async function latestSubmissionId(handle: string) {
+  return (await cf<CfSubmission[]>("user.status", { handle, from: 1, count: 1 }))[0]?.id ?? 0;
+}
+
+/** Tasdiqlash boshlangandan (watermark) keyin shu masalaga Compilation Error yuborilganmi? */
+export async function checkVerification(handle: string, challenge: string, watermark: number) {
   const subs = await cf<CfSubmission[]>("user.status", { handle, from: 1, count: 20 });
-  if (!subs) return false;
   const [contest, index] = challenge.split("/");
-  const sinceSec = Math.floor(since.getTime() / 1000) - 60;
   return subs.some(
     (s) =>
+      s.id > watermark &&
       s.verdict === "COMPILATION_ERROR" &&
       String(s.problem.contestId) === contest &&
-      s.problem.index === index &&
-      s.creationTimeSeconds >= sinceSec,
+      s.problem.index === index,
   );
 }
 
@@ -64,7 +66,6 @@ export async function checkVerification(handle: string, challenge: string, since
  */
 export async function fetchActivity(handle: string, now = new Date()) {
   const subs = await cf<CfSubmission[]>("user.status", { handle });
-  if (!subs) throw new JudgeError(`Codeforces: "${handle}" topilmadi`);
   const yearAgo = now.getTime() / 1000 - 365 * 86_400;
   const solvedLastYear = new Set(
     subs
@@ -75,16 +76,16 @@ export async function fetchActivity(handle: string, now = new Date()) {
 }
 
 /** Accepted yechimlar. Birinchi marta hammasi, keyin oxirgi 1000 ta urinish yuklanadi. */
-export async function fetchSolved(handle: string, cursor: number | null): Promise<FetchResult> {
-  const params: Record<string, number | string> = { handle };
-  if (cursor) Object.assign(params, { from: 1, count: 1000 });
-  const subs = await cf<CfSubmission[]>("user.status", params);
-  if (!subs) throw new JudgeError(`Codeforces: "${handle}" topilmadi`);
-  const solved = subs
-    .filter((s) => s.verdict === "OK" && s.problem.contestId)
-    .map((s) => ({
-      key: `cf:${s.problem.contestId}${s.problem.index.toUpperCase()}`,
-      at: new Date(s.creationTimeSeconds * 1000),
-    }));
-  return { solved, cursor: 1 };
+export async function* fetchSolved(handle: string, cursor: number | null, signal?: AbortSignal): AsyncGenerator<SolvedPage> {
+  const subs = await cf<CfSubmission[]>("user.status", cursor ? { handle, from: 1, count: 1000 } : { handle }, signal);
+  yield {
+    solved: subs
+      .filter((s) => s.verdict === "OK" && s.problem.contestId)
+      .map((s) => ({
+        key: `cf:${s.problem.contestId}${s.problem.index.toUpperCase()}`,
+        at: new Date(s.creationTimeSeconds * 1000),
+        name: s.problem.name,
+      })),
+    cursor: 1,
+  };
 }

@@ -1,41 +1,35 @@
+import "server-only";
 import type { Platform } from "@/db/schema";
 import * as atcoder from "./atcoder";
 import * as codeforces from "./codeforces";
 import * as kep from "./kep";
-import type { FetchResult } from "./types";
+import type { SolvedPage } from "./types";
 
-export { JudgeError } from "./types";
+export { HandleNotFoundError, JudgeError } from "./types";
+
+const JUDGES = { codeforces, atcoder, kep };
 
 export function lookupHandle(platform: Platform, handle: string): Promise<string | null> {
-  return { codeforces, atcoder, kep }[platform].lookupHandle(handle);
+  return JUDGES[platform].lookupHandle(handle);
 }
 
-export function fetchSolved(platform: Platform, handle: string, cursor: number | null): Promise<FetchResult> {
-  switch (platform) {
-    case "codeforces":
-      return codeforces.fetchSolved(handle, cursor);
-    case "atcoder":
-      return atcoder.fetchSolved(handle, cursor);
-    case "kep":
-      return kep.fetchSolved(handle, cursor);
-  }
+export function fetchSolved(platform: Platform, handle: string, cursor: number | null, signal?: AbortSignal): AsyncGenerator<SolvedPage> {
+  return JUDGES[platform].fetchSolved(handle, cursor, signal);
+}
+
+/** Tasdiqlash boshlanishida olinadigan belgi: undan oldingi urinishlar egalik isboti bo'lmaydi. */
+export async function getWatermark(platform: Platform, handle: string): Promise<number | null> {
+  return platform === "atcoder" ? null : JUDGES[platform].latestSubmissionId(handle);
 }
 
 /** Tasdiqlash topshirig'ini bajarganmi? challenge: CF va Kep uchun masala, AtCoder uchun kod. */
-export function checkVerification(platform: Platform, handle: string, challenge: string, since: Date) {
-  switch (platform) {
-    case "codeforces":
-      return codeforces.checkVerification(handle, challenge, since);
-    case "atcoder":
-      return atcoder.checkVerification(handle, challenge);
-    case "kep":
-      return kep.checkVerification(handle, challenge, since);
-  }
+export async function checkVerification(platform: Platform, handle: string, challenge: string, watermark: number | null) {
+  if (platform === "atcoder") return atcoder.checkVerification(handle, challenge);
+  return watermark !== null && JUDGES[platform].checkVerification(handle, challenge, watermark);
 }
 
 export function newChallenge(platform: Platform) {
-  if (platform === "codeforces") return codeforces.pickVerifyProblem();
-  if (platform === "kep") return kep.pickVerifyProblem();
+  if (platform !== "atcoder") return JUDGES[platform].pickVerifyProblem();
   const rand = crypto.getRandomValues(new Uint8Array(4));
   return "cpkurs-" + [...rand].map((b) => b.toString(16).padStart(2, "0")).join("");
 }

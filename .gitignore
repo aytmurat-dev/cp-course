@@ -43,3 +43,11 @@ next-env.d.ts
 
 # playwright
 /.playwright-mcp
+
+# zaxira nusxalar va dump'lar (ichida shaxsiy ma'lumot bo'lishi mumkin)
+/backups/
+*.dump
+*.log
+
+# shaxsiy Claude Code sozlamalari
+.claude/settings.local.json

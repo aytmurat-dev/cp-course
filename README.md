@@ -7,43 +7,56 @@ Competitive programming kursi uchun sayt: mavzular, saralangan masalalar va Code
 ## Imkoniyatlar
 
 - **Bosh sahifa** — kurs haqida qisqacha, kurs dasturi, "Kirish" tugmasi.
-- **Rollar:** bitta admin (siz) va o'quvchilar. O'quvchini faqat admin qo'shadi (login + parol).
+- **Rollar:** adminlar (bir nechta bo'lishi mumkin, `npm run admin` bilan qo'shiladi) va o'quvchilar. O'quvchini faqat admin qo'shadi (login + parol).
 - **Mavzular** — bo'limlarga ajratilgan ro'yxat, har birida progress. Mavzu sahifasida matn (Markdown + formulalar + C++ kod) va pastida masalalar jadvali.
 - **Masalalar** saytda yechilmaydi — tashqi havola. O'quvchi yechgan masala kursda avtomatik belgilanadi.
+- **Tarjimalar:** masala shartining o'zbekcha tarjimasi bazada (`problem_translations`) saqlanadi va jadvaldagi tugma bilan ochiladi.
 - **Handle ulash (egalik tasdiqlanadi):**
   - Codeforces — ko'rsatilgan masalaga 15 daqiqa ichida *Compilation Error* yuborish;
   - AtCoder — profildagi *Affiliation* maydoniga kod yozish;
   - Kep.uz — ko'rsatilgan masalaga 15 daqiqa ichida *Compilation error* / *Sintaktik xatolik* beradigan kod yuborish.
-- **Sinxronizatsiya:** sahifa ochilganda (ma'lumot 10 daqiqadan eski bo'lsa), "Yangilash" tugmasi orqali va har kuni Vercel Cron bilan.
-- **Admin panel** — o'quvchilar ro'yxati va progressi, har bir o'quvchining mavzular bo'yicha yechgan masalalari, parolni tiklash, handle uzish, o'chirish.
+- **Sinxronizatsiya:** sahifa ochilganda (ma'lumot 10 daqiqadan eski bo'lsa), "Yangilash" tugmasi orqali (daqiqada ko'pi bilan bir marta) va har kuni Vercel Cron bilan. Handle uzilsa, o'sha platforma yechimlari ham o'chadi.
+- **Admin panel** — o'quvchilar ro'yxati va progressi, har bir o'quvchining mavzular bo'yicha yechgan masalalari, parolni tiklash, ismni o'zgartirish, ma'lumotlarini yuklab olish, handle uzish, o'chirish.
 
 ## Mahalliy ishga tushirish
 
+Node.js 24 va alohida dev baza kerak: Neon'da **dev** branch oching, production satrini `.env.local` ga qo'ymang.
+
 ```bash
 npm install
-cp .env.example .env.local      # DATABASE_URL, SESSION_SECRET, CRON_SECRET ni to'ldiring
-npm run db:push                 # jadvallarni yaratadi
-npm run admin -- <login> <parol> "Ism Familiya"
+cp .env.example .env.local      # DATABASE_URL (dev branch), SESSION_SECRET, CRON_SECRET ni to'ldiring
+npm run db:migrate              # jadvallarni yaratadi yoki yangilaydi
+npm run admin -- <login> "Ism Familiya"   # parol yaratilib, bir marta ko'rsatiladi
 npm run dev
 ```
+
+Tekshirish (CI ham shularni bajaradi):
+
+```bash
+npm run lint && npm run typecheck && npm test && npm run build
+```
+
+Testlar bazani xotirada ko'taradi (PGlite), internet va Neon kerak emas.
 
 ## Deploy (Vercel + Neon)
 
 1. [vercel.com/new](https://vercel.com/new) → GitHub'dagi `cp-course` repo'sini import qiling → **Deploy**.
-2. Loyihada **Storage → Create Database → Neon** (bepul) → loyihaga ulang. `DATABASE_URL` avtomatik qo'shiladi.
-3. **Settings → Environment Variables** ga qo'shing:
+2. Loyihada **Storage → Create Database → Neon** → region **Frankfurt (aws-eu-central-1)**: sayt funksiyalari ham shu yerda (`vercel.json`). `DATABASE_URL` avtomatik qo'shiladi.
+3. **Settings → Environment Variables** ga qo'shing (faqat Production):
    - `SESSION_SECRET` — `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`
-   - `CRON_SECRET` — xuddi shunday tasodifiy satr
-4. Kompyuteringizda Neon'dagi `DATABASE_URL` ni `.env.local` ga yozib:
+   - `CRON_SECRET` — xuddi shu buyruq bilan yana bitta
+4. Production `DATABASE_URL` ni kompyuteringizdagi `.env.prod` ga yozing va:
 
    ```bash
-   npm run db:push
-   npm run admin -- <login> <parol> "Ism Familiya"
+   npm run db:migrate:prod
+   npm run admin:prod -- <login> "Ism Familiya"
    ```
 
 5. Vercel'da **Redeploy** qiling.
 
-Cron (`vercel.json`) har kuni 01:00 UTC da barcha o'quvchilarni sinxronlaydi (Hobby tarifida kuniga 1 marta ruxsat etiladi).
+Keyingi relizlarda baza o'zgargan bo'lsa, **avval** `npm run db:migrate:prod`, **keyin** `git push`. Zaxira, orqaga qaytarish, nosozliklar va tekshiruv ro'yxati: **[docs/OPERATIONS.md](docs/OPERATIONS.md)**.
+
+Cron (`vercel.json`) har kuni 01:00 UTC da barcha o'quvchilarni sinxronlaydi (Hobby tarifida kuniga 1 marta ruxsat etiladi). Hammasi muvaffaqiyatsiz bo'lsa yoki vaqt yetmasa, 500 qaytaradi va Vercel'da xato bo'lib ko'rinadi.
 
 ## Mavzu qo'shish
 
@@ -64,10 +77,14 @@ git add content && git commit -m "Yangi mavzu" && git push   # Vercel o'zi yangi
 
 ```text
 content/topics/      Mavzular (Markdown)
-docs/                Kontent qo'llanmasi
-scripts/             create-admin, check-content
-src/app/             Sahifalar: /, /login, /topics, /topics/[slug], /settings, /admin
-src/app/api/         /api/sync (o'quvchi), /api/cron/sync (Vercel Cron)
+docs/                Kontent qo'llanmasi, operatsion qo'llanma
+drizzle/             Baza migratsiyalari (SQL)
+scripts/             migrate, create-admin, content-backup, check-content
+test/                Testlar (node:test + PGlite)
+src/app/             Sahifalar: /, /login, /privacy, /topics, /topics/[slug], /settings, /admin
+src/app/api/         /api/sync (o'quvchi), /api/cron/sync (Vercel Cron), /api/health (monitoring)
+src/proxy.ts         CSP va login'dan keyin qaytish manzili
+src/instrumentation.ts  Ishga tushganda sozlamalarni tekshirish, xatolar logi
 src/db/              Drizzle sxemasi
 src/lib/judges/      Codeforces, AtCoder, Kep.uz integratsiyalari
 src/lib/sync.ts      Sinxronizatsiya mantig'i

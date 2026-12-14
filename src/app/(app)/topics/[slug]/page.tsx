@@ -9,7 +9,7 @@ import { requireUser } from "@/lib/auth";
 import { getCourseTopic, getCourseTopics, getProblemsBySlug, isAvailable } from "@/lib/content";
 import { getUserHandles } from "@/lib/handles";
 import { getCourseSolves } from "@/lib/progress";
-import { isStale } from "@/lib/sync";
+import { HANDLE_NOT_FOUND, isStale } from "@/lib/sync";
 import { AdminProblems } from "./admin-problems";
 
 export async function generateMetadata({ params }: PageProps<"/topics/[slug]">): Promise<Metadata> {
@@ -18,6 +18,16 @@ export async function generateMetadata({ params }: PageProps<"/topics/[slug]">):
 }
 
 type Tab = "theory" | "problems";
+
+// Markdown + KaTeX'ni render qilish 150–240 ms; deploy davomida matn o'zgarmaydi.
+const rendered = new Map<string, React.ReactElement>();
+
+function theory(slug: string, body: string) {
+  if (process.env.NODE_ENV !== "production") return <Markdown>{body}</Markdown>;
+  const cached = rendered.get(slug) ?? Markdown({ children: body });
+  rendered.set(slug, cached);
+  return cached;
+}
 
 export default async function TopicPage({ params, searchParams }: PageProps<"/topics/[slug]">) {
   const { slug } = await params;
@@ -85,11 +95,11 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
 
       {tab === "theory" ? (
         <div className="mt-8">
-          <Markdown>{content!.body}</Markdown>
+          {theory(slug, content!.body)}
           {problems.length > 0 && (
             <Link
               href={`/topics/${slug}?tab=masalalar`}
-              className="card mt-14 flex items-center justify-between gap-4 p-5 transition hover:border-line-strong"
+              className="card mt-14 flex flex-wrap items-center justify-between gap-4 p-5 transition hover:border-line-strong"
             >
               <div>
                 <p className="font-extrabold">Nazariyani o&apos;qib bo&apos;ldingizmi?</p>
@@ -116,7 +126,11 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
           )}
           {user.role === "student" && problems.length > 0 && (
             <div className="mb-4 flex justify-end">
-              <SyncStatus stale={isStale(user.lastSyncedAt)} hasHandles={linked.length > 0} lastSynced={formatDate(user.lastSyncedAt)} />
+              <SyncStatus
+                stale={isStale(user)}
+                lastSynced={formatDate(user.lastSyncedAt)}
+                handles={linked.map((h) => ({ platform: h.platform, notFound: h.lastError === HANDLE_NOT_FOUND }))}
+              />
             </div>
           )}
           {isAdmin ? (
@@ -127,7 +141,7 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
         </section>
       )}
 
-      <nav className="mt-14 grid gap-3 border-t border-line pt-6 sm:grid-cols-2">
+      <nav aria-label="Oldingi va keyingi mavzu" className="mt-14 grid gap-3 border-t border-line pt-6 sm:grid-cols-2">
         {prev ? (
           <Link href={`/topics/${prev.slug}`} className="card p-4 hover:border-line-strong">
             <span className="text-xs text-faint">← Oldingi</span>

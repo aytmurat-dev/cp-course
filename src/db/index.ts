@@ -1,6 +1,24 @@
-import { neon } from "@neondatabase/serverless";
+import "server-only";
+import { neon, neonConfig } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import * as schema from "./schema";
+
+const TIMEOUT_MS = 10_000;
+
+/** Osilib qolgan so'rovni uzadi; faqat o'qish so'rovini (takrorlash xavfsiz) bir marta qaytaradi. */
+neonConfig.fetchFunction = async (url: string, init: RequestInit) => {
+  const send = () => fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const isRead = /^\{"query":"\s*select /i.test(String(init.body));
+  if (!isRead) return send();
+  try {
+    const res = await send();
+    if (res.status < 500) return res;
+  } catch {
+    // tarmoq xatosi yoki timeout — pastda yana bir marta uriniladi
+  }
+  await new Promise((r) => setTimeout(r, 300));
+  return send();
+};
 
 function createDb() {
   const url = process.env.DATABASE_URL;
