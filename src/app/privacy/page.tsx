@@ -27,7 +27,7 @@ export default async function PrivacyPage() {
           </li>
           <li>
             <b>Yechimlar:</b> ulangan platformalarda qabul qilingan <b>barcha</b> masalalaringiz ro&apos;yxati va vaqti — faqat kursdagilar emas.
-            Bu ma&apos;lumot platformalarda ochiq turadi; kodingiz yuklab olinmaydi.
+            Bu ma&apos;lumot platformalarda ochiq turadi; kodingiz yuklab olinmaydi. AtCoder masalasini administrator qo&apos;lda ham belgilashi mumkin.
           </li>
           <li>
             <b>Texnik yozuvlar:</b> sinxronlash vaqti va xatolari; parol taxmin qilishdan himoya uchun kirish urinishlari soni (IP manzil bilan,

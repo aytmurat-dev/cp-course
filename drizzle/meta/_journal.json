@@ -15,6 +15,13 @@
       "when": 1797246030638,
       "tag": "0001_sync_state_checks",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797867121945,
+      "tag": "0002_manual_solves",
+      "breakpoints": true
     }
   ]
 }

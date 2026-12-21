@@ -11,6 +11,7 @@ import { generatePassword, passwordError, USERNAME_RE } from "@/lib/credentials"
 import { removeHandle } from "@/lib/handles";
 import { log } from "@/lib/log";
 import { PLATFORM_LABEL } from "@/lib/problems";
+import { markSolved, unmarkSolved } from "@/lib/progress";
 import { HANDLE_NOT_FOUND, syncUser } from "@/lib/sync";
 
 export type AdminState = {
@@ -104,6 +105,21 @@ export async function adminUnlinkHandle(form: FormData) {
   if (!id || !PLATFORMS.includes(platform)) return;
   await removeHandle(id, platform);
   log("admin.handle_unlinked", { actor: admin.id, target: id, platform });
+  revalidatePath(`/admin/students/${id}`);
+}
+
+/** AtCoder yechimlari sinxronlanmay qolganda: masalani qo'lda belgilash yoki belgini olib tashlash. */
+export async function setManualSolve(form: FormData) {
+  const admin = await requireAdmin();
+  const id = parseId(form.get("id"));
+  const problem = String(form.get("problem"));
+  const solved = form.get("solved") === "1";
+  if (!id) return;
+  const [student] = await db.select({ id: users.id }).from(users).where(isStudent(id));
+  if (!student) return;
+  if (!solved) await unmarkSolved(id, problem);
+  else if (!(await markSolved(id, problem))) return;
+  log(solved ? "admin.solve_marked" : "admin.solve_unmarked", { actor: admin.id, target: id, problem });
   revalidatePath(`/admin/students/${id}`);
 }
 

@@ -7,16 +7,16 @@ type Props = {
   solved: Map<string, Date>;
   /** Kartochka ramkasisiz (boshqa kartochka ichida). */
   bare?: boolean;
-  /** Yechilgan sanani alohida ustunda ko'rsatish (admin uchun). */
-  showSolvedAt?: boolean;
+  /** "Yechilgan" ustuni katagi (admin uchun); berilmasa, ustun ko'rinmaydi. */
+  solvedCell?: (problem: Problem, at: Date | undefined) => React.ReactNode;
   /** Filtrlangan ro'yxatda asl tartib raqamlari: problem.id → raqam. */
   numbers?: Map<number, number>;
 };
 
-export function ProblemTable({ problems, solved, bare, showSolvedAt, numbers }: Props) {
+export function ProblemTable({ problems, solved, bare, solvedCell, numbers }: Props) {
   if (problems.length === 0) return <p className="card p-5 text-muted">Bu mavzuga hali masala qo&apos;shilmagan.</p>;
   return (
-    <div className={`overflow-x-auto ${bare ? "" : "card"}`}>
+    <div className={`relative overflow-x-auto ${bare ? "" : "card"}`}>
       <table className="w-full text-left">
         <thead className="border-b border-line text-xs uppercase tracking-wider text-faint">
           <tr>
@@ -27,7 +27,7 @@ export function ProblemTable({ problems, solved, bare, showSolvedAt, numbers }: 
             <th className="py-3 pr-4 font-bold">Masala</th>
             <th className="hidden py-3 pr-4 font-bold sm:table-cell">Platforma</th>
             <th className="py-3 pr-4 font-bold">Qiyinlik</th>
-            {showSolvedAt && <th className="py-3 pr-4 font-bold">Yechilgan</th>}
+            {solvedCell && <th className="py-3 pr-4 font-bold">Yechilgan</th>}
             <th className="py-3 pr-4">
               <span className="sr-only">Tarjima</span>
             </th>
@@ -57,7 +57,7 @@ export function ProblemTable({ problems, solved, bare, showSolvedAt, numbers }: 
                 <td className="whitespace-nowrap py-3 pr-4">
                   <DifficultyLabel difficulty={p.difficulty} rating={p.rating ?? undefined} />
                 </td>
-                {showSolvedAt && <td className="whitespace-nowrap py-3 pr-4 text-sm text-muted">{at ? formatDate(at) : "—"}</td>}
+                {solvedCell && <td className="whitespace-nowrap py-3 pr-4 text-sm text-muted">{solvedCell(p, at)}</td>}
                 <td className="py-3 pr-4">
                   <TranslateButton problem={p} />
                 </td>

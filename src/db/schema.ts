@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   bigint,
+  boolean,
   check,
   index,
   integer,
@@ -101,6 +102,8 @@ export const solves = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     problemKey: text("problem_key").notNull(),
     solvedAt: timestamp("solved_at", { withTimezone: true }).notNull(),
+    // Admin qo'lda belgilagan (faqat AtCoder); sinxronlash haqiqiy yechimni topsa, false bo'ladi.
+    manual: boolean("manual").notNull().default(false),
   },
   (t) => [primaryKey({ columns: [t.userId, t.problemKey] }), index("solves_key_idx").on(t.problemKey)],
 );

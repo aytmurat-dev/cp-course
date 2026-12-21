@@ -20,7 +20,7 @@ export async function GET(_: Request, { params }: RouteContext<"/admin/students/
   const [linked, pending, solved] = await Promise.all([
     db.select().from(handles).where(eq(handles.userId, student.id)),
     db.select().from(verifications).where(eq(verifications.userId, student.id)),
-    db.select({ problem: solves.problemKey, solvedAt: solves.solvedAt }).from(solves).where(eq(solves.userId, student.id)),
+    db.select({ problem: solves.problemKey, solvedAt: solves.solvedAt, manual: solves.manual }).from(solves).where(eq(solves.userId, student.id)),
   ]);
   log("admin.student_exported", { actor: admin.id, target: student.id });
   return new NextResponse(JSON.stringify({ student, handles: linked, verifications: pending, solves: solved }, null, 2), {

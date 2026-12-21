@@ -8,6 +8,7 @@ import { removeHandle } from "../src/lib/handles";
 import { checkVerification, getWatermark, lookupHandle } from "../src/lib/judges";
 import { fetchProblemInfo } from "../src/lib/judges/problem-info";
 import { parseProblemUrl } from "../src/lib/problems";
+import { getManualSolves, markSolved, unmarkSolved } from "../src/lib/progress";
 import { allow, resetLimit } from "../src/lib/rate-limit";
 import { HANDLE_NOT_FOUND, isStale, syncAll, syncUser, withTwins } from "../src/lib/sync";
 import { applyMigrations, createTestDb } from "./fake-neon";
@@ -169,6 +170,36 @@ test("removeHandle: faqat shu platforma yechimlarini o'chiradi", async () => {
   await removeHandle(id, "atcoder");
   assert.deepEqual(await keys(id), ["cf:4A"]);
   assert.equal(await handleRow(id), undefined);
+});
+
+test("qo'lda belgilash: faqat AtCoder, handle uzilsa qoladi, sinxronlash haqiqiy yechim bilan almashtiradi", async () => {
+  const id = await student({ atcoder: "ac" });
+  const problem = (problemKey: string, platform: "atcoder" | "codeforces", position: number) =>
+    ({ topicSlug: "x", problemKey, platform, url: "x", title: "x", difficulty: "easy", position }) as const;
+  await db.insert(topicProblems).values([problem("ac:abc1_a", "atcoder", 1), problem("ac:abc1_b", "atcoder", 2), problem("cf:4A", "codeforces", 3)]);
+
+  assert.equal(await markSolved(id, "cf:4A"), false);
+  assert.equal(await markSolved(id, "ac:royxatda_yoq"), false);
+  assert.equal(await markSolved(id, "ac:abc1_a"), true);
+  assert.equal(await markSolved(id, "ac:abc1_b"), true);
+  await unmarkSolved(id, "ac:abc1_b");
+  assert.deepEqual(await keys(id), ["ac:abc1_a"]);
+
+  await db.insert(solves).values({ userId: id, problemKey: "ac:abc2_a", solvedAt: new Date() });
+  const link = await handleRow(id);
+  await removeHandle(id, "atcoder");
+  assert.deepEqual(await keys(id), ["ac:abc1_a"]);
+
+  // Belgilangandan keyin yechilgan bo'lsa ham haqiqiy sana olinadi.
+  await db.insert(handles).values({ userId: id, platform: "atcoder", handle: link.handle });
+  const real = Math.floor(Date.now() / 1000) + DAY;
+  neon.judge = () => Response.json([{ epoch_second: real, problem_id: "abc1_a", result: "AC" }]);
+  await syncUser(id);
+  assert.equal((await db.select().from(solves))[0].solvedAt.getTime() / 1000, real);
+  assert.equal((await getManualSolves(id)).size, 0);
+  await markSolved(id, "ac:abc1_a");
+  await unmarkSolved(id, "ac:abc1_a");
+  assert.deepEqual(await keys(id), ["ac:abc1_a"], "sinxronlangan yechim o'chmaydi");
 });
 
 test("tasdiqlash: faqat boshlangandan keyingi Compilation Error egalik isboti bo'ladi", async () => {

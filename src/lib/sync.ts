@@ -58,8 +58,8 @@ async function saveSolves(userId: number, entries: SolvedEntry[]) {
       .values(rows.slice(i, i + 500))
       .onConflictDoUpdate({
         target: [solves.userId, solves.problemKey],
-        set: { solvedAt: sql`excluded.solved_at` },
-        setWhere: sql`excluded.solved_at < ${solves.solvedAt}`,
+        set: { solvedAt: sql`excluded.solved_at`, manual: false },
+        setWhere: sql`excluded.solved_at < ${solves.solvedAt} or ${solves.manual}`,
       });
   }
   return rows.length;

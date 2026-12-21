@@ -15,8 +15,8 @@ Competitive programming kursi uchun sayt: mavzular, saralangan masalalar va Code
   - Codeforces — ko'rsatilgan masalaga 15 daqiqa ichida *Compilation Error* yuborish;
   - AtCoder — profildagi *Affiliation* maydoniga kod yozish;
   - Kep.uz — ko'rsatilgan masalaga 15 daqiqa ichida *Compilation error* / *Sintaktik xatolik* beradigan kod yuborish.
-- **Sinxronizatsiya:** sahifa ochilganda (ma'lumot 10 daqiqadan eski bo'lsa), "Yangilash" tugmasi orqali (daqiqada ko'pi bilan bir marta) va har kuni Vercel Cron bilan. Handle uzilsa, o'sha platforma yechimlari ham o'chadi.
-- **Admin panel** — o'quvchilar ro'yxati va progressi, har bir o'quvchining mavzular bo'yicha yechgan masalalari, parolni tiklash, ismni o'zgartirish, ma'lumotlarini yuklab olish, handle uzish, o'chirish.
+- **Sinxronizatsiya:** sahifa ochilganda (ma'lumot 10 daqiqadan eski bo'lsa), "Yangilash" tugmasi orqali (daqiqada ko'pi bilan bir marta) va har kuni Vercel Cron bilan. Handle uzilsa, o'sha platformadan yuklangan yechimlar ham o'chadi.
+- **Admin panel** — o'quvchilar ro'yxati va progressi, har bir o'quvchining mavzular bo'yicha yechgan masalalari, AtCoder masalasini qo'lda "yechildi" deb belgilash, parolni tiklash, ismni o'zgartirish, ma'lumotlarini yuklab olish, handle uzish, o'chirish.
 
 ## Mahalliy ishga tushirish
 

@@ -17,15 +17,15 @@ import * as codeforces from "@/lib/judges/codeforces";
 import { getCourse, getProblemsBySlug, type CourseChapter, type CourseTopic, type Problem } from "@/lib/content";
 import { getUserHandles } from "@/lib/handles";
 import { logError } from "@/lib/log";
-import { getUserSolves } from "@/lib/progress";
+import { getManualSolves, getUserSolves } from "@/lib/progress";
 import { HANDLE_NOT_FOUND, isStale, syncUser } from "@/lib/sync";
-import { adminUnlinkHandle, deleteStudent } from "../../actions";
+import { adminUnlinkHandle, deleteStudent, setManualSolve } from "../../actions";
 import { RenameStudent, ResetPassword, SyncStudent } from "./forms";
 
 export const metadata: Metadata = { title: "O'quvchi" };
 export const maxDuration = 60;
 
-type Ctx = { problems: Map<string, Problem[]>; solved: Map<string, Date> };
+type Ctx = { studentId: number; problems: Map<string, Problem[]>; solved: Map<string, Date>; manual: Set<string> };
 
 const topicProblems = (t: CourseTopic, ctx: Ctx) => ctx.problems.get(t.slug) ?? [];
 const countDone = (ps: Problem[], ctx: Ctx) => ps.filter((p) => ctx.solved.has(p.problemKey)).length;
@@ -69,7 +69,12 @@ export default async function StudentPage({ params }: PageProps<"/admin/students
     student.lastSyncedAt = fresh.at;
   }
 
-  const [linked, allSolves, problemsBySlug] = await Promise.all([getUserHandles(id), getUserSolves(id), getProblemsBySlug()]);
+  const [linked, allSolves, manual, problemsBySlug] = await Promise.all([
+    getUserHandles(id),
+    getUserSolves(id),
+    getManualSolves(id),
+    getProblemsBySlug(),
+  ]);
   const parts = getCourse();
 
   // Kursdagi har bir masala (bir nechta mavzuda bo'lsa, birinchisi) va u turgan mavzu.
@@ -81,7 +86,7 @@ export default async function StudentPage({ params }: PageProps<"/admin/students
           if (!courseProblems.has(problem.problemKey)) courseProblems.set(problem.problemKey, { problem, topic });
 
   const solved = new Map([...allSolves].filter(([key]) => courseProblems.has(key)));
-  const ctx: Ctx = { problems: problemsBySlug, solved };
+  const ctx: Ctx = { studentId: id, problems: problemsBySlug, solved, manual };
   const total = courseProblems.size;
 
   const byDifficulty = (["easy", "medium", "hard"] as const).map((d) => {
@@ -333,9 +338,38 @@ function TopicRow({ topic, ctx, heading }: { topic: CourseTopic; ctx: Ctx; headi
         </span>
       </summary>
       <div className="border-t border-line bg-bg/40">
-        <ProblemTable problems={problems} solved={ctx.solved} bare showSolvedAt />
+        <ProblemTable
+          problems={problems}
+          solved={ctx.solved}
+          bare
+          solvedCell={(p, at) => (
+            <div className="flex items-center gap-2">
+              {at && formatDate(at)}
+              {p.platform === "atcoder" && (!at || ctx.manual.has(p.problemKey)) ? (
+                <ManualSolve studentId={ctx.studentId} problem={p} solved={!!at} />
+              ) : (
+                !at && "—"
+              )}
+            </div>
+          )}
+        />
       </div>
     </details>
+  );
+}
+
+/** AtCoder masalasini qo'lda belgilash; solved — hozir qo'lda belgilangan. */
+function ManualSolve({ studentId, problem, solved }: { studentId: number; problem: Problem; solved: boolean }) {
+  const label = solved ? "Belgini olish" : "Yechildi deb belgilash";
+  return (
+    <form action={setManualSolve}>
+      <input type="hidden" name="id" value={studentId} />
+      <input type="hidden" name="problem" value={problem.problemKey} />
+      <input type="hidden" name="solved" value={solved ? "0" : "1"} />
+      <SubmitButton variant={solved ? "ghost" : "secondary"} className="px-2 py-1 text-xs" aria-label={`${label}: ${problem.title}`}>
+        {label}
+      </SubmitButton>
+    </form>
   );
 }
 
