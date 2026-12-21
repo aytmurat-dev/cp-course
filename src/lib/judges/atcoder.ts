@@ -23,8 +23,8 @@ export async function checkVerification(handle: string, token: string) {
 
 const PAGE = 500;
 const MAX_PAGES = 50;
-// Kenkoooo ma'lumotlari biroz kechikib yig'iladi — kursor shuncha orqaga suriladi.
-const OVERLAP_SEC = 2 * 24 * 3600;
+// Kenkoooo kechikib yoki haftalab to'xtab, keyin eskilarini yuklashi mumkin — kursor shuncha orqaga suriladi.
+const OVERLAP_SEC = 60 * 24 * 3600;
 
 /**
  * AtCoder Problems (kenkoooo) API orqali AC yechimlar, eskisidan yangisiga.

@@ -2,7 +2,7 @@
 
 import bcrypt from "bcryptjs";
 import { and, eq, sql } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db, PLATFORMS, users, type Platform } from "@/db";
 import { parseId, safely } from "@/lib/action";
@@ -82,7 +82,7 @@ export async function renameStudent(_: AdminState, form: FormData): Promise<Admi
     const [student] = await db.update(users).set({ name }).where(isStudent(id)).returning({ id: users.id });
     if (!student) return NOT_FOUND;
     log("admin.student_renamed", { actor: admin.id, target: id });
-    revalidatePath(`/admin/students/${id}`);
+    refresh();
     return { success: "Saqlandi" };
   });
 }
@@ -105,22 +105,27 @@ export async function adminUnlinkHandle(form: FormData) {
   if (!id || !PLATFORMS.includes(platform)) return;
   await removeHandle(id, platform);
   log("admin.handle_unlinked", { actor: admin.id, target: id, platform });
-  revalidatePath(`/admin/students/${id}`);
+  refresh();
 }
 
-/** AtCoder yechimlari sinxronlanmay qolganda: masalani qo'lda belgilash yoki belgini olib tashlash. */
-export async function setManualSolve(form: FormData) {
-  const admin = await requireAdmin();
-  const id = parseId(form.get("id"));
-  const problem = String(form.get("problem"));
-  const solved = form.get("solved") === "1";
-  if (!id) return;
-  const [student] = await db.select({ id: users.id }).from(users).where(isStudent(id));
-  if (!student) return;
-  if (!solved) await unmarkSolved(id, problem);
-  else if (!(await markSolved(id, problem))) return;
-  log(solved ? "admin.solve_marked" : "admin.solve_unmarked", { actor: admin.id, target: id, problem });
-  revalidatePath(`/admin/students/${id}`);
+/**
+ * AtCoder yechimlari sinxronlanmay qolganda: masalani qo'lda belgilash yoki belgini olib tashlash.
+ * Sahifani tugmaning o'zi yangilaydi: bu yerda yangilansa, javob butun sahifani (Codeforces so'rovi bilan) kutib qoladi.
+ */
+export async function setManualSolve(_: AdminState, form: FormData): Promise<AdminState> {
+  return safely<AdminState>("student.manual_solve", async () => {
+    const admin = await requireAdmin();
+    const id = parseId(form.get("id"));
+    const problem = String(form.get("problem"));
+    const solved = form.get("solved") === "1";
+    if (!id) return NOT_FOUND;
+    const [student] = await db.select({ id: users.id }).from(users).where(isStudent(id));
+    if (!student) return NOT_FOUND;
+    if (!solved) await unmarkSolved(id, problem);
+    else if (!(await markSolved(id, problem))) return { error: "Masala topilmadi" };
+    log(solved ? "admin.solve_marked" : "admin.solve_unmarked", { actor: admin.id, target: id, problem });
+    return {};
+  });
 }
 
 export async function adminSyncStudent(_: AdminState, form: FormData): Promise<AdminState> {
@@ -131,7 +136,7 @@ export async function adminSyncStudent(_: AdminState, form: FormData): Promise<A
     // Sahifaning maxDuration'i (60 s) ichida qayta render'ga ham vaqt qolsin.
     const report = await syncUser(id, { manual: true, deadline: Date.now() + 40_000 });
     if (report.skipped) return { error: "Sinxronlash hozirgina bo'lgan. Bir daqiqadan keyin qayta urinib ko'ring." };
-    revalidatePath(`/admin/students/${id}`);
+    refresh();
     const failed = report.platforms.filter((p) => !p.ok);
     if (failed.length === 0) return { success: "Sinxronlandi" };
     return {

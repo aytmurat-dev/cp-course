@@ -19,8 +19,8 @@ import { getUserHandles } from "@/lib/handles";
 import { logError } from "@/lib/log";
 import { getManualSolves, getUserSolves } from "@/lib/progress";
 import { HANDLE_NOT_FOUND, isStale, syncUser } from "@/lib/sync";
-import { adminUnlinkHandle, deleteStudent, setManualSolve } from "../../actions";
-import { RenameStudent, ResetPassword, SyncStudent } from "./forms";
+import { adminUnlinkHandle, deleteStudent } from "../../actions";
+import { ManualSolve, RenameStudent, ResetPassword, SyncStudent } from "./forms";
 
 export const metadata: Metadata = { title: "O'quvchi" };
 export const maxDuration = 60;
@@ -346,7 +346,7 @@ function TopicRow({ topic, ctx, heading }: { topic: CourseTopic; ctx: Ctx; headi
             <div className="flex items-center gap-2">
               {at && formatDate(at)}
               {p.platform === "atcoder" && (!at || ctx.manual.has(p.problemKey)) ? (
-                <ManualSolve studentId={ctx.studentId} problem={p} solved={!!at} />
+                <ManualSolve id={ctx.studentId} problemKey={p.problemKey} title={p.title} solved={!!at} />
               ) : (
                 !at && "—"
               )}
@@ -355,21 +355,6 @@ function TopicRow({ topic, ctx, heading }: { topic: CourseTopic; ctx: Ctx; headi
         />
       </div>
     </details>
-  );
-}
-
-/** AtCoder masalasini qo'lda belgilash; solved — hozir qo'lda belgilangan. */
-function ManualSolve({ studentId, problem, solved }: { studentId: number; problem: Problem; solved: boolean }) {
-  const label = solved ? "Belgini olish" : "Yechildi deb belgilash";
-  return (
-    <form action={setManualSolve}>
-      <input type="hidden" name="id" value={studentId} />
-      <input type="hidden" name="problem" value={problem.problemKey} />
-      <input type="hidden" name="solved" value={solved ? "0" : "1"} />
-      <SubmitButton variant={solved ? "ghost" : "secondary"} className="px-2 py-1 text-xs" aria-label={`${label}: ${problem.title}`}>
-        {label}
-      </SubmitButton>
-    </form>
   );
 }
 

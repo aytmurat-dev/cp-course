@@ -105,7 +105,7 @@ test("AtCoder: import yarmida uzilsa, keyingi safar o'sha sahifadan davom etadi"
   neon.judge = () => (++calls === 1 ? Response.json(page1) : new Response("", { status: 500 }));
   await syncUser(id);
   assert.equal((await keys(id)).length, 500, "birinchi sahifa saqlangan");
-  const cursor = t0 + 499 * DAY - 2 * DAY;
+  const cursor = t0 + 499 * DAY - 60 * DAY;
   assert.equal((await handleRow(id)).cursor, cursor);
 
   await db.update(users).set({ syncStartedAt: null }).where(eq(users.id, id));

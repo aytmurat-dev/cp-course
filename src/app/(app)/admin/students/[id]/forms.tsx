@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useOptimistic } from "react";
 import { Credentials } from "@/components/credentials";
 import { SubmitButton } from "@/components/submit-button";
 import { Button, Field, FormError, FormSuccess } from "@/components/ui";
-import { adminSyncStudent, renameStudent, resetPassword, type AdminState } from "../../actions";
+import { adminSyncStudent, renameStudent, resetPassword, setManualSolve, type AdminState } from "../../actions";
 
 export function ResetPassword({ id }: { id: number }) {
   const [state, action] = useActionState<AdminState, FormData>(resetPassword, {});
@@ -33,6 +34,30 @@ export function RenameStudent({ id, name }: { id: number; name: string }) {
       </div>
       <FormError message={state.error} />
       <FormSuccess message={state.success} />
+    </form>
+  );
+}
+
+/** AtCoder masalasini qo'lda belgilash; solved — hozir qo'lda belgilangan. */
+export function ManualSolve({ id, problemKey, title, solved }: { id: number; problemKey: string; title: string; solved: boolean }) {
+  const router = useRouter();
+  const [marked, setMarked] = useOptimistic(solved);
+  const [state, action, pending] = useActionState<AdminState, FormData>(async (prev, form) => {
+    setMarked(!solved);
+    const result = await setManualSolve(prev, form);
+    router.refresh();
+    return result;
+  }, {});
+  const label = marked ? "Belgini olish" : "Yechildi deb belgilash";
+  return (
+    <form action={action}>
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="problem" value={problemKey} />
+      <input type="hidden" name="solved" value={solved ? "0" : "1"} />
+      <Button type="submit" pending={pending} variant={marked ? "ghost" : "secondary"} className="px-2 py-1 text-xs" aria-label={`${label}: ${title}`}>
+        {label}
+      </Button>
+      <FormError message={state.error} />
     </form>
   );
 }
