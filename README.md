@@ -9,7 +9,7 @@ Competitive programming kursi uchun sayt: mavzular, saralangan masalalar va Code
 - **Bosh sahifa** — kurs haqida qisqacha, kurs dasturi, "Kirish" tugmasi.
 - **Rollar:** adminlar (bir nechta bo'lishi mumkin, `npm run admin` bilan qo'shiladi) va o'quvchilar. O'quvchini faqat admin qo'shadi (login + parol).
 - **Mavzular** — bo'limlarga ajratilgan ro'yxat, har birida progress. Mavzu sahifasida matn (Markdown + formulalar + C++ kod) va pastida masalalar jadvali.
-- **Masalalar** saytda yechilmaydi — tashqi havola. O'quvchi yechgan masala kursda avtomatik belgilanadi.
+- **Masalalar** saytda yechilmaydi — tashqi havola. O'quvchi yechgan masala kursda avtomatik belgilanadi. AtCoder masalasini o'quvchi o'zi ham "yechildi" deb belgilay oladi (kenkoooo ishlamay qolganda).
 - **Tarjimalar:** masala shartining o'zbekcha tarjimasi bazada (`problem_translations`) saqlanadi va jadvaldagi tugma bilan ochiladi.
 - **Handle ulash (egalik tasdiqlanadi):**
   - Codeforces — ko'rsatilgan masalaga 15 daqiqa ichida *Compilation Error* yuborish;

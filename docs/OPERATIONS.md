@@ -43,7 +43,7 @@ Yangi migratsiya yaratish: `src/db/schema.ts` ni o'zgartiring → `npm run db:ge
 | Login "Urinishlar juda ko'p" deydi | 15 daqiqa kuting. Darhol ochish: Neon SQL Editor'da `delete from rate_limits where key like 'login:%';` |
 | `/api/health` 503 qaytaradi | Neon holatini va `DATABASE_URL` ni tekshiring. Bosh sahifa bazasiz ham ochiladi |
 | Natijalar yangilanmayapti | Vercel → Logs → `sync.platform` yoki `sync.all`. Platforma ishlamayotgan bo'lsa, o'zi tiklanadi |
-| AtCoder'ning yangi yechimlari kelmayapti, xato ham yo'q | kenkoooo.com yig'ishdan to'xtagan bo'lishi mumkin. Admin → o'quvchi → mavzu → *Yechildi deb belgilash*. Sinxronlash yechimni topsa, belgi haqiqiy sana bilan almashadi |
+| AtCoder'ning yangi yechimlari kelmayapti, xato ham yo'q | kenkoooo.com yig'ishdan to'xtagan bo'lishi mumkin. O'quvchi mavzu sahifasida o'zi yoki admin (Admin → o'quvchi → mavzu) *Yechildi deb belgilash* ni bosadi. Sinxronlash yechimni topsa, belgi haqiqiy sana bilan almashadi |
 | Tungi sinxronlash ishlamayapti | Vercel → Cron Jobs. 401 bo'lsa, `CRON_SECRET` o'rnatilmagan |
 | O'quvchida "handle topilmadi" | Handle nomi o'zgargan: o'quvchi sozlamalarda uzib, qayta ulaydi |
 | Platforma bizni blokladi yoki shikoyat qildi | Vercel'da `SYNC_DISABLED=1` qo'ying va Redeploy qiling: hamma so'rov to'xtaydi. Sabab hal bo'lgach o'chiring |

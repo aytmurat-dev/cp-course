@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import type { Difficulty, Problem } from "@/db/schema";
+import { setOwnSolve } from "@/app/(app)/topics/[slug]/actions";
+import { ManualSolve } from "./manual-solve";
 import { ProblemTable } from "./problem-table";
 
 type Filter = "all" | Difficulty | "unsolved";
@@ -14,8 +16,16 @@ const FILTERS: { value: Filter; label: string; dot?: string }[] = [
   { value: "unsolved", label: "Yechilmagan" },
 ];
 
+type Props = {
+  problems: Problem[];
+  solved: Map<string, Date>;
+  /** O'quvchi o'zi belgilagan masalalar (AtCoder sinxronlanmay qolganda). */
+  manual: Set<string>;
+  showUnsolved: boolean;
+};
+
 /** Masalalar jadvali + qiyinlik / yechilmagan bo'yicha filtr. Raqamlar asl tartibda qoladi. */
-export function ProblemList({ problems, solved, showUnsolved }: { problems: Problem[]; solved: Map<string, Date>; showUnsolved: boolean }) {
+export function ProblemList({ problems, solved, manual, showUnsolved }: Props) {
   const [filter, setFilter] = useState<Filter>("all");
   if (problems.length === 0) return <ProblemTable problems={problems} solved={solved} />;
 
@@ -53,7 +63,19 @@ export function ProblemList({ problems, solved, showUnsolved }: { problems: Prob
           {filter === "unsolved" ? "Barcha masalalar yechilgan — ajoyib!" : "Bu toifada masala yo'q."}
         </p>
       ) : (
-        <ProblemTable problems={shown} solved={solved} numbers={numbers} />
+        <ProblemTable
+          problems={shown}
+          solved={solved}
+          numbers={numbers}
+          solvedCell={
+            shown.some((p) => p.platform === "atcoder")
+              ? (p, at) =>
+                  p.platform === "atcoder" && (!at || manual.has(p.problemKey)) ? (
+                    <ManualSolve action={setOwnSolve} problemKey={p.problemKey} title={p.title} solved={!!at} />
+                  ) : null
+              : undefined
+          }
+        />
       )}
     </div>
   );

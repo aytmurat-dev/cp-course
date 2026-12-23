@@ -108,10 +108,7 @@ export async function adminUnlinkHandle(form: FormData) {
   refresh();
 }
 
-/**
- * AtCoder yechimlari sinxronlanmay qolganda: masalani qo'lda belgilash yoki belgini olib tashlash.
- * Sahifani tugmaning o'zi yangilaydi: bu yerda yangilansa, javob butun sahifani (Codeforces so'rovi bilan) kutib qoladi.
- */
+/** AtCoder yechimlari sinxronlanmay qolganda: masalani qo'lda belgilash yoki belgini olib tashlash (sahifani tugma yangilaydi). */
 export async function setManualSolve(_: AdminState, form: FormData): Promise<AdminState> {
   return safely<AdminState>("student.manual_solve", async () => {
     const admin = await requireAdmin();

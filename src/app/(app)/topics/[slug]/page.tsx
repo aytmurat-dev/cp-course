@@ -8,7 +8,7 @@ import { formatDate, ProgressBar } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { getCourseTopic, getCourseTopics, getProblemsBySlug, isAvailable } from "@/lib/content";
 import { getUserHandles } from "@/lib/handles";
-import { getCourseSolves } from "@/lib/progress";
+import { getCourseSolves, getManualSolves } from "@/lib/progress";
 import { HANDLE_NOT_FOUND, isStale } from "@/lib/sync";
 import { AdminProblems } from "./admin-problems";
 
@@ -41,7 +41,7 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
   if (!isAdmin && !isAvailable(topic, problemsBySlug)) notFound();
 
   const problems = problemsBySlug.get(slug) ?? [];
-  const [solved, linked] = await Promise.all([getCourseSolves(user.id), getUserHandles(user.id)]);
+  const [solved, manual, linked] = await Promise.all([getCourseSolves(user.id), getManualSolves(user.id), getUserHandles(user.id)]);
   const done = problems.filter((p) => solved.has(p.problemKey)).length;
   const content = topic.content;
   // Matni yozilmagan mavzu darhol masalalar bilan ochiladi.
@@ -136,7 +136,7 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
           {isAdmin ? (
             <AdminProblems slug={slug} problems={problems} />
           ) : (
-            <ProblemList problems={problems} solved={solved} showUnsolved />
+            <ProblemList problems={problems} solved={solved} manual={manual} showUnsolved />
           )}
         </section>
       )}

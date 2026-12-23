@@ -7,6 +7,7 @@ import { after } from "next/server";
 import { Suspense } from "react";
 import { db, users } from "@/db";
 import { ActivityHeatmap } from "@/components/activity-heatmap";
+import { ManualSolve } from "@/components/manual-solve";
 import { ProblemTable } from "@/components/problem-table";
 import { SubmitButton } from "@/components/submit-button";
 import { DIFFICULTY, formatDate, PlatformBadge, ProgressBar } from "@/components/ui";
@@ -19,8 +20,8 @@ import { getUserHandles } from "@/lib/handles";
 import { logError } from "@/lib/log";
 import { getManualSolves, getUserSolves } from "@/lib/progress";
 import { HANDLE_NOT_FOUND, isStale, syncUser } from "@/lib/sync";
-import { adminUnlinkHandle, deleteStudent } from "../../actions";
-import { ManualSolve, RenameStudent, ResetPassword, SyncStudent } from "./forms";
+import { adminUnlinkHandle, deleteStudent, setManualSolve } from "../../actions";
+import { RenameStudent, ResetPassword, SyncStudent } from "./forms";
 
 export const metadata: Metadata = { title: "O'quvchi" };
 export const maxDuration = 60;
@@ -346,7 +347,7 @@ function TopicRow({ topic, ctx, heading }: { topic: CourseTopic; ctx: Ctx; headi
             <div className="flex items-center gap-2">
               {at && formatDate(at)}
               {p.platform === "atcoder" && (!at || ctx.manual.has(p.problemKey)) ? (
-                <ManualSolve id={ctx.studentId} problemKey={p.problemKey} title={p.title} solved={!!at} />
+                <ManualSolve action={setManualSolve} id={ctx.studentId} problemKey={p.problemKey} title={p.title} solved={!!at} />
               ) : (
                 !at && "—"
               )}

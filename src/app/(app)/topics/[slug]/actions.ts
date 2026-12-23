@@ -4,12 +4,13 @@ import { asc, eq, sql } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
 import { db, DIFFICULTIES, topicProblems, type Difficulty } from "@/db";
 import { parseId, safely } from "@/lib/action";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdmin, requireUser } from "@/lib/auth";
 import { getCourseTopic, PROBLEMS_TAG } from "@/lib/content";
 import { JudgeError } from "@/lib/judges";
 import { fetchProblemInfo, type ProblemInfo } from "@/lib/judges/problem-info";
-import { logError } from "@/lib/log";
+import { log, logError } from "@/lib/log";
 import { parseProblemUrl } from "@/lib/problems";
+import { markSolved, unmarkSolved } from "@/lib/progress";
 
 /** values — xato bo'lganda formada saqlab qolinadigan qiymatlar (React forma yuborilgach maydonlarni tozalaydi). */
 export type ProblemFormState = { error?: string; success?: string; values?: Record<string, string> };
@@ -149,4 +150,17 @@ export async function moveProblem(form: FormData) {
   // batch — bitta tranzaksiya; kamida ikkita element borligi yuqorida tekshirilgan.
   await db.batch([renumber(list[0], 0), ...list.slice(1).map((p, i) => renumber(p, i + 1))]);
   revalidate(cur.slug);
+}
+
+/** O'quvchi AtCoder masalasini o'zi "yechdim" deb belgilaydi yoki o'z belgisini oladi (sahifani tugma yangilaydi). */
+export async function setOwnSolve(_: { error?: string }, form: FormData): Promise<{ error?: string }> {
+  return safely("solve.self", async () => {
+    const user = await requireUser();
+    const problem = String(form.get("problem"));
+    const solved = form.get("solved") === "1";
+    if (!solved) await unmarkSolved(user.id, problem);
+    else if (!(await markSolved(user.id, problem))) return { error: "Masala topilmadi" };
+    log(solved ? "solve.self_marked" : "solve.self_unmarked", { actor: user.id, problem });
+    return {};
+  });
 }
