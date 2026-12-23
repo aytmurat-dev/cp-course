@@ -5,11 +5,13 @@ prerequisites: [brute-force, frequency-array]
 
 ## Kirish
 
-Do'kon kundalik daromadlarini daftarga yozib boradi. Rahbar so'raydi: "3-kundan 10-kungacha qancha ishladik?" Keyin: "1-kundan 30-kungacha-chi?" Har safar kerakli kunlarni boshidan qo'shib chiqish mumkin. Lekin savollar minglab bo'lsa, bir xil sonlar qayta-qayta qo'shiladi. Bu darsda yig'indilarni bir marta tayyorlab, istalgan oraliq yig'indisini bitta ayirish bilan topishni o'rganasiz.
+Do'kon har kungi daromadini daftarga yozib boradi. Rahbar so'raydi: "2-kundan 5-kungacha qancha ishladik?" Keyin: "Birinchi kundan oxirgi kungacha-chi?" Har safar kerakli kunlarni boshidan qo'shib chiqish mumkin. Lekin savollar minglab bo'lsa, bir xil sonlar qayta-qayta qo'shiladi.
+
+Bu darsda daftarni bir marta tayyorlab, istalgan oraliq yig'indisini bitta ayirish bilan topishni o'rganasiz.
 
 ## Muammo
 
-$n$ ta butun sondan iborat $a_1,a_2,\dots,a_n$ massiv berilgan. Keyin $q$ ta so'rov keladi: har birida $l$ va $r$ beriladi, $a_l+a_{l+1}+\dots+a_r$ yig'indisini chiqarish kerak. Massivning $l$-elementdan $r$-elementgacha bo'lgan uzluksiz qismi **oraliq (range)** deyiladi. So'rovlar davomida massiv o'zgarmaydi.
+$n$ ta butun sondan iborat $a_1,a_2,\dots,a_n$ massiv berilgan. Keyin $q$ ta so'rov keladi. Har birida $l$ va $r$ beriladi, $a_l+a_{l+1}+\dots+a_r$ yig'indisini chiqarish kerak. Massivning $l$-elementdan $r$-elementgacha bo'lgan uzluksiz qismi **oraliq (range)** deyiladi. So'rovlar davomida massiv o'zgarmaydi.
 
 - **Kirish:** birinchi qatorda $n$ va $q$, ikkinchi qatorda $n$ ta son, keyingi $q$ ta qatorda $l$ va $r$.
 - **Chiqish:** har bir so'rovga alohida qatorda oraliq yig'indisi.
@@ -19,86 +21,96 @@ $n$ ta butun sondan iborat $a_1,a_2,\dots,a_n$ massiv berilgan. Keyin $q$ ta so'
 Kirish:
 
 ```text
-8 3
-3 -1 4 1 5 9 -2 6
+6 3
+3 -1 4 1 5 9
 2 5
-1 8
-6 7
+1 6
+4 4
 ```
 
 Chiqish:
 
 ```text
 9
-25
-7
+21
+1
 ```
 
-Birinchi so'rov: $-1+4+1+5=9$. Ikkinchisi butun massiv yig'indisi. Uchinchisi: $9+(-2)=7$.
+Birinchi so'rov: $-1+4+1+5=9$. Ikkinchisi — butun massiv yig'indisi. Uchinchisi — bitta element, $a_4=1$.
 
-Eng sodda usul — har bir so'rovda $l$ dan $r$ gacha sikl bilan qo'shish. Bitta so'rov $r-l+1$ ta qo'shish oladi, eng yomon holatda $n$ ta. Jami $nq=200\,000\cdot200\,000=40\,000\,000\,000$ ta amal. "Brute force va Big-O" darsidagi baho bo'yicha bu vaqtga sig'maydi.
+Eng sodda usul — har bir so'rovda oraliqni sikl bilan qo'shish:
+
+```cpp
+long long sum = 0;
+for (int i = l; i <= r; i++) sum += a[i];
+```
+
+Eng yomon holatda har bir so'rov butun massivni so'raydi. Shunda jami $nq=200\,000\cdot200\,000=4\cdot10^{10}$ ta qo'shish bo'ladi va bu 2 soniyaga sig'maydi.
+
+Vaqt qayerga ketyapti? $(1,6)$ so'rovi $-1+4+1+5$ ni yana qo'shib chiqadi, holbuki $(2,5)$ so'rovida shu ish bajarilgan edi. Sodda usul oldingi qo'shishlardan hech narsa saqlab qolmaydi.
 
 ## G'oya
 
-### Boshidan yig'ib boramiz
+### Shu kungacha jami
 
-Kirishdagi do'konni eslang. Har kuni daftarga faqat o'sha kungi daromadni emas, **shu kungacha jami** qancha ishlanganini ham yozib boramiz:
+Namunani do'kon daftari deb o'ylaymiz: $a_1,a_2,\dots$ — 1-kun, 2-kun va keyingi kunlar daromadi. 2-kuni do'kon zarar ko'rgan, shuning uchun $-1$. Daftarga yana bir qator qo'shamiz: shu kungacha **jami** qancha ishlangan. Ish boshlanmasdan oldin jami 0.
 
-| Kun | 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|
-| O'sha kungi daromad | 3 | −1 | 4 | 1 | 5 |
-| Shu kungacha jami | 3 | 2 | 6 | 7 | 12 |
+| Kun | $0$ | $1$ | $2$ | $3$ | $4$ | $5$ | $6$ |
+|---|---|---|---|---|---|---|---|
+| $a_i$ | | $3$ | $-1$ | $4$ | $1$ | $5$ | $9$ |
+| Jami | $0$ | $3$ | $2$ | $6$ | $7$ | $12$ | $21$ |
 
-2-kuni do'kon zarar ko'rgan, shuning uchun daromad $-1$. "Shu kungacha jami" qatorini to'ldirish oson: kechagi jamiga bugungi daromadni qo'shamiz. Masalan, 2-kun: $3+(-1)=2$, 4-kun: $6+1=7$.
+"Jami" qatorini chapdan o'ngga to'ldiramiz: kechagi jamiga bugungi daromadni qo'shamiz. 1-kun: $0+3=3$. 2-kun: $3+(-1)=2$. 3-kun: $2+4=6$. Shu tarzda 6-kungacha boramiz. Har bir katak — bitta qo'shish, oxirgi katakdagi 21 esa butun massiv yig'indisi.
 
-Endi "2-kundan 5-kungacha qancha ishladik?" degan savolga javob berish uchun qo'shib chiqish shart emas. 5-kungacha jami 12, 1-kungacha jami 3. Farqi $12-3=9$ — bu aynan 2–5-kunlar daromadi: $-1+4+1+5=9$.
+Endi $(2,5)$ so'roviga javob beramiz. 5-kungacha jami — 12. Lekin uning ichida bizga keraksiz 1-kun ham bor. 1-kungacha jami — 3, uni ayiramiz. Quyida ■ — shu yig'indiga kirgan kun:
 
-Shu "jami" qatorini matematik yozamiz. Massivning birinchi $i$ ta elementi yig'indisini $p_i$ deb belgilaymiz:
+| Jami | $1$ | $2$ | $3$ | $4$ | $5$ | $6$ |
+|---|---|---|---|---|---|---|
+| $12$ | ■ | ■ | ■ | ■ | ■ | |
+| $3$ | ■ | | | | | |
+| $9$ | | ■ | ■ | ■ | ■ | |
 
-$$
-p_i=a_1+a_2+\dots+a_i,\qquad p_0=0.
-$$
+Oxirgi qator — birinchi ikkitasining farqi: 1-kun qisqarib ketdi, kerakli 2–5-kunlar qoldi. Javob $12-3=9$. To'rtta sonni qo'shish o'rniga bitta ayirish bajardik.
 
-$p_i$ **prefiks yig'indi (prefix sum)** deyiladi. "Prefiks" — massivning boshidan boshlanadigan qismi. $p_0=0$ esa "hech qanday element olinmagan" holatning yig'indisi.
+Yana bir savol: 3- va 4-kunlarda qancha ishladik? 4-kungacha jami 7, 2-kungacha jami 2. Farqi $7-2=5$, haqiqatan ham $4+1=5$. Oraliq qancha uzun bo'lmasin, ish miqdori bir xil: ikkita katakni o'qish va bitta ayirish.
 
-Har bir $p_i$ ni noldan hisoblash shart emas. $p_i$ — bu $p_{i-1}$ ga yana bitta element qo'shilgani:
+**Oraliq yig'indisi — ikkita "jami"ning farqi: o'ng chegaragacha jamidan chap chegaradan oldingi jamini ayiramiz.**
 
-$$
-p_i=p_{i-1}+a_i.
-$$
+### Prefiks yig'indi
 
-Demak, barcha prefiks yig'indilar bitta sikl bilan, $O(n)$ vaqtda tayyor bo'ladi.
+Massivning boshidan boshlanadigan qismi **prefiks (prefix)** deyiladi. Birinchi $i$ ta element yig'indisi esa **prefiks yig'indi (prefix sum)** deyiladi. Uni $p_i$ deb belgilaymiz, kodda bu `p[i]`. Bu daftardagi "Jami" qatorining o'zi: $p_1=3$, $p_5=12$.
 
-### Oraliq — ikki prefiksning farqi
-
-$p_r$ ichida $a_1$ dan $a_r$ gacha hamma elementlar bor. $p_{l-1}$ ichida esa $a_1$ dan $a_{l-1}$ gacha. Birinchisidan ikkinchisini ayirsak, boshidagi umumiy qism qisqarib ketadi va faqat $a_l$ dan $a_r$ gacha qoladi.
-
-Yuqoridagi misolda $l=2$, $r=5$:
-
-```text
-p[5]        = 3 + (-1) + 4 + 1 + 5 = 12
-p[1]        = 3                    =  3
-p[5] - p[1] =     (-1) + 4 + 1 + 5 =  9
-```
-
-Ikkala qatorda ham bor bo'lgan 3 qisqarib ketdi, kerakli to'rtta son qoldi. Umumiy holda:
+1. $p_0=0$ deb olamiz.
+2. Har bir $i=1,\dots,n$ uchun $p_i=p_{i-1}+a_i$ ni hisoblaymiz.
+3. Har bir $(l,r)$ so'roviga $p_r-p_{l-1}$ ni chiqaramiz.
 
 $$
-a_l+a_{l+1}+\dots+a_r=p_r-p_{l-1}.
+a_l+a_{l+1}+\dots+a_r=p_r-p_{l-1}
 $$
 
-**Oraliq yig'indisi = o'ng chegaragacha bo'lgan prefiks − chap chegaradan oldingi prefiks.**
+Masalan, $(4,4)$ so'rovida $p_4-p_3=7-6=1$.
 
 > [!NOTE]
-> To'xtang va o'ylang: $l=1$ bo'lsa, formula $p_r-p_0$ bo'ladi. Agar $p_0$ katagi bo'lmaganida nima qilishga to'g'ri kelardi?
+> To'xtang va o'ylang: $(1,6)$ so'rovida $p_6$ dan nimani ayiramiz? $p_0$ katagi bo'lmaganida nima qilishga to'g'ri kelardi?
 
-$l=1$ ni alohida holat sifatida tekshirish kerak bo'lardi. $p_0=0$ qo'shilgani uchun formula hamma so'rovlar uchun bir xil ishlaydi: $p_r-0=p_r$.
+<details>
+<summary>Javobni ko'rish</summary>
+
+$l=1$, demak $p_{l-1}=p_0=0$ ayiriladi: $21-0=21$. $p_0$ bo'lmasa, $l=1$ holatini alohida `if` bilan tekshirish kerak bo'lardi.
+
+</details>
+
+$p_0=0$ tufayli formula hamma so'rovda bir xil ishlaydi.
 
 ### Nega bu to'g'ri?
 
-$p_r$ ni ikki qismga ajratamiz: $(a_1+\dots+a_{l-1})+(a_l+\dots+a_r)$. Birinchi qavs aynan $p_{l-1}$. Shuning uchun $p_r-p_{l-1}$ ikkinchi qavsga, ya'ni so'ralgan oraliq yig'indisiga teng. Manfiy sonlar ham bu mulohazani buzmaydi: biz faqat qo'shish va ayirishdan foydalandik.
+$p_5$ — birinchi beshta element yig'indisi. Uni ikki qismga ajratamiz: $(3)+(-1+4+1+5)$. Birinchi qavs aynan $p_1$. Uni ayirsak, faqat ikkinchi qavs, ya'ni so'ralgan oraliq qoladi.
+
+Har qanday $l$ va $r$ da shunday bo'ladi: $p_r$ ning boshidagi $l-1$ ta element doim $p_{l-1}$ ni beradi. Manfiy sonlar ham xalaqit bermaydi, chunki biz faqat qo'shib-ayirdik.
 
 ## Amalga oshirish
+
+Daftardagi "Jami" qatori kodda — `p` massivi, kunlik daromad esa — `value`.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -130,155 +142,158 @@ int main() {
 }
 ```
 
-- Massivning o'zini saqlamaymiz: so'rovlarga javob berish uchun prefikslar yetarli.
-- `p` massivi $n+1$ uzunlikda: 0-katak $p_0$ uchun, qolganlari $p_1,\dots,p_n$ uchun.
-- `long long` ishlatilgan. Yig'indi $2\cdot10^5\cdot10^9=2\cdot10^{14}$ gacha yetishi mumkin, `int` esa taxminan $2{,}1\cdot10^9$ gacha sig'adi.
-- Indekslar 1 dan boshlanadi — shartdagi $l,r$ bilan bir xil. Shunda formulani "tarjima" qilish shart emas.
+- Massivning o'zini saqlamaymiz: so'rovlarga `p` yetadi.
+- `p` da $n+1$ ta katak bor: bittasi `p[0]` uchun.
+- `long long` shart. Yig'indi $2\cdot10^5\cdot10^9=2\cdot10^{14}$ gacha yetadi, `int` esa taxminan $2{,}1\cdot10^9$ gacha sig'adi.
+
+> [!TIP] Massiv 0 dan boshlansa
+> `a[0]`, …, `a[n-1]` uchun `p[i + 1] = p[i] + a[i]` deb to'ldiring. `a[l]` dan `a[r]` gacha yig'indi `p[r + 1] - p[l]` bo'ladi. `p[i]` ning ma'nosi o'zgarmadi: birinchi `i` ta element yig'indisi.
 
 ## Misol
 
-$a=[3,-1,4,1,5,9,-2,6]$ uchun prefikslarni hisoblaymiz:
+Endi $n=5$, $a=[5,-5,2,0,-3]$ bo'lsin. Bu safar yig'indi nol ham, manfiy ham bo'ladi. Avval `p` ni to'ldiramiz, `p[0] = 0`:
 
-| $i$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-|---|---|---|---|---|---|---|---|---|---|
-| $a_i$ | — | 3 | −1 | 4 | 1 | 5 | 9 | −2 | 6 |
-| $p_i$ | 0 | 3 | 2 | 6 | 7 | 12 | 21 | 19 | 25 |
+| `i` | `value` | `p[i]` | Harakat |
+|---|---|---|---|
+| 1 | $5$ | $5$ | $0+5$ |
+| 2 | $-5$ | $0$ | $5+(-5)$ |
+| 3 | $2$ | $2$ | $0+2$ |
+| 4 | $0$ | $2$ | $2+0$ |
+| 5 | $-3$ | ? | ? |
 
-Har bir $p_i$ chapdagi $p_{i-1}$ va ustidagi $a_i$ yig'indisi: masalan, $p_6=12+9=21$.
+Keyin uchta so'rovga javob beramiz. "Harakat" ustunida `p[r]` dan `p[l - 1]` ayirilgan:
 
-Endi so'rovlar:
+| № | `l` | `r` | Javob | Harakat |
+|---|---|---|---|---|
+| 1 | 1 | 2 | $0$ | $0-0$ |
+| 2 | 4 | 4 | $0$ | $2-2$ |
+| 3 | 3 | 5 | ? | ? |
 
-- $(2,5)$: $p_5-p_1=12-3=9$.
-- $(1,8)$: $p_8-p_0=25-0=25$.
-- $(6,7)$: $p_7-p_5=19-12=7$.
+Birinchi so'rovda nol chiqishi xato emas: $5+(-5)=0$. Ikkinchi so'rovda $l=r$, shuning uchun javob $a_4$ ning o'zi.
 
-Uchala javob ham qo'lda qo'shganimiz bilan mos keldi. Oxirgi prefiks $p_8$ har doim butun massiv yig'indisiga teng — bu jadvalni tekshirishning qulay belgisi.
+Ikkala jadvalning oxirgi qatorini o'zingiz to'ldiring. Uchinchi so'rovda `p` ning qaysi ikki katagi kerak?
+
+<details>
+<summary>Tekshirish</summary>
+
+`p[5] = 2 + (-3) = -1`. Uchinchi so'rov: `p[5] - p[2] = -1 - 0 = -1`. Qo'lda qo'shsak ham shu chiqadi: $2+0+(-3)=-1$.
+
+</details>
 
 ## Murakkablik
 
-Prefikslarni tayyorlash $O(n)$, har bir so'rov $O(1)$. Umumiy vaqt **$O(n+q)$**, qo'shimcha xotira $O(n)$.
+`p` ni to'ldirish — $n$ ta qo'shish, har bir so'rov — bitta ayirish. Umumiy vaqt **$O(n+q)$**. Eng katta cheklovda bu $4\cdot10^5$ ta amal, sodda usulda esa $4\cdot10^{10}$ ta edi — 100 000 baravar ko'p.
 
-Bizning chegaralarda bu taxminan $200\,000$ ta qo'shish va $200\,000$ ta ayirish — oldingi 40 milliard amal bilan solishtirib bo'lmaydi. Xotira: $200\,001$ ta `long long`, ya'ni taxminan 1,6 MB.
+Xotira $O(n)$: 200 001 ta `long long` taxminan 1,6 MB.
 
-Bu usul **oldindan hisoblash (precomputation)** g'oyasining namunasi: bir marta ko'proq ish qilib, keyin har bir so'rovni arzon bajaramiz. Chastota massivi darsida ham xuddi shunday qilgandik.
+Bir marta ishlab, natijani saqlab qo'ydik, keyin har bir so'rov arzon bo'ldi. Bu g'oya **oldindan hisoblash (precomputation)** deyiladi. "Chastota massivi" darsida ham shunday qilgan edik.
 
 ## Variantlar
 
-Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Ularda massiv `a` (yoki satr `s`) va uning uzunligi `n` allaqachon o'qib olingan deb hisoblaymiz.
-
-### 0 dan boshlanadigan indekslar
-
-Ko'p masalalarda massiv `a[0]`, ..., `a[n-1]` ko'rinishida beriladi. Unda `p[i]` — birinchi $i$ ta element, ya'ni `a[0]` dan `a[i-1]` gacha yig'indi:
-
-```cpp
-vector<long long> p(n + 1, 0);
-for (int i = 0; i < n; i++) p[i + 1] = p[i] + a[i];
-
-// a[l] + ... + a[r] (ikkala chet ham kiradi):
-long long sum = p[r + 1] - p[l];
-```
-
-Formula o'zgarmadi: "o'ng chegaragacha" minus "chap chegaradan oldingacha". Faqat indekslar bittaga surildi. Qaysi uslubni tanlasangiz, butun kodda shunga amal qiling.
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Ularda `n` va massiv `a` (1 dan indekslangan) yoki satr `s` (0 dan indekslangan) allaqachon o'qilgan.
 
 ### Shartga mos elementlarni sanash
 
-"$l$ dan $r$ gacha nechta juft son bor?" Har bir elementni 1 (juft) yoki 0 (toq) ga almashtirib, shu 0/1 lardan prefiks yig'indi tuzamiz. Oraliqdagi birlar yig'indisi — juft sonlar soni:
+"Har bir so'rovda $l$ dan $r$ gacha nechta juft son borligini ayting."
+
+Juft sonni 1 ga, toq sonni 0 ga almashtiramiz. Shunda oraliqdagi yig'indi — juft sonlar soni:
 
 ```cpp
 vector<int> even(n + 1, 0);
-for (int i = 1; i <= n; i++) even[i] = even[i - 1] + (a[i] % 2 == 0 ? 1 : 0);
-
-// [l, r] dagi juft sonlar soni:
-int count = even[r] - even[l - 1];
+for (int i = 1; i <= n; i++) {
+    even[i] = even[i - 1];
+    if (a[i] % 2 == 0) even[i]++;
+}
+// Javob: even[r] - even[l - 1]
 ```
 
-Bu yerda `int` yetadi: sanoq $n$ dan oshmaydi.
+Sanoq $n$ dan oshmaydi, shuning uchun `int` yetadi.
 
 ### Satrda harf sonini so'rash
 
-"$s$ satrining $l$ dan $r$ gacha qismida nechta `a` harfi bor?" Har bir harf uchun alohida prefiks sanoq tutamiz — bu "Satrlarda chastota" darsidagi 26 ta hisoblagichning prefiks ko'rinishi:
+"Har bir so'rovda `s[l]` dan `s[r]` gacha `ch` harfi necha marta uchrashini ayting."
+
+Har bir harfga alohida prefiks sanoq tuzamiz — jami 26 ta.
+
+> [!NOTE] C++ eslatma: `vector<vector<int>>`
+> Bu — ichida `vector` lar turgan `vector`, ya'ni jadval. `cnt[c][i]` — `c`-qatorning `i`-katagi. Quyidagi e'lon 26 ta qator yaratadi, har birida $n+1$ ta nol bor.
 
 ```cpp
-// cnt[c][i] — s[0..i-1] dagi c-harflar soni.
 vector<vector<int>> cnt(26, vector<int>(n + 1, 0));
 for (int i = 0; i < n; i++) {
     for (int c = 0; c < 26; c++) cnt[c][i + 1] = cnt[c][i];
     cnt[s[i] - 'a'][i + 1]++;
 }
-
-// s[l..r] dagi ch harfi soni (ch — so'ralgan kichik harf, indekslar 0 dan):
-int count = cnt[ch - 'a'][r + 1] - cnt[ch - 'a'][l];
+// Javob: cnt[ch - 'a'][r + 1] - cnt[ch - 'a'][l]
 ```
 
-Tayyorlash $O(26n)$ vaqt va xotira oladi, har bir so'rov esa baribir $O(1)$.
+Tayyorlash $26n$ ta amal, har bir so'rov esa $O(1)$.
 
 ### Yig'indisi $k$ ga teng oraliqlar soni
 
-"Massivda yig'indisi aynan $k$ ga teng nechta oraliq bor?" Barcha $[l,r]$ juftlarini tekshirish $O(n^2)$ oladi. Prefikslar yordamida tezroq qilamiz.
+"Massivda yig'indisi aynan $k$ ga teng nechta oraliq bor?"
 
-Oraliq $[l,r]$ yig'indisi $p_r-p_{l-1}$. Bu $k$ ga teng bo'lishi uchun:
-
-$$
-p_r-p_{l-1}=k\quad\Longleftrightarrow\quad p_{l-1}=p_r-k.
-$$
-
-Demak, o'ng chegara $r$ ni belgilasak, savol shunday bo'ladi: **undan oldingi prefikslar orasida nechtasi $p_r-k$ ga teng?** Bu "Chastota massivi" darsidagi savolning aynan o'zi. Massivdan chapdan o'ngga o'tib, ko'rilgan prefikslar chastotasini yuritamiz:
+Bu yerda so'rovlar yo'q, prefiks yig'indi — yechimning bir qadami. Bizga $p_r-p_{l-1}=k$, ya'ni $p_{l-1}=p_r-k$ kerak. Demak, har bir $r$ uchun oldingi prefikslar orasida $p_r-k$ necha marta uchraganini bilish yetadi. Buni `map` dagi chastota aytadi:
 
 ```cpp
-map<long long, int> seen;  // prefiks qiymati -> necha marta uchradi
-seen[0] = 1;               // p[0] — bo'sh prefiks
+map<long long, int> seen;  // prefiks yig'indi -> necha marta uchradi
+seen[0] = 1;               // p[0] ham prefiks
 long long prefix = 0, answer = 0;
 for (int r = 1; r <= n; r++) {
-    prefix += a[r];                       // endi prefix = p[r]
-    auto it = seen.find(prefix - k);      // mos p[l-1] lar soni
-    if (it != seen.end()) answer += it->second;
-    seen[prefix]++;                       // p[r] keyingi r lar uchun
+    prefix += a[r];        // endi prefix = p[r]
+    if (seen.count(prefix - k)) answer += seen[prefix - k];
+    seen[prefix]++;        // keyingi r lar uchun
 }
 ```
 
-- `seen[0] = 1` — $l=1$ bo'lgan oraliqlar uchun kerak: ularda $p_{l-1}=p_0=0$.
-- Avval qidiramiz, keyin `seen[prefix]++` qilamiz. Aks holda $p_r$ ning o'zi ham hisobga kirib, bo'sh oraliq sanalib qolardi ($k=0$ bo'lganda xato).
-
-$a=[1,2,3]$, $k=3$ uchun kuzatamiz:
-
-| $r$ | $p_r$ | Qidiramiz: $p_r-k$ | Topildi | Topilgan oraliq | `answer` |
-|---|---|---|---|---|---|
-| 1 | 1 | −2 | 0 marta | — | 0 |
-| 2 | 3 | 0 | 1 marta ($p_0$) | $[1,2]$: $1+2$ | 1 |
-| 3 | 6 | 3 | 1 marta ($p_2$) | $[3,3]$: $3$ | 2 |
-
-Javob 2. Prefikslar $2\cdot10^{14}$ gacha yetishi mumkinligi uchun chastotani massivda emas, `map` da saqladik. Vaqt $O(n\log n)$.
+$a=[1,2,3]$, $k=3$ da prefikslar $0,1,3,6$. Farqi 3 bo'lgan juftlar: $3-0$ va $6-3$. Javob 2: $1+2$ va $3$ ning o'zi. Vaqt $O(n\log n)$.
 
 ## Ko'p uchraydigan xatolar
 
 ### $l-1$ o'rniga $l$ ni ayirish
 
-$p_r-p_l$ yig'indisida $a_l$ yo'q: u $p_l$ bilan birga ayirilib ketdi. Formulani yozgandan keyin eng kichik holatda tekshiring: $l=r$ bo'lsa, javob aynan $a_l$ chiqishi kerak.
+`p[r] - p[l]` yozilsa, `a[l]` ham ayirilib ketadi. Qarshi misol: $a=[7]$, so'rov $(1,1)$ — 7 o'rniga 0 chiqadi. Tuzatish: `p[r] - p[l - 1]`. Formulani doim $l=r$ holatida tekshiring.
+
+### `p[0]` ga birinchi elementni yozish
+
+`p[0] = a[0]` deb boshlansa, 0 dan boshlanadigan massivda ham `p[r] - p[l - 1]` hisoblanadi. $a=[4,6]$, $l=0$, $r=1$ so'rovida dastur `p[-1]` ni o'qiydi, ya'ni massivdan chiqadi. Tuzatish: $n+1$ ta katak va `p[0] = 0`.
+
+### `seen[0] = 1` ni unutish
+
+Shunda massiv boshidan boshlanadigan oraliqlar sanalmaydi. Qarshi misol: $a=[3]$, $k=3$ — 1 o'rniga 0 chiqadi. Tuzatish: sikldan oldin `seen[0] = 1`.
 
 ### Yig'indini `int` da saqlash
 
-Har bir element `int` ga sig'sa ham, ularning yig'indisi sig'maydi. Prefiks massivi turini elementlar turiga qarab emas, mumkin bo'lgan eng katta yig'indiga qarab tanlang: $n\cdot\max|a_i|$.
-
-### $p_0$ ni unutish
-
-Massivni $n$ uzunlikda yaratib, `p[0] = a[0]` dan boshlasangiz, $l=1$ (yoki 0-indeksda $l=0$) so'rovi uchun `p[l-1]` mavjud bo'lmagan katakka murojaat qiladi. $n+1$ ta katak va $p_0=0$ — eng xavfsiz yo'l.
-
-### Massiv o'zgarganda eski prefikslardan foydalanish
-
-Prefikslar massivning ma'lum bir holati uchun tuzilgan. $a_i$ o'zgarsa, $p_i,p_{i+1},\dots,p_n$ hammasi eskiradi va ularni qayta hisoblash $O(n)$ oladi.
-
 > [!WARNING]
-> So'rovlar orasida massiv tez-tez o'zgaradigan masalalarda prefiks yig'indi sekinlashadi. Oraliqqa birdaniga qo'shish amallari uchun keyingi darsdagi farqlar massivi, aralash so'rovlar uchun esa kursning keyingi qismlaridagi ma'lumot tuzilmalari kerak bo'ladi.
+> `vector<int> p` kichik testlarda to'g'ri ishlaydi, shuning uchun xato ko'rinmaydi. Qarshi misol: $a=[10^9,10^9,10^9]$, so'rov $(1,3)$. Javob $3\cdot10^9$, lekin to'lib ketish sababli odatda $-1294967296$ chiqadi. Tuzatish: turni elementga emas, eng katta yig'indiga qarab tanlang — bu yerda `long long`.
 
 ## Xulosa
 
-- $p_i=p_{i-1}+a_i$, $p_0=0$ — prefikslar bitta sikl bilan tayyorlanadi.
-- $[l,r]$ oraliq yig'indisi $p_r-p_{l-1}$, har bir so'rov $O(1)$.
-- Prefiks massivi $n+1$ uzunlikda va yig'indi sig'adigan turda (ko'pincha `long long`) bo'lsin.
-- Elementlarni 0/1 ga almashtirsak, oraliqdagi shartga mos elementlar sonini topamiz.
-- Prefikslar chastotasini sanash "yig'indisi $k$ ga teng oraliqlar" kabi masalalarni yechadi.
+- `p[0] = 0`, `p[i] = p[i - 1] + a[i]`: prefiks yig'indilar bitta siklda tayyor bo'ladi.
+- $(l,r)$ oraliq yig'indisi — `p[r] - p[l - 1]`, har bir so'rov $O(1)$.
+- `p` da $n+1$ ta katak bo'lsin, turi eng katta yig'indiga sig'sin.
+- Elementlarni 0 va 1 ga almashtirsak, yig'indi sanoqqa aylanadi.
 
-**Qachon kerak?** Massiv o'zgarmaydi va unga ko'p marta "oraliqdagi yig'indi" yoki "oraliqda nechta …" degan savol beriladi. Keyingi darsda teskari masalani ko'ramiz: oraliqqa son qo'shish amallarini tez bajarish.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "$l$ dan $r$ gacha yig'indi", so'rovlar ko'p, massiv o'zgarmaydi | prefiks yig'indi: $p_r-p_{l-1}$ |
+| "oraliqda nechta … bor" | 0 va 1 lardan prefiks yig'indi |
+| satr va "oraliqda harf necha marta uchraydi" | har bir harfga alohida prefiks sanoq |
+| "yig'indisi $k$ ga teng oraliqlar soni" | prefikslar chastotasi, `map` bilan |
+| $n,q\le2\cdot10^5$, ichki sikl har safar $l$ dan $r$ gacha yuradi | ichki siklni ikki prefiks farqiga almashtiring |
+
+**Ishlamaydi:**
+
+- Oraliqdagi eng katta element so'ralsa. Yig'indidan keraksiz qismni ayirish mumkin, maksimumdan esa yo'q. $[5,1,2]$ va $[5,2,1]$ da "shu yergacha eng katta" qatori bir xil: $5,5,5$. Lekin $(3,3)$ so'roviga javoblar 2 va 1.
+- So'rovlar orasida massiv o'zgarsa. $a_i$ o'zgarsa, $p_i$ dan $p_n$ gacha hammasi eskiradi.
+
+Ikkala holat uchun ham kursning keyingi qismlaridagi ma'lumot tuzilmalari kerak.
+
+**Adashtirmang:** "Chastota massivi" qiymat *butun* massivda necha marta uchrashini aytadi, prefiks sanoq esa — *tanlangan oraliqda*.
+
+Keyingi darsda teskari masalani ko'ramiz: oraliqdagi hamma elementga son qo'shish amallarini tez bajaramiz.
 
 ### Atamalar
 
@@ -287,24 +302,22 @@ Prefikslar massivning ma'lum bir holati uchun tuzilgan. $a_i$ o'zgarsa, $p_i,p_{
 | Oraliq | Range, subarray | Massivning $l$-elementdan $r$-elementgacha uzluksiz qismi. |
 | Prefiks | Prefix | Massivning boshidan boshlanadigan qismi. |
 | Prefiks yig'indi | Prefix sum | Birinchi $i$ ta element yig'indisi $p_i$. |
-| Oraliq yig'indisi so'rovi | Range sum query | $[l,r]$ oraliqdagi elementlar yig'indisini so'rash. |
+| Oraliq yig'indisi so'rovi | Range sum query | $l$ dan $r$ gacha elementlar yig'indisini so'rash. |
 | Oldindan hisoblash | Precomputation | So'rovlarni tez bajarish uchun ma'lumotni avvaldan tayyorlab qo'yish. |
 
 ### O'zingizni tekshiring
 
-1. $a=[2,7,1,8,2,8]$ uchun prefikslarni yozing. $[3,5]$ oraliq yig'indisini prefikslar orqali toping.
-2. Nega $p_0=0$ katagi kerak? U bo'lmasa qaysi so'rovlar alohida tekshiruv talab qiladi?
-3. $n=2\cdot10^5$, $|a_i|\le10^9$. Nega prefikslarni `int` da saqlash mumkin emas?
-4. Massiv `a[0]..a[n-1]`, `p[i+1] = p[i] + a[i]`. `a[l]` dan `a[r]` gacha (ikkala chet ham kiradi) yig'indi qaysi formula bilan topiladi?
-5. Har bir so'rovdan oldin bitta element o'zgarsa, prefiks yig'indi usuli qancha vaqt oladi?
+1. Qo'lda hisoblang: $a=[2,7,1,8,2,8]$ uchun `p` ni yozing va $(3,5)$ so'roviga javob bering.
+2. Xato qayerda? Massiv 0 dan indekslangan, `p[i + 1] = p[i] + a[i]`. Dastur `a[l]` dan `a[r]` gacha yig'indini `p[r] - p[l]` deb chiqaradi.
+3. Bu yerda shu usul ishlaydimi? $n,q\le2\cdot10^5$, har bir so'rovda "$l$ dan $r$ gacha nechta son 10 dan katta?" Har bir so'rovda 10 o'rniga boshqa $x$ berilsa-chi?
+4. $a=[1,-1,1]$ da yig'indisi 1 ga teng nechta oraliq bor? Prefikslar orqali sanang.
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. $p=[0,2,9,10,18,20,28]$. $[3,5]$: $p_5-p_2=20-9=11$ ($1+8+2=11$).
-2. $l=1$ so'rovida $p_{l-1}=p_0$ kerak. Usiz $l=1$ ni alohida holat sifatida yozishga to'g'ri keladi.
-3. Yig'indi $2\cdot10^{14}$ gacha yetishi mumkin, `int` esa taxminan $2{,}1\cdot10^9$ gacha sig'adi.
-4. `p[r + 1] - p[l]`.
-5. Har bir o'zgarishdan keyin prefikslarni qayta hisoblash $O(n)$, jami $O(nq)$ — ya'ni oddiy usuldan yaxshi emas.
+1. $p=[0,2,9,10,18,20,28]$. Javob: $p_5-p_2=20-9=11$.
+2. Oxirgi element `a[r]` tushib qoladi. $a=[4,6]$, $l=0$, $r=1$ da 10 o'rniga 4 chiqadi. To'g'risi: `p[r + 1] - p[l]`.
+3. 10 uchun ishlaydi: 10 dan katta sonni 1 ga, qolganini 0 ga almashtiramiz. $x$ har safar boshqa bo'lsa, ishlamaydi: 0 va 1 lar $x$ ga bog'liq, `p` ni har bir so'rovda qayta tuzish kerak bo'ladi.
+4. Uchta. Prefikslar $0,1,0,1$. $r=1$ da oldin bitta 0 bor, $r=3$ da esa ikkita 0 bor: $1+2=3$.
 
 </details>
