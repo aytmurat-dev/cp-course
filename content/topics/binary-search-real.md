@@ -1,20 +1,20 @@
 ---
-summary: "Monoton uzluksiz funksiyada f(x)=C ni ikkilik qidiruv bilan yechish, iteratsiyalar sonini tanlash va aniq chiqarish."
+summary: "Monoton uzluksiz funksiyada f(x)=C ni ikkilik qidiruv bilan yechish, qadamlar sonini tanlash va aniq chiqarish."
 prerequisites: [binary-search, binary-search-on-answer]
 ---
 
 ## Kirish
 
-Kalkulyatoringizda faqat qo'shish, ayirish, ko'paytirish va bo'lish tugmalari ishlaydi, sizga esa $\sqrt2$ kerak. $1^2=1<2$ va $2^2=4>2$, demak $\sqrt2$ soni 1 bilan 2 orasida. O'rtasini tekshiramiz: $1{,}5^2=2{,}25>2$, ildiz $[1;\,1{,}5]$ da. Keyin $1{,}25^2=1{,}5625<2$, ildiz $[1{,}25;\,1{,}5]$ da. Har bir ko'paytirish oraliqni ikki baravar qisqartiradi va 20 qadamdan keyin uning uzunligi $2^{-20}\approx10^{-6}$ ga tushadi. Bu darsda shu usulni haqiqiy sonlar uchun yozishni, nechta qadam yetishini hisoblashni, javobni kerakli aniqlikda chiqarishni va kasr sonlardagi tuzoqlarni o'rganasiz.
+Kalkulyatoringizda ildiz tugmasi yo'q, sizga esa $\sqrt2$ kerak. $1\cdot1=1$ — kam, $2\cdot2=4$ — ko'p. Demak, javob 1 bilan 2 orasida. O'rtasini sinaymiz: $1{,}5\cdot1{,}5=2{,}25$ — ko'p, javob $1{,}5$ dan kichik. Shunday davom etsangiz, 20 ta ko'paytirishdan keyin xato milliondan birdan kichik bo'ladi.
+
+Bu darsda kasr javobni shu usul bilan topishni, nechta qadam yetishini hisoblashni va natijani to'g'ri chiqarishni o'rganasiz.
 
 ## Muammo
 
 $C$ soni berilgan. $x^2+\sqrt{x}=C$ tenglamaning $x\ge0$ yechimini toping.
 
-$x\ge0$ da $f(x)=x^2+\sqrt{x}$ funksiyasi qat'iy o'sadi: $x$ kattalashsa, ikkala qo'shiluvchi ham kattalashadi. $f(0)=0$ va $f$ chegarasiz o'sadi, shuning uchun har bir $C\ge1$ uchun yechim bor va u yagona. Yechim odatda cheksiz kasr bo'ladi, shuning uchun masala javobni ma'lum **aniqlik (precision)** bilan so'raydi.
-
 - **Kirish:** bitta haqiqiy son $C$.
-- **Chiqish:** $x$ ning qiymati. Javobingiz $a$, to'g'ri javob $b$ bo'lsa, $\dfrac{|a-b|}{\max(1,|b|)}\le10^{-6}$ bajarilganda javob qabul qilinadi.
+- **Chiqish:** $x$ ning qiymati. Absolyut yoki nisbiy xatolik $10^{-6}$ dan oshmasin.
 - **Cheklovlar:** $1\le C\le10^{10}$.
 - Vaqt chegarasi: 1 soniya. Xotira chegarasi: 256 MB.
 
@@ -30,57 +30,94 @@ Chiqish:
 2.881410786
 ```
 
-Tekshiramiz: $2{,}881410786^2+\sqrt{2{,}881410786}\approx8{,}302528+1{,}697472=10$. Shartdagi $|a-b|$ — **absolyut xatolik (absolute error)**, uni $|b|$ ga bo'lsak, **nisbiy xatolik (relative error)** chiqadi. Javob 1 dan kichik bo'lsa absolyut, katta bo'lsa nisbiy xatolik $10^{-6}$ dan oshmasligi kerak — bu Codeforces'dagi odatiy talab.
+Tekshiramiz: $2{,}8814^2\approx8{,}3025$ va $\sqrt{2{,}8814}\approx1{,}6975$, yig'indisi 10.
 
-Eng sodda usul — $x$ ni 0 dan boshlab $10^{-6}$ qadam bilan oshirib, birinchi marta $f(x)\ge C$ bo'lganda to'xtash. $x^2\le C$ bo'lgani uchun $x\le\sqrt C\le10^5$, demak $10^5/10^{-6}=10^{11}$ ta qadam kerak. "Brute force va Big-O" darsidagi soniyasiga $10^8$ amal mo'ljali bo'yicha bu taxminan 1000 soniya. Formula ham yordam bermaydi: $t=\sqrt x$ almashtirish $t^4+t=C$ ni beradi, to'rtinchi darajali tenglamaning umumiy formulasi esa juda og'ir.
+Javob cheksiz kasr, uni oxirigacha yozib bo'lmaydi. Shuning uchun shartda ruxsat etilgan xato, ya'ni **aniqlik (precision)** berilgan. Chiqarilgan son $a$, to'g'risi $b$ bo'lsin. $|a-b|$ — **absolyut xatolik (absolute error)**, uni $|b|$ ga bo'lsak, **nisbiy xatolik (relative error)** chiqadi. Masalan, $b=1000$, $a=1000{,}5$ bo'lsa, ular $0{,}5$ va $0{,}0005$.
+
+Eng sodda usul — $x$ ni mayda qadam bilan oshirib borish:
+
+```cpp
+double x = 0;
+while (x * x + sqrt(x) < c) x += 1e-6;
+```
+
+$C=10^{10}$ da javob $10^5$ ga yaqin. Demak, $10^5/10^{-6}=10^{11}$ ta qadam kerak, bu taxminan 1000 soniya.
+
+Vaqt qayerga ketyapti? $x=2$ kamlik qilsa, undan kichik sonlarning hammasi ham kamlik qiladi. Sodda usul esa ularni birma-bir sinab chiqadi.
 
 ## G'oya
 
-### Butun sonlardagi shablonni ko'chiramiz
+### Oraliqni qisqartiramiz
 
-"Ikkilik qidiruv asoslari" darsidagi monoton predikat bu yerda ham bor: "$f(x)\ge C$ mi?". $f$ o'sgani uchun son o'qida avval "yo'q", keyin "ha" keladi, chegaradagi nuqta esa izlanayotgan yechim $x^*$. Farqi shundaki, endi $x$ butun emas, istalgan **haqiqiy son (real number)**. Oraliq $x^*$ atrofida cheksiz qisqarishi mumkin va hech qachon "qo'shni ikki butun son"ga kelmaydi, shuning uchun `hi - lo > 1` sharti ma'nosini yo'qotadi.
+Namunani qo'lda yechamiz, $C=10$. Qisqalik uchun $f(x)=x^2+\sqrt x$ deb yozamiz. $x$ oshsa, ikkala qo'shiluvchi ham oshadi, demak $f(x)$ ham oshadi.
 
-O'zgarmas shart esa o'sha: `lo` — "yo'q" tomonda ($f(lo)<C$), `hi` — "ha" tomonda ($f(hi)\ge C$). Boshlang'ich chegaralar:
+$f(0)=0$ — kam. $f(10)\approx103$ — ko'p. Javob 0 bilan 10 orasida. `lo` — kam chiqqan chegara, `hi` — ko'p chiqqani, `mid` — ularning o'rtasi:
 
-- $lo=0$: $f(0)=0<1\le C$ — "yo'q";
-- $hi=C$: $C\ge1$ bo'lgani uchun $f(C)=C^2+\sqrt C\ge C^2\ge C$ — "ha".
+| № | $\mathtt{lo}$ | $\mathtt{hi}$ | $\mathtt{mid}$ | $f(\mathtt{mid})$ |
+|---|---|---|---|---|
+| 1 | $0$ | $10$ | $5$ | $27{,}24$ |
+| 2 | $0$ | $5$ | $2{,}5$ | $7{,}83$ |
+| 3 | $2{,}5$ | $5$ | $3{,}75$ | $16{,}00$ |
+| 4 | $2{,}5$ | $3{,}75$ | $3{,}125$ | $11{,}53$ |
+| 5 | $2{,}5$ | $3{,}125$ | $2{,}8125$ | $9{,}59$ |
 
-Har qadamda $mid=(lo+hi)/2$ ni tekshirib, mos chegarani unga suramiz. Butun sonlardagi `lo + (hi - lo) / 2` hiylasi shart emas: `double` $1{,}8\cdot10^{308}$ gacha sonlarni sig'diradi, bo'lishda esa kasr qism yo'qolmaydi. Matematikada bu usul **bisektsiya usuli (bisection method)** deb ham ataladi.
+1. $27{,}24$ — ko'p. 5 dan katta sonlar ham ko'p beradi: `hi = 5`.
+2. $7{,}83$ — kam. Javob $2{,}5$ dan katta: `lo = 2.5`.
+3. Ko'p: `hi = 3.75`.
+4. Yana ko'p: `hi = 3.125`.
+5. Kam: `lo = 2.8125`.
 
-### Nechta qadam yetadi?
+Beshta tekshiruvdan keyin javob $2{,}8125$ bilan $3{,}125$ orasida qoldi. Oraliq uzunligi 10 edi, endi $0{,}3125$.
 
-Har bir **iteratsiya (iteration)**, ya'ni sikl qadami, oraliqni aniq ikki baravar qisqartiradi. Boshlang'ich uzunlik $L=hi-lo$ bo'lsa, $k$ qadamdan keyin u $L/2^k$ ga teng. Bizda $L\le10^{10}$. Uzunlik $10^{-9}$ dan oshmasligi uchun
+**Har bir tekshiruv oraliqni ikki baravar qisqartiradi, javob esa doim uning ichida qoladi.**
 
-$$
-\frac{10^{10}}{2^k}\le10^{-9}\iff2^k\ge10^{19}\iff k\ge19\log_2 10\approx63{,}1,
-$$
+### Haqiqiy sonlarda ikkilik qidiruv
 
-ya'ni 64 ta qadam yetadi. Eslab qolish oson qoida: $2^{10}=1024\approx10^3$, demak har 10 qadam taxminan uchta o'nli raqam qo'shadi.
+Bu — "Ikkilik qidiruv asoslari" darsidagi usul. Predikat ham monoton: "$f(x)\ge C$ mi?" Farqi — $x$ endi butun emas, **haqiqiy son (real number)**, ya'ni sonlar o'qidagi istalgan son. Matematikada bu usul **bisektsiya usuli (bisection method)** deb ataladi.
 
-| Qadamlar $k$ | 0 | 10 | 34 | 54 | 64 | 100 |
-|---|---|---|---|---|---|---|
-| $10^{10}/2^k$ | $10^{10}$ | $\approx9{,}8\cdot10^6$ | $\approx0{,}58$ | $\approx5{,}6\cdot10^{-7}$ | $\approx5{,}4\cdot10^{-10}$ | $\approx7{,}9\cdot10^{-21}$ |
+Butun sonlarda `lo` va `hi` yonma-yon qolganda to'xtagan edik. Haqiqiy sonlar orasida esa "yonma-yon" degan narsa yo'q: oraliqni yana bo'lish mumkin. Shuning uchun qadamlar sonini oldindan tanlaymiz. Siklning bitta qadami **iteratsiya (iteration)** deyiladi.
 
-Amalda hisobni har safar qayta qilmaslik uchun **sobit sondagi iteratsiya (fixed number of iterations)**, masalan 100 ta, bajariladi. 100 qadam oraliqni $2^{100}\approx1{,}27\cdot10^{30}$ marta qisqartiradi — odatiy masalalar uchun katta zaxira, vaqt esa arzimas.
+1. `lo` ga aniq "yo'q", `hi` ga aniq "ha" bo'lgan sonni yozamiz. Bizda bular 0 va $C$.
+2. 100 marta takrorlaymiz: `mid = (lo + hi) / 2` ni tekshiramiz.
+3. "Ha" bo'lsa, `hi = mid`, aks holda `lo = mid`.
+4. Javob — `hi`.
 
-### `double` qanchalik aniq?
+Nega 100? Har 10 iteratsiya oraliqni $2^{10}=1024$, ya'ni taxminan 1000 baravar qisqartiradi. Eng katta oraliq $10^{10}$:
 
-Kompyuter haqiqiy sonlarni **suzuvchi nuqtali son (floating-point number)** ko'rinishida saqlaydi. `double` da taxminan 15–16 ta ma'noli o'nli raqam bor: qo'shni ikki `double` orasidagi masofa son kattaligining taxminan $2^{-52}\approx2{,}2\cdot10^{-16}$ qismi. Masalan, $2{,}88$ atrofida bu masofa $4{,}4\cdot10^{-16}$, $10^5$ atrofida esa $2^{-36}\approx1{,}46\cdot10^{-11}$.
+| Iteratsiya | Oraliq uzunligi, taxminan |
+|---|---|
+| $0$ | $10^{10}$ |
+| $10$ | $10^7$ |
+| $34$ | $0{,}6$ |
+| $64$ | $5\cdot10^{-10}$ |
+| $100$ | $8\cdot10^{-21}$ |
 
-Demak, ma'lum qadamdan keyin `lo` va `hi` qo'shni `double` larga aylanadi, `mid` ulardan biriga yaxlitlanadi va oraliq boshqa qisqarmaydi. $C=10$ da bu 55 qadamdan keyin sodir bo'ladi. Sobit iteratsiyalarda bu zararsiz: qolgan qadamlar hech narsani o'zgartirmaydi, sikl esa baribir tugaydi.
+64 ta iteratsiya yetarli, 100 tasi — zaxira bilan. Vaqt baribir sezilmaydi.
 
 > [!NOTE]
-> To'xtang va o'ylang: sikl tugagach `lo` ni chiqarish kerakmi yoki `hi` ni?
+> To'xtang va o'ylang: sikldan keyin `hi` ni chiqardik. `lo` ni chiqarsak, javob noto'g'ri bo'ladimi?
 
-Farqi yo'q. 100 qadamdan keyin ular qo'shni `double` lar, $x^*$ esa ular orasida. Butun sonlarda "eng kichik javob — `hi`" qoidasi muhim edi, chunki `lo` va `hi` bittaga farq qilardi. Haqiqiy sonlarda ikkala chegara ham bitta nuqtaga — $x^*$ ga — yaqinlashadi. Biz odatga ko'ra `hi` ni chiqaramiz.
+<details>
+<summary>Javobni ko'rish</summary>
+
+Yo'q. Butun sonlarda `lo` va `hi` bir-biridan 1 ga farq qilardi, shuning uchun tanlov muhim edi. Bu yerda ikkalasi ham bitta songa yaqinlashadi va farqi ruxsat etilgan xatolikdan ancha kichik.
+
+</details>
 
 ### Nega bu to'g'ri?
 
-O'zgarmas shart butun sonlardagidek saqlanadi: `hi` ga faqat "ha" bergan, `lo` ga faqat "yo'q" bergan nuqta yoziladi. $f(lo)<C$ bo'lgani uchun $lo<x^*$ (aks holda o'sish tufayli $f(x^*)\le f(lo)<C$ bo'lardi), $f(hi)\ge C$ bo'lgani uchun $x^*\le hi$. Demak, $x^*$ doim $(lo,hi]$ ichida va (yaxlitlashni hisobga olmaganda) $|hi-x^*|\le L/2^k$.
+O'zgarmas shart o'sha: `lo` da javob "yo'q", `hi` da "ha". 5-qadamdan keyin $f(2{,}8125)<10$ va $f(3{,}125)\ge10$, demak yechim shu ikki son orasida. Xato oraliq uzunligidan oshmaydi.
 
-Yechim borligi uchun $f$ ning **uzluksiz (continuous)**, ya'ni grafigi uzilishsiz ekani kerak: shunda $f(0)<C\le f(C)$ dan $f(x^*)=C$ bo'ladigan nuqta borligi kelib chiqadi. Funksiya sakrasa, qidiruv baribir predikat "yo'q"dan "ha"ga o'tadigan nuqtani topadi, lekin u yerda $f(x)=C$ bajarilmasligi mumkin.
+Boshlang'ich `hi` ham to'g'ri: $C\ge1$ bo'lgani uchun $f(C)\ge C^2\ge C$.
+
+Yechim borligini esa $f$ ning grafigi beradi: uni qalamni uzmasdan chizish mumkin. Bunday funksiya **uzluksiz (continuous)** deyiladi. U 10 dan kichik qiymatdan kattasiga o'tayotganda 10 ning ustidan sakrab o'tolmaydi.
 
 ## Amalga oshirish
+
+Jadvaldagi `lo`, `hi`, `mid` kodda ham shunday ataladi, $C$ esa — `c`.
+
+> [!NOTE] C++ eslatma: `setprecision`
+> `cout` kasr sonni odatda 6 ta raqam bilan chiqaradi. `cout << fixed << setprecision(9)` yozilsa, verguldan keyin aynan 9 ta raqam chiqadi.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -109,62 +146,56 @@ int main() {
 }
 ```
 
-- Javob $\sqrt C\le10^5$ dan oshmaydi, bu atrofda `double` ning qadami $1{,}46\cdot10^{-11}$ — talab qilingan $10^{-6}$ dan ancha kichik.
-- 100 iteratsiya hisoblangan 64 tadan zaxira bilan ko'p. Butun sonlardagi `while (hi - lo > 1)` o'rnida oddiy `for` sikl turibdi.
-- `fixed << setprecision(9)` verguldan keyin aynan 9 ta raqam chiqaradi. Busiz `cout` faqat 6 ta ma'noli raqam bosadi (pastda ko'ramiz).
-- `f(mid) == c` bo'lganda to'xtashga urinmang: kasr sonlarda aniq tenglik deyarli bajarilmaydi, sikl esa baribir tez tugaydi.
+- `while (hi - lo > 1)` o'rnida sobit sondagi `for` turibdi, u albatta tugaydi.
+- `double` haqiqiy sonning taqribiy qiymatini saqlaydi: taxminan 15–16 ta raqam. Bunday son **suzuvchi nuqtali son (floating-point number)** deyiladi.
+- `f(mid) == c` bo'lishini kutmang: yaxlitlash sababli aniq tenglik deyarli uchramaydi.
 
 ## Misol
 
-$C=10$, boshida $lo=0$, $hi=10$. Birinchi sakkiz qadam ($f$ qiymatlari 4 xonagacha yaxlitlangan):
+Eng kichik kirishni olamiz: $C=1$. Bu yerda javob 1 dan kichik, chunki $f(1)=2$. Boshida `lo = 0`, `hi = 1`.
 
-| Qadam | `lo` | `hi` | `mid` | $f(\text{mid})$ | $f(\text{mid})\ge10$? |
-|---|---|---|---|---|---|
-| 1 | 0 | 10 | 5 | 27,2361 | ha |
-| 2 | 0 | 5 | 2,5 | 7,8311 | yo'q |
-| 3 | 2,5 | 5 | 3,75 | 15,9990 | ha |
-| 4 | 2,5 | 3,75 | 3,125 | 11,5334 | ha |
-| 5 | 2,5 | 3,125 | 2,8125 | 9,5872 | yo'q |
-| 6 | 2,8125 | 3,125 | 2,96875 | 10,5365 | ha |
-| 7 | 2,8125 | 2,96875 | 2,890625 | 10,0559 | ha |
-| 8 | 2,8125 | 2,890625 | 2,8515625 | 9,8201 | yo'q |
+| № | $\mathtt{lo}$ | $\mathtt{hi}$ | $\mathtt{mid}$ | $f(\mathtt{mid})$ |
+|---|---|---|---|---|
+| 1 | $0$ | $1$ | $0{,}5$ | $0{,}96$ |
+| 2 | $0{,}5$ | $1$ | $0{,}75$ | $1{,}43$ |
+| 3 | ? | ? | ? | $1{,}18$ |
+| 4 | ? | ? | ? | $1{,}07$ |
 
-Sakkiz qadamdan keyin $x^*\in(2{,}8515625;\,2{,}890625]$, oraliq uzunligi $10/2^8=0{,}0390625$. 20 qadamdan keyin uzunlik $10/2^{20}\approx9{,}5\cdot10^{-6}$, 30 qadamdan keyin $\approx9{,}3\cdot10^{-9}$. 55 qadamdan keyin `lo` va `hi` qo'shni `double` larga aylanadi, qolgan 45 qadam ularni o'zgartirmaydi va dastur `2.881410786` ni chiqaradi. Yuqori aniqlikdagi hisob $x^*=2{,}8814107862565\ldots$ beradi — chiqarilgan barcha raqamlar to'g'ri.
+Har qadamda "$f(\mathtt{mid})\ge1$ mi?" deb so'raymiz. Javob qaysi chegara surilishini hal qiladi:
+
+1. $0{,}96$ — kam, "yo'q": `lo = 0.5`. Demak, javob $0{,}5$ dan katta.
+2. $1{,}43$ — ko'p, "ha": `hi = 0.75`.
+
+Oxirgi ikki qatorda faqat $f(\mathtt{mid})$ berilgan, qolganini o'zingiz to'ldiring. To'rt qadamdan keyin oraliq qancha uzun?
+
+<details>
+<summary>Tekshirish</summary>
+
+3-qadam: `lo = 0.5`, `hi = 0.75`, `mid = 0.625`. $1{,}18\ge1$, "ha": `hi = 0.625`.
+
+4-qadam: `lo = 0.5`, `hi = 0.625`, `mid = 0.5625`. $1{,}07\ge1$, "ha": `hi = 0.5625`.
+
+Oraliq — $0{,}5$ dan $0{,}5625$ gacha, uzunligi $1/2^4=0{,}0625$. 100 iteratsiyadan keyin dastur `0.524888599` ni chiqaradi.
+
+</details>
 
 ## Murakkablik
 
-Bitta iteratsiya $O(1)$: ko'paytirish, ildiz va solishtirish. Boshlang'ich uzunlik $L$ va kerakli aniqlik $\varepsilon$ bo'lsa, iteratsiyalar soni $\lceil\log_2(L/\varepsilon)\rceil$. Umumiy vaqt **$O(\log(L/\varepsilon))$**, xotira **$O(1)$**. Bizda 100 iteratsiya — bir necha yuz amal.
+Boshlang'ich oraliq uzunligi $L$, kerakli aniqlik $\varepsilon$ (epsilon) bo'lsin. $L$ ni $\log_2(L/\varepsilon)$ marta ikkiga bo'lsak, $\varepsilon$ ga yetamiz. Bizda $L=10^{10}$, $\varepsilon=10^{-9}$ uchun bu 64 iteratsiya.
 
-Javob bo'yicha qidiruvda bitta tekshiruv $T$ vaqt olsa, umumiy vaqt $O(T\cdot\log(L/\varepsilon))$. Masalan, $O(n)$ tekshiruv, $n=10^5$ va 100 iteratsiya — $10^7$ amal.
+Umumiy vaqt **$O(\log(L/\varepsilon))$**, xotira $O(1)$. Dastur 100 ta iteratsiya bajaradi, sodda usul esa $10^{11}$ ta qadam qilar edi.
 
-> [!TIP]
-> Tekshiruv qimmat bo'lsa, iteratsiyalar sonini hisoblab oling: $\lceil\log_2(L/\varepsilon)\rceil$ va yana 5–10 ta zaxira. Boshlang'ich oraliq $10^9$, aniqlik $10^{-9}$ bo'lsa, $2^k\ge10^{18}$ dan $k\ge18\log_2 10\approx59{,}8$, ya'ni 60 qadam; 70 ta yetarli.
+Bitta tekshiruv $O(n)$ bo'lsa, vaqt $100\cdot n$ ta amal bo'ladi. $n=10^5$ da bu $10^7$ — bemalol sig'adi.
 
 ## Variantlar
 
-Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Kirish o'qilgan va javob `fixed << setprecision(9)` bilan chiqariladi deb hisoblaymiz.
-
-### Kub ildiz va manfiy sonlar
-
-$\sqrt[3]{a}$ ni topamiz, $a$ manfiy ham bo'lishi mumkin. $x^3$ butun son o'qida o'sadi, shuning uchun "$x^3\ge a$" predikati monoton. Chegaralarni $B=|a|+1$ orqali olamiz: $B^3\ge B>a$ — "ha", $(-B)^3=-B^3<-|a|\le a$ — "yo'q".
-
-```cpp
-double cubeRoot(double a) {
-    double lo = -(fabs(a) + 1), hi = fabs(a) + 1;  // lo^3 < a <= hi^3
-    for (int it = 0; it < 100; it++) {
-        double mid = (lo + hi) / 2;
-        if (mid * mid * mid >= a) hi = mid;
-        else lo = mid;
-    }
-    return hi;
-}
-```
-
-`cubeRoot(-8)` $-2$, `cubeRoot(2)` esa $1{,}259921050$ qaytaradi. $|a|\le10^{18}$ bo'lsa, boshlang'ich uzunlik $\approx2\cdot10^{18}$ va $10^{-9}$ gacha $\lceil\log_2(2\cdot10^{27})\rceil=91$ qadam kerak — 100 ta yetadi. Kvadrat ildizda esa $lo=0$ dan boshlang: $x^2$ manfiy sonlarda kamayadi va predikat monotonligini yo'qotadi.
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Kirish o'qilgan, javob `fixed << setprecision(9)` bilan chiqariladi.
 
 ### Arqonlar: javob bo'yicha haqiqiy qidiruv
 
-$n$ ta arqonning uzunliklari $a_i$ (butun sonlar) berilgan. Ulardan bir xil uzunlikdagi $k$ ta bo'lak kesib olish kerak, qoldiqlar tashlanadi. Bo'lak uzunligi $L$ butun bo'lishi shart emas va u iloji boricha katta bo'lsin. "Javob bo'yicha ikkilik qidiruv" darsidagidek tekshiruv tuzamiz: $L$ uzunlikda $\sum\lfloor a_i/L\rfloor$ ta bo'lak chiqadi. $L$ kichraysa, bo'laklar ko'payadi: "ha…ha yo'q…yo'q", eng katta "ha" — `lo`.
+"$n$ ta arqondan bir xil uzunlikdagi $k$ ta bo'lak kesib oling. Bo'lak eng ko'pi bilan qancha uzun bo'ladi? Uzunlik kasr ham bo'lishi mumkin."
+
+"Javob bo'yicha ikkilik qidiruv" darsidagidek tekshiruv tuzamiz: uzunlik $L$ bo'lsa, $k$ ta bo'lak chiqadimi? $L$ oshsa, bo'laklar kamayadi: avval "ha", keyin "yo'q". Demak, javob — `lo`.
 
 ```cpp
 // Har biri L uzunlikdagi kamida k ta bo'lak chiqadimi?
@@ -184,92 +215,101 @@ for (int it = 0; it < 100; it++) {
     if (canCut(a, k, mid)) lo = mid;
     else hi = mid;
 }
-// javob — lo
 ```
 
-$L=0$ shartli ravishda "ha" (nol uzunlikdagi bo'laklar cheksiz ko'p), lekin u hech qachon tekshirilmaydi: `mid` doim musbat, nolga bo'lish ham yo'q. $L=\max a_i+1$ da birorta ham bo'lak chiqmaydi. Masalan, $a=[802,743,457,539]$, $k=11$ uchun javob $200{,}5$: bo'laklar $4+3+2+2=11$. Vaqt $O(100\cdot n)$.
+$a=[802,743,457,539]$, $k=11$ da javob $200{,}5$: bo'laklar $4+3+2+2=11$.
 
 ### Eng katta o'rtacha qiymatli qism massiv
 
-$n$ ta son ($n\le10^5$, $0\le a_i\le100$) va $d$ berilgan. Uzunligi kamida $d$ bo'lgan qism massivlar orasida o'rtacha qiymati eng kattasini toping. Barcha qismlarni ko'rib chiqish $O(n^2)$.
+"Uzunligi kamida $d$ bo'lgan qism massivlar ichida o'rtacha qiymati eng kattasini toping."
 
-Asosiy hiyla: "$[l,r]$ ning o'rtachasi $\ge m$" sharti $\sum_{i=l}^{r}(a_i-m)\ge0$ bilan teng kuchli. "Prefiks yig'indi" darsidagi $p$ orqali $b_i=p_i-i\cdot m$ desak, shart $b_r\ge b_{l-1}$ bo'ladi. Har bir $r$ uchun $l-1\le r-d$ bo'lgan eng kichik $b_{l-1}$ ni yuritib borsak, bitta $m$ $O(n)$ da tekshiriladi:
+O'rtacha qiymat $m$ ni qidiramiz. "O'rtachasi kamida $m$ bo'lgan qism bormi?" degan savol uchun har bir elementdan $m$ ni ayiramiz. Endi yig'indisi manfiy bo'lmagan qism kerak.
+
+Bu yerda ikkilik qidiruv — yechimning birinchi qadami, ikkinchisi — "Prefiks yig'indi" darsidagi usul. Ayirishdan keyingi prefiks yig'indilar $b_i=p_i-i\cdot m$ bo'ladi. $r-j\ge d$ va $b_r\ge b_j$ bo'lgan juft kerak. Har bir $r$ uchun mumkin bo'lgan eng kichik $b_j$ ni tekshirish yetadi:
 
 ```cpp
-// p[i] = a[1] + ... + a[i]. Uzunligi kamida d, o'rtachasi kamida m bo'lgan qism bormi?
+// p[i] = a[1] + ... + a[i]
 bool check(const vector<long long>& p, int d, double m) {
     int n = (int)p.size() - 1;
-    double best = 1e18;  // j <= r - d bo'yicha eng kichik p[j] - j * m
+    double best = 1e18;  // eng kichik p[j] - j * m, j <= r - d
     for (int r = d; r <= n; r++) {
         best = min(best, p[r - d] - (r - d) * m);
         if (p[r] - r * m >= best) return true;
     }
     return false;
 }
-// lo = min(a) — "ha", hi = max(a) + 1 — "yo'q"; check(p, d, mid) bo'lsa lo = mid, aks holda hi = mid.
 ```
 
-$m$ ga erishilsa, undan kichik har qanday qiymatga ham erishiladi, shuning uchun javob — `lo`. Masalan, $a=[5,0,9,1,9]$, $d=2$ uchun javob $19/3\approx6{,}333333333$: bu $[9,1,9]$ qismi, uzunligi $d$ dan katta. Vaqt $O(100\cdot n)$, ya'ni $10^7$ amal. Bu yerda $p_i\le10^7$, shuning uchun yaxlitlash xatolari $10^{-9}$ atrofida; qiymatlar kattaroq bo'lsa, aniqlikni alohida baholang.
+`lo` — eng kichik element ("ha"), `hi` — eng kattasidan 1 ga ko'p ("yo'q"), javob — `lo`. $a=[5,0,9,1,9]$, $d=2$ da $[9,1,9]$ tanlanadi: $19/3\approx6{,}333$.
 
 ## Ko'p uchraydigan xatolar
 
-### Javobni yetarli aniqlikda chiqarmaslik
+### `setprecision` siz chiqarish
 
-`cout << hi` standart holatda faqat 6 ta ma'noli raqam chiqaradi, bu esa $5\cdot10^{-6}$ gacha nisbiy xatolik demak. $C=20\,000$ da javob $141{,}379311417$, `cout` esa `141.379` bosadi — nisbiy xatolik $2{,}2\cdot10^{-6}$ va javob rad etiladi. $10^{10}$ kabi sonlar esa `1e+10` bo'lib chiqadi. Har doim `cout << fixed << setprecision(9)` yozing.
+`cout << hi` faqat 6 ta raqam beradi. $C=20\,000$ da javob $141{,}379311$ o'rniga `141.379` chiqadi. Nisbiy xatolik $2{,}2\cdot10^{-6}$ — ruxsat etilganidan katta. Tuzatish: `fixed << setprecision(9)`.
 
 ### Chegarani tekshirmasdan olish
 
-$\sqrt a$ uchun `hi = a` deb olish $a\ge1$ da to'g'ri, $a<1$ da esa yo'q: $\sqrt{0{,}25}=0{,}5>0{,}25$. Unda hamma `mid` lar "yo'q" beradi, `lo` `hi` ga yaqinlashadi va dastur $0{,}25$ ni chiqaradi. `hi = max(1.0, a)` oling va har bir chegara uchun $f(lo)<C\le f(hi)$ ni qog'ozda tekshiring.
+$\sqrt a$ ni `lo = 0`, `hi = a` bilan izlasak, $a=0{,}25$ da $0{,}5$ o'rniga $0{,}25$ chiqadi. Ildiz bu yerda $a$ dan katta, `hi` esa "yo'q" guruhida. Tuzatish: `hi = max(1.0, a)`.
 
-### `float` va `==` bilan solishtirish
+### Butun javobni `sqrt` bilan topish
 
-`float` faqat 6–7 ta ma'noli raqam saqlaydi: $99\,999{,}998418861$ unda $100\,000$ ga aylanadi. Kasr hisoblarda `double` (kerak bo'lsa `long double`) ishlating. Ikki kasr sonni `==` bilan solishtirmang: `0.1 + 0.2 == 0.3` yolg'on, chunki $0{,}1$ ikkilik sanoq sistemasida aniq yozilmaydi.
+$n=10^{18}-1$ da `(long long)sqrt(n)` $999\,999\,999$ o'rniga $10^9$ beradi: `double` 18 ta raqamni aniq saqlay olmaydi va $n$ ni $10^{18}$ ga yaxlitlaydi. Tuzatish: javob butun bo'lsa, qidiruvni ham `long long` da qiling.
 
-### Butun javobni `sqrt` bilan hisoblash
-
-$n\le10^{18}$ uchun $\lfloor\sqrt n\rfloor$ ni `(long long)sqrt(n)` deb hisoblash xavfli: $n=10^{18}-1$ `double` ga o'tganda $10^{18}$ ga yaxlitlanadi va natija $10^9$ chiqadi, to'g'risi esa $999\,999\,999$. Javob butun bo'lsa, butun sonlarda ikkilik qidiruv qiling va to'lib ketmaslik uchun $mid^2\le n$ ni `mid <= n / mid` ko'rinishida tekshiring.
+### Oraliq uzunligi bo'yicha to'xtash
 
 > [!WARNING]
-> `while (hi - lo > eps)` sikli tugamasligi mumkin. Agar `eps` javob atrofidagi qo'shni `double` lar orasidan kichik bo'lsa, `hi - lo` hech qachon `eps` dan kichik bo'lmaydi. $C=10^{10}$ da javob $\approx10^5$, qo'shni `double` lar orasi $1{,}46\cdot10^{-11}$, shuning uchun `eps = 1e-12` bilan dastur osilib qoladi. Sobit iteratsiyalar soni bu xavfni butunlay yo'qotadi.
+> `while (hi - lo > 1e-12)` tugamasligi mumkin. $C=10^{10}$ da javob $10^5$ ga yaqin. U yerda yonma-yon ikki `double` orasi $1{,}5\cdot10^{-11}$. Oraliq bundan qisqarmaydi va sikl cheksiz aylanadi. $C=10$ da esa hammasi joyida, shuning uchun xato ko'rinmay qoladi. Tuzatish: 100 ta iteratsiyali `for`.
 
 ## Xulosa
 
-- Monoton uzluksiz funksiyada $f(x)=C$ ni ikkilik qidiruv yechadi: `lo` "yo'q", `hi` "ha" tomonda, `mid = (lo + hi) / 2`.
-- $k$ qadamdan keyin oraliq $L/2^k$; kerakli qadamlar soni $\lceil\log_2(L/\varepsilon)\rceil$. $10^{10}$ dan $10^{-9}$ gacha 64 ta, amalda sobit 100 ta qilinadi.
-- `eps` bilan to'xtatish `double` aniqligi tufayli cheksiz siklga olib kelishi mumkin; sobit iteratsiyalar xavfsiz.
-- Javobni `fixed << setprecision(9)` bilan chiqaring, `double` ishlating, `==` dan qoching.
-- Javob bo'yicha qidiruv kasr javoblarda ham ishlaydi: tekshiruv o'sha, faqat sikl sobit sondagi qadamlardan iborat.
+- Kasr javobda ham ikkilik qidiruv o'sha: `lo` "yo'q" da, `hi` "ha" da, `mid = (lo + hi) / 2`.
+- Sikl sharti o'rniga sobit 100 ta iteratsiya yozamiz.
+- Har 10 iteratsiya oraliqni taxminan 1000 baravar qisqartiradi.
+- Javobni `fixed << setprecision(9)` bilan chiqaring.
 
-**Qachon kerak?** Shartda "javobni $10^{-6}$ aniqlikda chiqaring" deyilsa va javob monoton tenglama yechimi yoki uzunlik, vaqt, o'rtacha qiymat kabi kasr kattalikning eng kichik yoki eng katta qiymati bo'lsa. Keyingi darsda monoton bo'lmagan, lekin bitta eng kichik nuqtaga ega funksiyalarni ko'ramiz — ternar qidiruv.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "xatolik $10^{-6}$ dan oshmasin", funksiya faqat oshadi yoki faqat kamayadi | $f(x)=C$ ni ikkilik qidiruv bilan yeching |
+| "eng katta uzunlik", kasr bo'lishi mumkin | `canCut` kabi tekshiruv va 100 iteratsiya |
+| "o'rtacha qiymati eng katta" | $m$ ni qidiring, har elementdan $m$ ni ayiring |
+| $n\le10^5$, bitta tekshiruv $O(n)$ | $100\cdot n=10^7$ amal sig'adi |
+| sodda usul javobni mayda qadam bilan oshiradi | tekshiruv monotonmi, qarang |
+
+**Ishlamaydi:** funksiya avval kamayib, keyin oshsa. Bitta `mid` javob qaysi tomonda ekanini aytmaydi. Bunday funksiyaning eng kichik qiymatini keyingi darsda ternar qidiruv bilan topamiz.
+
+**Adashtirmang:** javob butun bo'lsa, "Javob bo'yicha ikkilik qidiruv" darsidagi `hi - lo > 1` shabloni kerak. U yaxlitlash xatosisiz ishlaydi.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
-| Haqiqiy son | Real number | Butun bo'lishi shart bo'lmagan, son o'qidagi istalgan son. |
-| Suzuvchi nuqtali son | Floating-point number | Haqiqiy sonning kompyuterdagi taqribiy ko'rinishi (`float`, `double`). |
-| Aniqlik | Precision | Javobga qo'yiladigan ruxsat etilgan xatolik chegarasi. |
-| Absolyut xatolik | Absolute error | $\lvert a-b\rvert$ — javob bilan to'g'ri qiymat orasidagi masofa. |
-| Nisbiy xatolik | Relative error | $\lvert a-b\rvert/\lvert b\rvert$ — xatolikning to'g'ri qiymatga nisbati. |
+| Haqiqiy son | Real number | Sonlar o'qidagi istalgan son, butun bo'lishi shart emas. |
+| Suzuvchi nuqtali son | Floating-point number | Haqiqiy sonning kompyuterdagi taqribiy ko'rinishi, masalan `double`. |
+| Aniqlik | Precision | Javobda ruxsat etilgan xato. |
+| Absolyut xatolik | Absolute error | $\lvert a-b\rvert$: javob bilan to'g'ri qiymat orasidagi masofa. |
+| Nisbiy xatolik | Relative error | $\lvert a-b\rvert/\lvert b\rvert$: xatoning to'g'ri qiymatga nisbati. |
 | Iteratsiya | Iteration | Siklning bitta qadami. |
 | Bisektsiya usuli | Bisection method | Haqiqiy sonlardagi ikkilik qidiruvning matematik nomi. |
-| Uzluksiz funksiya | Continuous function | Grafigi uzilishsiz, sakrashlarsiz funksiya. |
+| Uzluksiz funksiya | Continuous function | Grafigi uzilmaydigan, sakramaydigan funksiya. |
 
 ### O'zingizni tekshiring
 
-1. $C=18$ uchun $lo=0$, $hi=18$ dan boshlab birinchi uch qadamni bajaring. Aniq javob nechaga teng?
-2. Boshlang'ich oraliq uzunligi $10^9$, kerakli aniqlik $10^{-9}$. Kamida nechta iteratsiya kerak?
-3. Nega `while (hi - lo > 1e-12)` $C=10^{10}$ da tugamaydi, $C=10$ da esa tugaydi?
-4. $\sqrt a$ ni `lo = 0`, `hi = a` bilan izlasak, $a=0{,}25$ uchun dastur nimani chiqaradi?
-5. Arqonlar variantida `lo = 0` bo'lsa ham nega nolga bo'lish xavfi yo'q?
+1. Qo'lda hisoblang: $C=18$, `lo = 0`, `hi = 18`. Birinchi uch qadamda `mid` lar qanday bo'ladi? Aniq javob nechaga teng?
+2. Oraliq uzunligi $10^9$, kerakli aniqlik $10^{-9}$. Taxminan nechta iteratsiya kerak?
+3. Xato qayerda? Oraliq $10^9$, dastur esa 30 ta iteratsiya qiladi.
+4. Bu yerda shu usul ishlaydimi? "$f(x)=(x-3)^2$ ning eng kichik qiymatini toping."
+5. Arqonlar variantida `lo = 0`. Nega nolga bo'lish xavfi yo'q?
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. $mid=9$: $81+3=84\ge18$, `hi = 9`. $mid=4{,}5$: $\approx22{,}37\ge18$, `hi = 4.5`. $mid=2{,}25$: $\approx6{,}56<18$, `lo = 2.25`. Aniq javob 4: $16+2=18$.
-2. $10^9/2^k\le10^{-9}$, ya'ni $2^k\ge10^{18}$, $k\ge18\log_2 10\approx59{,}8$ — 60 ta iteratsiya.
-3. $10^5$ atrofida qo'shni `double` lar orasi $1{,}46\cdot10^{-11}>10^{-12}$, oraliq bundan qisqarmaydi. $2{,}88$ atrofida esa bu masofa $4{,}4\cdot10^{-16}$, va 44 qadamdan keyin $10/2^{44}\approx5{,}7\cdot10^{-13}<10^{-12}$ bo'ladi.
-4. $0{,}25$: hamma `mid` lar $0{,}25$ dan kichik, $mid^2<0{,}25$ — doim "yo'q", `hi` joyidan qo'zg'almaydi. To'g'risi $0{,}5$.
-5. Sikl `lo` ning o'zini emas, faqat `mid` ni tekshiradi. `lo = 0` bo'lib turganda `mid = hi / 2` musbat, `lo` siljigandan keyin esa `mid >= lo > 0`.
+1. $9$; $4{,}5$; $2{,}25$. Birinchi ikkitasi "ha", uchinchisi "yo'q". Aniq javob 4: $16+2=18$.
+2. Oraliqni $10^{18}$ baravar qisqartirish kerak. Har 10 iteratsiya taxminan $10^3$ baravar, demak 60 ta.
+3. 30 iteratsiyadan keyin uzunlik $10^9/2^{30}\approx0{,}93$. Xato deyarli 1 ga yetishi mumkin.
+4. Yo'q. Funksiya 3 gacha kamayadi, keyin oshadi. $f(\mathtt{mid})$ ga qarab, 3 qaysi tomonda ekanini bilib bo'lmaydi.
+5. Faqat `mid` tekshiriladi, u esa doim `lo` dan katta, ya'ni musbat.
 
 </details>

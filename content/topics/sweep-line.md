@@ -5,14 +5,16 @@ prerequisites: [difference-array, greedy, binary-search]
 
 ## Kirish
 
-"Greedy algoritmlar" darsida zal mas'uli 7 ta so'rovdan bitta zalga eng ko'p tadbir — 4 tasini — sig'dirgan edi. Endi direktor boshqacha talab qo'ydi: hech bir tadbir bekor qilinmasin, yetmagan xonalar ijaraga olinadi. Nechta xona kerak? Har daqiqada nechta tadbir ketayotganini sanash mumkin, lekin vaqt $10^9$ daqiqagacha cho'zilsa, bu imkonsiz. Bu darsda vaqt o'qini chapdan o'ngga "skanerlab", faqat biror narsa o'zgaradigan paytlarda to'xtashni va bir paytda tugab-boshlanadigan tadbirlarni to'g'ri tartiblashni o'rganasiz.
+"Greedy algoritmlar" darsida zal mas'uli 7 ta so'rovdan bitta zalga eng ko'pi bilan 4 tasini sig'dirgan edi. Endi direktor boshqacha qaror qildi: hech bir tadbir bekor qilinmaydi, yetmagan xonalar ijaraga olinadi. Nechta xona kerak?
+
+Bu darsda vaqt o'qi bo'ylab chapdan o'ngga yurib, faqat biror narsa o'zgaradigan paytlarda to'xtashni o'rganasiz. Shunda kun necha daqiqa bo'lishining ahamiyati qolmaydi.
 
 ## Muammo
 
-$n$ ta tadbir berilgan: $i$-tadbir xonani $[l_i,r_i)$ vaqt oralig'ida band qiladi. "Greedy algoritmlar" darsidagidek, bu yarim ochiq oraliq: $l_i$ kiradi, $r_i$ kirmaydi, ya'ni tadbir tugagan daqiqada o'sha xonada keyingisi boshlanishi mumkin. Bitta xonada bir vaqtda faqat bitta tadbir o'tadi. Barcha tadbirlarni o'tkazish uchun eng kamida nechta xona kerak?
+$n$ ta tadbir berilgan. $i$-tadbir xonani $[l_i,r_i)$ vaqt oralig'ida band qiladi. Bu — "Greedy algoritmlar" darsidagi yarim ochiq oraliq: $l_i$ kiradi, $r_i$ kirmaydi. Demak, tadbir tugagan paytda o'sha xonada keyingisi boshlanishi mumkin. Bitta xonada bir vaqtda bitta tadbir o'tadi. Hamma tadbirni o'tkazish uchun eng kamida nechta xona kerak?
 
 - **Kirish:** birinchi qatorda $n$, keyingi $n$ ta qatorda $l_i$ va $r_i$.
-- **Chiqish:** kerakli xonalarning eng kam soni.
+- **Chiqish:** xonalarning eng kam soni.
 - **Cheklovlar:** $1\le n\le2\cdot10^5$, $0\le l_i<r_i\le10^9$.
 - Vaqt chegarasi: 1 soniya. Xotira chegarasi: 256 MB.
 
@@ -35,60 +37,101 @@ Chiqish:
 3
 ```
 
-4-daqiqadan 6-daqiqagacha $[1,10)$, $[3,6)$ va $[4,7)$ bir vaqtda o'tadi, demak kamida 3 ta xona kerak. Uchtasi yetadi: 1-xonada $[1,10)$, $[10,12)$; 2-xonada $[2,4)$, $[4,7)$, $[7,9)$; 3-xonada $[3,6)$, $[8,11)$.
+5-daqiqada $[1,10)$, $[3,6)$ va $[4,7)$ birga o'tadi, demak kamida 3 ta xona kerak. Uchtasi yetadi ham: birinchisida $[1,10)$ va $[10,12)$, ikkinchisida $[2,4)$, $[4,7)$ va $[7,9)$, uchinchisida $[3,6)$ va $[8,11)$.
 
-$t$ paytni o'z ichiga olgan tadbirlar soni — "Farqlar massivi" darsidagi **qoplam (coverage)**. Xonalar eng katta qoplamdan kam bo'lolmaydi; bu son har doim yetarli ekanini "Nega bu to'g'ri?" bo'limida isbotlaymiz. Qoplam faqat tadbir boshlanganda oshadi, shuning uchun har bir $l_i$ da $l_j\le l_i<r_j$ bo'lgan tadbirlarni sanash yetarli. Lekin bu $n^2=4\cdot10^{10}$ ta tekshiruv — "Brute force va Big-O" darsidagi baho bo'yicha vaqtga sig'maydi. Farqlar massivi esa har bir daqiqaga katak talab qiladi: $10^9$ ta `int`, taxminan 4 GB.
+Bir vaqtda o'tayotgan tadbirlar soni faqat yangi tadbir boshlanganda oshadi. Shuning uchun sodda usul — har bir boshlanish paytida nechta tadbir ketayotganini sanash:
+
+```cpp
+int best = 0;
+for (int i = 0; i < n; i++) {
+    int cnt = 0;
+    for (int j = 0; j < n; j++)
+        if (l[j] <= l[i] && l[i] < r[j]) cnt++;
+    best = max(best, cnt);
+}
+```
+
+Bu $n^2=4\cdot10^{10}$ ta tekshiruv, 1 soniyaga sig'maydi.
+
+Vaqt qayerga ketyapti? 3-daqiqadan 4-daqiqagacha atigi ikki narsa o'zgardi: bitta tadbir tugadi, bittasi boshlandi. Sodda usul esa hamma tadbirni qaytadan sanaydi.
 
 ## G'oya
 
-### Farqlar massivi, lekin faqat kerakli kataklar
+### Vaqt o'qi bo'ylab yuramiz
 
-"Farqlar massivi" darsida yopiq $[l,r]$ kesmalar qoplamini `d[l]++`, `d[r + 1]--` va prefiks yig'indi bilan sanagan edik. Bizning $[l,r)$ oraliq butun paytlardan $l,\dots,r-1$ ni egallaydi, shuning uchun $-1$ to'g'ridan-to'g'ri $r$ ga yoziladi: `d[l]++`, `d[r]--`. Namuna uchun:
+Tadbirlarni vaqt o'qiga qo'yamiz va chapdan o'ngga tik chiziq suramiz:
 
-| $t$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| $d_t$ | +1 | +1 | +1 | 0 | 0 | −1 | 0 | +1 | −1 | 0 | −1 | −1 |
-| qoplam | 1 | 2 | 3 | 3 | 3 | 2 | 2 | 3 | 2 | 2 | 1 | 0 |
+![Vaqt o'qida 7 ta tadbir. Tik chiziq 5 da turibdi va 1–10, 3–6, 4–7 tadbirlarini kesib o'tyapti.](/topics/sweep-line/sweep-line-oq.svg)
 
-Qoplam — $d$ ning prefiks yig'indisi, eng kattasi 3. Prefiks yig'indi faqat noldan farqli kataklarda o'zgaradi, vaqtlar $10^9$ gacha bo'lsa ham bunday kataklar ko'pi bilan $2n=4\cdot10^5$ ta. Demak, faqat shu kataklarni $(t,\pm1)$ juftliklari sifatida saqlab, $t$ bo'yicha saralab, shu tartibda yig'ib borish yetarli.
+Sariq chiziq — hozirgi payt, u 5 da turibdi. Ko'k tadbirlar — shu paytda davom etayotganlari, ular 3 ta. Kulranglari tugagan yoki hali boshlanmagan.
 
-### Hodisalar va skanlayn
+Chiziq o'ngga siljiganda bu son faqat ikki holda o'zgaradi. Tadbir boshlansa, 1 ga oshadi. Tugasa, 1 ga kamayadi. Demak, faqat shu paytlarni yozib chiqamiz:
 
-Har bir $(t,\delta)$ juftlik **hodisa (event)** deyiladi: "$t$ paytda bitta tadbir boshlandi" ($\delta=+1$) yoki "tugadi" ($\delta=-1$). Vaqt o'qi bo'ylab chapdan o'ngga siljiyotgan vertikal chiziqni tasavvur qiling. U faqat hodisalarda to'xtaydi va hozir nechta tadbirni kesib o'tayotganini `cur` da saqlaydi. Bu usul **skanlayn (sweep line)** deyiladi.
-
-1. Har bir tadbirdan ikkita hodisa: $(l_i,+1)$ va $(r_i,-1)$.
-2. $2n$ ta hodisani vaqt bo'yicha saralaymiz.
-3. `cur = 0`; har bir hodisada `cur += delta` va `best = max(best, cur)`.
-
-**Skanlayn — siqilgan farqlar massivi: hodisalar uning noldan farqli kataklari, `cur` esa ularning prefiks yig'indisi.** Hodisa $\pm k$ ham bo'lishi mumkin: avtobusga $k$ yo'lovchi chiqsa $+k$, tushsa $-k$ — eng katta yuklama xuddi shu sikl bilan topiladi.
-
-### Teng vaqtdagi hodisalar: qaysi biri oldin?
-
-Jadvalda $d_4=0$: 4-daqiqada $[2,4)$ tugadi, $[4,7)$ boshlandi, $-1$ va $+1$ bitta katakda qo'shilib ketdi. Skanlaynda esa ular alohida hodisalar va `best` har biridan keyin yangilanadi. Agar $(4,+1)$ birinchi kelsa, `cur` bir lahzaga 4 ga chiqadi va dastur 4 javob beradi — go'yo $[2,4)$ hali tugamagandek.
-
-Teng koordinatali hodisalardan qaysi biri oldin qayta ishlanishini **tenglikda tartiblash qoidasi (tie-breaking rule)** belgilaydi. U kesma chetining ma'nosidan kelib chiqadi:
-
-| Kesma turi | $r$ nuqta kiradimi? | Teng koordinatada birinchi | Hodisalar |
+| № | Vaqt | Nima bo'ldi | O'tyapti |
 |---|---|---|---|
-| Yarim ochiq $[l,r)$ | yo'q | tugash ($-1$) | $(l,+1)$, $(r,-1)$ |
-| Yopiq $[l,r]$ | ha | boshlanish ($+1$) | $(l,+1)$, $(r+1,-1)$ — butun koordinatalarda |
+| 1 | $1$ | $+1$ | $1$ |
+| 2 | $2$ | $+1$ | $2$ |
+| 3 | $3$ | $+1$ | $3$ |
+| 4 | $4$ | $-1$ | $2$ |
+| 5 | $4$ | $+1$ | $3$ |
+| 6 | $6$ | $-1$ | $2$ |
+| 7 | $7$ | $-1$ | $1$ |
+| 8 | $7$ | $+1$ | $2$ |
 
-**Yopiq kesma (closed segment)** $[l,r]$ ikkala chetini ham o'z ichiga oladi: $r$ da boshlangan kesma u bilan kesishadi, shuning uchun $+1$ oldin turadi. Butun koordinatalarda eng oson yo'l — $-1$ ni $r+1$ ga surish: $[l,r]$ va $[l,r+1)$ bir xil butun nuqtalardan iborat (farqlar massividagi `d[r + 1]--` ham shu). Haqiqiy koordinatalarda $r+1$ ishlamaydi: hodisaga "tur" beriladi (Variantlardagi so'rovlar kodiga qarang).
+4-daqiqada ikki narsa birga bo'ldi. $[2,4)$ xonani bo'shatdi, keyin $[4,7)$ o'sha xonaga kirdi. Avval tugashni yozdik, chunki shart bo'yicha bo'shagan xonani darhol ishlatish mumkin.
 
-`pair` lar uchun `sort` avval birinchi elementni, teng bo'lsa ikkinchisini solishtiradi. Hodisa `{t, delta}` ko'rinishida bo'lsa, $-1<+1$ tufayli tugash o'z-o'zidan oldin turadi — yarim ochiq oraliqlar uchun kerakli tartib qo'shimcha kodsiz chiqadi.
+Davomida 8-daqiqada son yana 3 ga chiqadi, keyin 12-daqiqada 0 ga tushadi. Eng kattasi — 3, javob ham 3.
+
+**Tadbirlar soni faqat boshlanish va tugash paytlarida o'zgaradi, shuning uchun $10^9$ daqiqa o'rniga $2n$ ta paytni ko'rish yetadi.**
+
+### Hodisa va skanlayn
+
+"Shu paytda son shunchaga o'zgardi" degan yozuv **hodisa (event)** deyiladi. Bizda u $(t,+1)$ yoki $(t,-1)$ juftligi. O'q bo'ylab suriladigan chiziq va shu usulning o'zi **skanlayn (sweep line)** deb ataladi. Bir paytda o'tayotgan tadbirlar soni — "Farqlar massivi" darsidagi kesmalar qoplami, qisqacha **qoplam (coverage)**.
+
+1. Har bir tadbirdan ikkita hodisa yozamiz: $(l_i,+1)$ va $(r_i,-1)$.
+2. Hodisalarni vaqt bo'yicha saralaymiz.
+3. `cur = 0` dan boshlab, hodisalarni birma-bir qo'shamiz.
+4. `cur` ning eng katta qiymati `best` — javob.
+
+Bu farqlar massiviga o'xshaydi: u yerda ham `d[l]++` va `d[r + 1]--` yozib, keyin yig'ib borgan edik. Bizda $r$ ning o'zi oraliqqa kirmaydi, shuning uchun $-1$ aynan $r$ da turadi. Yana bir farq — faqat o'zgarish bor paytlarni saqlaymiz. $10^9$ ta katak esa 4 GB joy olar edi.
+
+### Bir paytdagi hodisalar
+
+Vaqtlari teng hodisalardan qaysi biri oldin turishini **tenglikda tartiblash qoidasi (tie-breaking rule)** aytadi. U oraliqning o'ng cheti kirish-kirmasligiga bog'liq. Ikkala cheti ham kiradigan $[l,r]$ — **yopiq kesma (closed segment)**.
+
+| Oraliq | Teng vaqtda birinchi |
+|---|---|
+| $[l,r)$: $r$ da xona bo'sh | tugash, $-1$ |
+| $[l,r]$: $r$ da xona hali band | boshlanish, $+1$ |
 
 > [!NOTE]
-> To'xtang va o'ylang: namunadagi tadbirlar yopiq bo'lsa, ya'ni xona $r_i$ daqiqada ham band bo'lsa, javob o'zgaradimi?
+> To'xtang va o'ylang: namunadagi tadbirlar yopiq bo'lsin, ya'ni xona $r_i$ paytida ham band. Javob o'zgaradimi?
 
-O'zgaradi: 4-daqiqada $[1,10]$, $[2,4]$, $[3,6]$, $[4,7]$ — to'rttasi ham davom etadi, javob 4. Bir xil sonlar, ikki xil ma'no, ikki xil javob: kod yozishdan oldin chetlarning ma'nosini shartdan aniqlang.
+<details>
+<summary>Javobni ko'rish</summary>
+
+Ha, 4 bo'ladi. 4-daqiqada $[1,10]$, $[2,4]$, $[3,6]$ va $[4,7]$ — to'rttasi ham xonani band qilib turibdi.
+
+</details>
+
+Bir xil sonlar, lekin shart boshqa bo'lsa, javob ham boshqa. Avval chetlarning ma'nosini aniqlang.
 
 ### Nega bu to'g'ri?
 
-**`best` — eng katta qoplam.** $t$ paytdagi qoplam $(\#\,l_i\le t)-(\#\,r_i\le t)$ ga teng: $r_i\le t$ bo'lgan har bir tadbirda $l_i<r_i\le t$, ya'ni u ikkala sanoqda ham bor va qisqarib ketadi. Demak, skanlayn o'zgarmas shartni saqlaydi: koordinatasi $t$ dan katta bo'lmagan barcha hodisalar qayta ishlangach, `cur` aynan $t$ paytdagi qoplamga teng. Qoplam faqat hodisalarda o'zgaradi, shuning uchun eng kattasi `best` ga albatta tushadi. Teng koordinatali guruhda avval $-1$ lar kelgani uchun `cur` avval faqat kamayadi, keyin faqat oshadi: oraliq qiymatlar oldingi yoki keyingi haqiqiy qoplamdan oshmaydi va `best` ortiqcha qiymat olmaydi.
+Biror paytdagi hamma hodisa qo'shilgach, `cur` — shu paytdagi qoplam. Boshlangan har bir tadbir $+1$ berdi, tugagani esa uni $-1$ bilan qaytarib oldi. Namunada 4-daqiqadan keyin to'rtta $+1$ va bitta $-1$ bor: $4-1=3$.
 
-**Eng kam xonalar soni — eng katta qoplam $k$.** Kam bo'lolmaydi: qoplam $k$ bo'lgan paytda $k$ ta tadbir bir vaqtda o'tadi. $k$ ta xona yetadi: hodisalarni shu tartibda ko'rib, tadbir boshlanganda istalgan bo'sh xonani beramiz, tugaganda xonani qaytaramiz. Band xonalar soni doim `cur` ga teng va $k$ dan oshmaydi. Demak, yangi tadbir boshlanayotganda ko'pi bilan $k-1$ ta xona band va bo'sh xona albatta bor. Bu yerda ham tartib muhim: 4-daqiqada $[2,4)$ bo'shatgan xonani $[4,7)$ darhol oladi.
+Xonalar eng katta qoplamdan kam bo'lolmaydi. Shuncha xona yetadi ham. Namunada qoplam 3 dan oshmaydi. Demak, yangi tadbir boshlanayotganda ko'pi bilan 2 ta xona band, uchinchisi bo'sh.
+
+<details>
+<summary>To'liq isbot</summary>
+
+$k$ — eng katta qoplam. Hodisalarni tartib bilan ko'ramiz: tadbir boshlansa, istalgan bo'sh xonani beramiz, tugasa, xonani qaytaramiz. Band xonalar soni doim `cur` ga teng. Teng vaqtda avval $-1$ lar keladi, shuning uchun `cur` shu paytdagi haqiqiy qoplamdan oshib ketmaydi va $k$ dan katta bo'lmaydi. Demak, $+1$ dan oldin ko'pi bilan $k-1$ ta xona band va kamida bittasi bo'sh.
+
+</details>
 
 ## Amalga oshirish
+
+Jadvaldagi "O'tyapti" ustuni kodda — `cur`. Hodisani `pair` da saqlaymiz: `{vaqt, o'zgarish}`.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -100,8 +143,7 @@ int main() {
 
     int n;
     cin >> n;
-    // Hodisa: {vaqt, o'zgarish}. +1 — tadbir boshlandi, -1 — tugadi.
-    vector<pair<int, int>> ev;
+    vector<pair<int, int>> ev;  // {vaqt, +1 yoki -1}
     for (int i = 0; i < n; i++) {
         int l, r;
         cin >> l >> r;
@@ -109,11 +151,10 @@ int main() {
         ev.push_back({r, -1});
     }
 
-    // Vaqt bo'yicha saralaymiz. Vaqtlar teng bo'lsa, -1 < +1 bo'lgani uchun
-    // tugash boshlanishdan oldin turadi — [l, r) oraliqlar uchun aynan shu kerak.
+    // Vaqtlar teng bo'lsa, -1 < +1: tugash o'zi oldin turadi.
     sort(ev.begin(), ev.end());
 
-    int cur = 0;   // hozir davom etayotgan tadbirlar soni
+    int cur = 0;   // hozir o'tayotgan tadbirlar
     int best = 0;  // cur ning eng katta qiymati
     for (auto [t, delta] : ev) {
         cur += delta;
@@ -125,98 +166,99 @@ int main() {
 }
 ```
 
-- Hodisa `{vaqt, delta}` tartibida saqlanadi. `{delta, vaqt}` deb saqlasangiz (siklda `auto [delta, t]` bilan), `sort` vaqt bo'yicha emas, `delta` bo'yicha saralaydi: hamma tugashlar boshiga yig'iladi va namunada 0 chiqadi.
-- `int` yetarli: vaqtlar $10^9<2^{31}-1\approx2{,}1\cdot10^9$ va ular qo'shilmaydi, faqat solishtiriladi; `cur` esa $n$ dan oshmaydi.
-- Tadbirlar yopiq $[l_i,r_i]$ bo'lsa, bitta qator o'zgaradi: `ev.push_back({r + 1, -1})`. $r+1\le10^9+1$ hali ham `int` ga sig'adi.
+- `sort` juftliklarni avval vaqt bo'yicha, vaqt teng bo'lsa, ikkinchi son bo'yicha tartiblaydi. $[l,r)$ uchun kerakli tartib shu.
+- Yopiq $[l,r]$ va butun vaqtlar bo'lsa, bitta qator o'zgaradi: `ev.push_back({r + 1, -1})`. Xona $r+1$ da bo'shaydi.
+- `int` yetadi: vaqtlar faqat solishtiriladi, `cur` esa $n$ dan oshmaydi.
 
 ## Misol
 
-Namunadagi 14 ta hodisa saralangandan keyin quyidagicha qayta ishlanadi:
+Uchta tadbir: $[2,5)$, $[5,8)$, $[5,6)$. 5 da bittasi tugaydi, ikkitasi boshlanadi. Saralangan hodisalar:
 
-| Qadam | Hodisa $(t,\delta)$ | Tadbir | `cur` | `best` |
+| № | $\mathtt{t}$ | $\mathtt{delta}$ | $\mathtt{cur}$ | $\mathtt{best}$ |
 |---|---|---|---|---|
-| 1 | $(1,+1)$ | $[1,10)$ | 1 | 1 |
-| 2 | $(2,+1)$ | $[2,4)$ | 2 | 2 |
-| 3 | $(3,+1)$ | $[3,6)$ | 3 | 3 |
-| 4 | $(4,-1)$ | $[2,4)$ | 2 | 3 |
-| 5 | $(4,+1)$ | $[4,7)$ | 3 | 3 |
-| 6 | $(6,-1)$ | $[3,6)$ | 2 | 3 |
-| 7 | $(7,-1)$ | $[4,7)$ | 1 | 3 |
-| 8 | $(7,+1)$ | $[7,9)$ | 2 | 3 |
-| 9 | $(8,+1)$ | $[8,11)$ | 3 | 3 |
-| 10 | $(9,-1)$ | $[7,9)$ | 2 | 3 |
-| 11 | $(10,-1)$ | $[1,10)$ | 1 | 3 |
-| 12 | $(10,+1)$ | $[10,12)$ | 2 | 3 |
-| 13 | $(11,-1)$ | $[8,11)$ | 1 | 3 |
-| 14 | $(12,-1)$ | $[10,12)$ | 0 | 3 |
+| 1 | $2$ | $+1$ | $1$ | $1$ |
+| 2 | $5$ | $-1$ | $0$ | $1$ |
+| 3 | $5$ | $+1$ | $1$ | $1$ |
+| 4 | $5$ | $+1$ | $2$ | $2$ |
+| 5 | $6$ | ? | ? | ? |
+| 6 | $8$ | ? | ? | ? |
 
-Dastur 3 chiqaradi. 4–5-qadamlarda avval $[2,4)$ tugaydi, keyin $[4,7)$ boshlanadi; tartib teskari bo'lsa, `cur` $3\to4\to3$ bo'lib, javob 4 chiqardi. 7–8- va 11–12-qadamlarda ham shunday juftliklar bor, lekin u yerda noto'g'ri tartib `cur` ni faqat 3 gacha ko'taradi — tenglik xatosi har bir testda ko'rinmaydi. Oxirida `cur` $=0$: hamma tadbir tugadi.
+2-qadamda `cur` nolga tushdi: birinchi tadbir tugadi, qolganlari hali yozilmadi. 4-qadamdan keyin 5-daqiqadagi hamma hodisa qo'shildi, qoplam 2.
+
+Oxirgi ikki qatorni o'zingiz to'ldiring. Teng vaqtda $+1$ lar oldin kelsa, dastur nima chiqarar edi?
+
+<details>
+<summary>Tekshirish</summary>
+
+5-qadam: `delta = -1`, `cur = 1`, `best = 2`. 6-qadam: `delta = -1`, `cur = 0`, `best = 2`. Javob 2.
+
+$+1$ lar oldin kelsa, 5-daqiqada `cur` $1,2,3$ bo'lib oshadi, keyin 2 ga tushadi. Dastur noto'g'ri 3 ni chiqaradi.
+
+</details>
+
+Hamma tadbir tugagani uchun oxirida `cur` doim 0 bo'ladi. Dasturni tekshirishda shundan foydalaning.
 
 ## Murakkablik
 
-$2n$ ta hodisani saralash $O(n\log n)$, bitta o'tish $O(n)$. Umumiy vaqt **$O(n\log n)$**, xotira **$O(n)$**.
+$2n$ ta hodisani saralash $O(n\log n)$, bitta o'tish $O(n)$. Umumiy vaqt **$O(n\log n)$**, xotira $O(n)$.
 
-$2n=4\cdot10^5$ va $\log_2(4\cdot10^5)\approx18{,}6$, shuning uchun saralash taxminan $4\cdot10^5\cdot19\approx7{,}6\cdot10^6$ ta taqqoslash bajaradi. Xotirada $4\cdot10^5$ ta `int` juftligi: $4\cdot10^5\cdot8=3{,}2\cdot10^6$ bayt, taxminan 3,2 MB. Oddiy usuldagi $4\cdot10^{10}$ ta tekshiruv va 4 GB bilan solishtiring. Vaqt koordinatalar kattaligiga emas, faqat hodisalar soniga bog'liq.
+Eng katta cheklovda $4\cdot10^5$ ta hodisa bor, saralash taxminan $7{,}6\cdot10^6$ ta taqqoslash qiladi. Sodda usulda $4\cdot10^{10}$ ta tekshiruv edi. Vaqtlar $10^9$ gacha bo'lishi ishni ko'paytirmaydi: muhimi — hodisalar soni.
 
 ## Variantlar
 
-Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Kesmalar `vector<pair<int, int>> seg` massivida `{l, r}` ko'rinishida, so'rov nuqtalari esa `x` massivida (uzunligi `q`) allaqachon o'qilgan deb hisoblaymiz.
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Kesmalar `seg` da `{l, r}` ko'rinishida o'qilgan.
 
 ### Kesmalar birlashmasining uzunligi
 
-Son o'qida $n$ ta kesma berilgan, $-10^9\le l_i\le r_i\le10^9$. Kamida bitta kesma qoplagan qismning umumiy uzunligini toping. Masalan, $[1,4]$, $[2,6]$, $[8,10]$, $[10,11]$ ning birlashmasi $[1,6]\cup[8,11]$, uzunligi $5+3=8$. Qo'shni ikki hodisa orasidagi bo'lakni aynan `cur` ta kesma qoplaydi; `cur > 0` bo'lsa, bo'lak uzunligini qo'shamiz:
+"Sonlar o'qida $n$ ta kesma bo'yaldi. Bo'yalgan qismning umumiy uzunligi qancha?"
+
+Kamida bitta kesma qoplagan nuqtalar **kesmalar birlashmasi (union of segments)** deyiladi. Hodisalarni asosiy koddagidek tuzamiz. Qo'shni ikki hodisa orasida `cur` o'zgarmaydi. U musbat bo'lsa, shu bo'lak bo'yalgan:
 
 ```cpp
-vector<pair<int, int>> ev;
-for (auto [l, r] : seg) {
-    ev.push_back({l, +1});
-    ev.push_back({r, -1});
-}
-sort(ev.begin(), ev.end());
-
 long long total = 0;
-int cur = 0;  // hozir nechta kesma ochiq
+int cur = 0;
 for (int i = 0; i < (int)ev.size(); i++) {
-    // ev[i-1] va ev[i] orasidagi bo'lakni cur ta kesma qoplaydi
     if (i > 0 && cur > 0) total += (long long)ev[i].first - ev[i - 1].first;
     cur += ev[i].second;
 }
 ```
 
-- Uzunlik uchun chetlarning ma'nosi ham, tenglikda tartib ham muhim emas: teng koordinatali hodisalar orasidagi bo'lak uzunligi 0.
-- Ayirishdan oldin `long long` ga o'tamiz: $10^9-(-10^9)=2\cdot10^9$ `int` ga sig'maydi, `total` ham shuncha bo'lishi mumkin.
-- Shartni `cur >= k` ga almashtirsak, kamida $k$ ta kesma qoplagan uzunlik chiqadi. Vaqt $O(n\log n)$.
+$[1,4]$, $[2,6]$, $[8,10]$, $[10,11]$ uchun javob $5+3=8$. Teng vaqtdagi tartib bu yerda muhim emas: ular orasidagi uzunlik 0.
 
 ### Nuqtani nechta kesma qoplaydi: oflayn so'rovlar
 
-$n$ ta yopiq kesma va $q$ ta nuqta berilgan: har bir $x_j$ ni nechta kesma o'z ichiga oladi? "Farqlar massivi" darsidagi oflayn ishlov berishdagidek, barcha so'rovlarni oldindan o'qib, ularni ham hodisa qilamiz. Hodisaga tur beramiz: 0 — boshlanish, 1 — so'rov, 2 — tugash. Teng koordinatada `sort` aynan shu tartibni beradi: $x$ dagi so'rov $x$ da boshlanayotgan ham, tugayotgan ham kesmalarni sanaydi — yopiq kesma uchun kerakli qoida.
+"$n$ ta yopiq kesma va $q$ ta nuqta berilgan. Har bir nuqta nechta kesma ichida?"
+
+So'rovlarni ham hodisa qilamiz. Teng koordinatada tartib: boshlanish (0), so'rov (1), tugash (2).
+
+> [!NOTE] C++ eslatma: `array<int, 3>`
+> Bu — aynan 3 ta sondan iborat massiv. `pair` kabi `sort` da avval birinchi, keyin ikkinchi, keyin uchinchi son bo'yicha solishtiriladi.
 
 ```cpp
 vector<array<int, 3>> ev;  // {koordinata, tur, so'rov raqami}
 for (auto [l, r] : seg) {
-    ev.push_back({l, 0, -1});  // 0 — kesma boshlanadi
-    ev.push_back({r, 2, -1});  // 2 — kesma tugaydi
+    ev.push_back({l, 0, -1});
+    ev.push_back({r, 2, -1});
 }
-for (int j = 0; j < q; j++) ev.push_back({x[j], 1, j});  // 1 — so'rov
+for (int j = 0; j < q; j++) ev.push_back({x[j], 1, j});
 sort(ev.begin(), ev.end());
 
 vector<int> ans(q);
 int cur = 0;
 for (auto [p, type, j] : ev) {
     if (type == 0) cur++;
-    else if (type == 1) ans[j] = cur;  // javob asl o'ringa yoziladi
-    else cur--;
+    else if (type == 2) cur--;
+    else ans[j] = cur;  // javob so'rovning o'z o'rniga yoziladi
 }
 ```
 
-`array<int, 3>` ni `sort` ham chapdan o'ngga solishtiradi. So'rovlar saralanib ketgani uchun javob raqam `j` bo'yicha yoziladi. $[1,3]$, $[2,5]$, $[3,4]$ va $x=3,4,6$ uchun javoblar $3,2,0$. Kesmalar yarim ochiq bo'lsa, so'rov ikkala turdan keyin turishi kerak: 0 — boshlanish, 1 — tugash, 2 — so'rov. Vaqt $O((n+q)\log(n+q))$.
-
-> [!TIP]
-> Har bir so'rovga u kelishi bilan ham javob berish mumkin. Chap chetlarni `L` ga, o'ng chetlarni `R` ga yozib, alohida saralang. Javob $(\#\,l_i\le x)-(\#\,r_i<x)$, ya'ni "Ikkilik qidiruv asoslari" darsidagi `upper_bound` ning `L` dagi indeksi minus `lower_bound` ning `R` dagi indeksi. $r_i<x$ bo'lgan kesmalarda $l_i\le r_i<x$, shuning uchun ayirish to'g'ri.
+$[1,3]$, $[2,5]$, $[3,4]$ va 3, 4, 6 nuqtalari uchun javoblar 3, 2, 0.
 
 ### Koordinatalarni siqish
 
-Ba'zan koordinata bo'yicha massivning o'zi kerak: farqlar massivi yoki kursning keyingi qismlaridagi ma'lumot tuzilmalari. Bunda faqat kesma chetlaridagi ko'pi bilan $2n$ ta koordinata muhim. Ularni saralab, tartib raqamini beramiz: $5,300,400,10^9\to0,1,2,3$. Bu **koordinatalarni siqish (coordinate compression)** deyiladi: tartib saqlanadi, oradagi "bo'sh" koordinatalar tashlanadi. Asosiy masalaning siqilgan farqlar massivi bilan yechimi:
+"Xonalar masalasini farqlar massivi bilan yeching. Vaqtlar $10^9$ gacha, xotira esa 256 MB."
+
+Bunday massiv xotiraga sig'maydi, shuning uchun avval tayyorgarlik qadami kerak. Uchragan koordinatalarni saralab, tartib raqami bilan almashtiramiz: $5,300,10^9\to0,1,2$. Bu **koordinatalarni siqish (coordinate compression)** deyiladi. `unique` saralangan massivda takrorlarni oxiriga suradi, `erase` ularni o'chiradi. Raqamni "Ikkilik qidiruv asoslari" darsidagi `lower_bound` topadi:
 
 ```cpp
 vector<int> xs;
@@ -225,80 +267,86 @@ for (auto [l, r] : seg) {
     xs.push_back(r);
 }
 sort(xs.begin(), xs.end());
-xs.erase(unique(xs.begin(), xs.end()), xs.end());  // takrorlarni o'chiramiz
-int m = xs.size();
+xs.erase(unique(xs.begin(), xs.end()), xs.end());
 
-vector<int> d(m, 0);  // siqilgan farqlar massivi
+vector<int> d(xs.size(), 0);  // siqilgan farqlar massivi
 for (auto [l, r] : seg) {
-    int i = lower_bound(xs.begin(), xs.end(), l) - xs.begin();
-    int j = lower_bound(xs.begin(), xs.end(), r) - xs.begin();
-    d[i]++;  // [l, r): l dan boshlab band
-    d[j]--;  // r da allaqachon bo'sh
-}
-int cur = 0, best = 0;
-for (int i = 0; i < m; i++) {
-    cur += d[i];  // cur — [xs[i], xs[i+1]) bo'lagidagi tadbirlar soni
-    best = max(best, cur);
+    d[lower_bound(xs.begin(), xs.end(), l) - xs.begin()]++;
+    d[lower_bound(xs.begin(), xs.end(), r) - xs.begin()]--;
 }
 ```
 
-- `unique` qo'shni takrorlarni oxirga surib, yangi oxirni qaytaradi, `erase` ularni o'chiradi; takrorlar qo'shni bo'lishi uchun `xs` avval saralanadi.
-- Koordinataning raqami — `lower_bound` bilan topilgan o'rni. Bir koordinatadagi barcha o'zgarishlar bitta katakka tushadi, shuning uchun tenglikda tartib masalasi bu yerda yo'q. Namunada $10^9$ o'rniga 11 ta katak: 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12.
-- Vaqt $O(n\log n)$, xotira $O(n)$. Yopiq kesmalarda `xs` ga $r$ o'rniga $r+1$ qo'shiladi.
+`d` ning prefiks yig'indilaridan eng kattasi — yana asosiy masala javobi. Namunada 11 ta katak yetadi.
 
 ## Ko'p uchraydigan xatolar
 
-### Tenglikda tartib kesma ma'nosiga mos emas
+### Juftlikni `{delta, t}` tartibida saqlash
 
-Yarim ochiq oraliqlarda $+1$ ni oldin qo'ysangiz, namunada 3 o'rniga 4 chiqadi. Teskarisi ham bor: yopiq $[1,4]$ va $[4,7]$ uchun $(1,+1)$, $(4,-1)$, $(4,+1)$, $(7,-1)$ hodisalarini oddiy `sort` qilsangiz, 4 da $-1$ oldin keladi va 2 o'rniga 1 chiqadi. Shartdagi "tugagan paytda boshlanishi mumkin" — yarim ochiq, "$r$-kuni ham band" — yopiq degani. Kodni ikkita tegib turgan kesmada qo'lda tekshiring.
+`sort` birinchi son bo'yicha tartiblaydi: hamma $-1$ lar boshiga yig'iladi. Namunada 3 o'rniga 0 chiqadi. Tuzatish: vaqt birinchi tursin.
 
-### $r+1$ ni yarim ochiq oraliqqa ham qo'llash
+### Yarim ochiq oraliqda $r+1$ yozish
 
-"Farqlar massivi" darsidagi `d[r + 1]--` ni odat bo'yicha ko'chirsangiz, $[l,r)$ oraliq $[l,r]$ ga aylanadi va tegib turgan tadbirlar kesishgan deb sanaladi: namunada yana 4 chiqadi. $r+1$ faqat yopiq kesmalar va butun koordinatalar uchun. Haqiqiy koordinatalarda u kesmani uzaytirib, soxta kesishishlar hosil qiladi.
+"Farqlar massivi" darsidagi `d[r + 1]--` odat bo'lib qolgan bo'lishi mumkin. Bu yerda u tadbirni uzaytiradi: namunada 3 o'rniga 4 chiqadi. Tuzatish: $r+1$ faqat butun koordinatali yopiq kesmalar uchun.
 
 ### Siqishda kerakli koordinatani qo'shmaslik
 
-$x$ qiymati `xs` da bo'lmasa, `lower_bound` undan katta keyingi koordinataning raqamini qaytaradi. Masalan, faqat $[2,5)$ kesma bo'lsa, `xs` $=\{2,5\}$ va $x=3$ nuqtasi 5 ning katagiga tushadi: 1 o'rniga 0 chiqadi. Raqami so'raladigan barcha qiymatlarni — so'rov nuqtalarini, yopiq kesmalardagi $r+1$ ni — saralashdan oldin `xs` ga qo'shing.
+Kesma $[2,5)$, `xs` da 2 va 5. $x=3$ nuqta so'ralsa, `lower_bound` 5 ning raqamini beradi va 1 o'rniga 0 chiqadi. Tuzatish: so'raladigan hamma koordinatani saralashdan oldin `xs` ga qo'shing.
+
+### Tenglikda tartib shartga mos emas
 
 > [!WARNING]
-> Tenglik xatosi bor dastur ko'pincha "deyarli to'g'ri" ishlaydi: javob to'g'risidan bir-ikki birlikka farq qiladi va faqat chetlari ustma-ust tushgan testlarda. Stress-testda koordinatalarni kichik oling (masalan, 0–10): shunda teng chetlar ko'p uchraydi va xato tez qo'lga tushadi.
+> Yopiq $[1,4]$ va $[4,7]$ uchun asosiy kod 2 o'rniga 1 chiqaradi: 4 da avval $-1$ keladi. Chetlari ustma-ust tushmagan testlarda esa javob to'g'ri, shuning uchun xato ko'rinmaydi. Tuzatish: "tugagan paytda boshlash mumkin" — $(r,-1)$, "$r$ paytida ham band" — $(r+1,-1)$. Stress-testda vaqtlarni 0 dan 10 gacha oling: teng chetlar ko'p uchraydi.
 
 ## Xulosa
 
-- Hodisa — $(t,\delta)$ juftligi; $[l,r)$ oraliq $(l,+1)$ va $(r,-1)$ hodisalarini beradi. Bu farqlar massivining faqat noldan farqli kataklari.
-- Skanlayn hodisalarni saralab, `cur` ni yuritadi; `cur` — hozirgi paytdagi qoplam. Vaqt $O(n\log n)$ va koordinatalar kattaligiga bog'liq emas.
-- Tenglikda tartib: $[l,r)$ — avval $-1$ (`pair` saralash buni o'zi qiladi); $[l,r]$ — avval $+1$ yoki butun sonlarda $(r+1,-1)$.
-- Eng kam xonalar soni = eng katta qoplam: kam bo'lolmaydi, chunki shuncha tadbir bir vaqtda o'tadi; yetadi, chunki bo'shagan xona darhol qayta beriladi.
+- Har bir oraliq ikkita hodisa beradi: $(l,+1)$ va $(r,-1)$.
+- Hodisalarni saralab, `cur` ni yuritamiz: u hozirgi qoplamni saqlaydi.
+- Eng kam xonalar soni eng katta qoplamga teng.
+- Teng vaqtdagi tartib chetlarning ma'nosidan kelib chiqadi.
 
-**Qachon kerak?** "Bir vaqtda eng ko'pi bilan nechta…", "nechta xona (kassa, mashina) kerak?", "qancha uzunlik qoplangan?", "har bir nuqtani nechta kesma qoplaydi?" kabi savollarda, ayniqsa koordinatalar $10^9$ gacha bo'lib, massivga sig'masa. Keyingi bo'limda yangi katta mavzu — dinamik dasturlash boshlanadi: katta masala javobini kichik qism masalalar javoblaridan quramiz.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "bir vaqtda eng ko'pi bilan nechta", "nechta xona kerak" | $+1$ va $-1$ hodisalar, eng katta `cur` |
+| "qoplangan qismning umumiy uzunligi" | `cur > 0` bo'lgan bo'laklar yig'indisi |
+| "har bir nuqta nechta kesma ichida", hammasi oldindan berilgan | so'rovlar ham hodisa |
+| massiv kerak, koordinatalar $10^9$ gacha, $n\le2\cdot10^5$ | koordinatalarni siqish |
+| sodda usul har paytda hamma kesmani qayta sanaydi | faqat o'zgarishlarni yozing |
+
+**Ishlamaydi:** qaysi tadbirlarni *tanlash* kerakligi so'ralsa. Skanlayn berilgan hamma kesmani sanaydi, tanlov qilmaydi. Bitta zalga eng ko'p tadbir sig'dirish uchun "Greedy algoritmlar" darsidagi usul kerak.
+
+**Adashtirmang:** koordinatalar $10^6$ gacha bo'lsa, oddiy farqlar massivi yetadi va saralash kerak emas.
+
+Keyingi darsda dinamik dasturlashni boshlaymiz: katta masala javobini kichiklarining javobidan quramiz.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
-| Hodisa | Event | Koordinatadagi o'zgarish: $(t,\delta)$ juftligi. |
-| Skanlayn | Sweep line | Hodisalarni koordinata tartibida bitta o'tishda qayta ishlash usuli. |
+| Hodisa | Event | Biror koordinatadagi o'zgarish, masalan $(t,+1)$. |
+| Skanlayn | Sweep line | Hodisalarni koordinata tartibida bitta o'tishda ko'rib chiqish usuli. |
 | Qoplam | Coverage | Nuqtani o'z ichiga olgan kesmalar soni. |
 | Yopiq kesma | Closed segment | $[l,r]$: ikkala chet ham kiradi. |
-| Tenglikda tartiblash qoidasi | Tie-breaking rule | Teng koordinatali hodisalardan qaysi biri oldin qayta ishlanishi. |
+| Tenglikda tartiblash qoidasi | Tie-breaking rule | Teng koordinatali hodisalardan qaysi biri oldin turishi. |
 | Kesmalar birlashmasi | Union of segments | Kamida bitta kesma qoplagan nuqtalar to'plami. |
-| Koordinatalarni siqish | Coordinate compression | Muhim koordinatalarni tartibini saqlagan holda $0,1,2,\dots$ raqamlarga almashtirish. |
+| Koordinatalarni siqish | Coordinate compression | Koordinatalarni tartibini saqlab, 0, 1, 2, … raqamlariga almashtirish. |
 
 ### O'zingizni tekshiring
 
-1. Yarim ochiq $[0,3)$, $[1,4)$, $[3,5)$, $[4,6)$ tadbirlari uchun nechta xona kerak? Teng vaqtda $+1$ ni oldin qo'ygan dastur nima chiqaradi?
-2. Xuddi shu sonlar yopiq kesmalar $[l,r]$ bo'lsa, hodisalarni qanday yozasiz va javob nechaga teng?
-3. $[-5,-1]$, $[-3,2]$, $[4,4]$, $[6,9]$ kesmalari birlashmasining uzunligi qancha?
-4. Oflayn so'rovlar kodida turlarni 0 — so'rov, 1 — boshlanish, 2 — tugash qilib qo'ysak, $[1,3]$, $[3,5]$ kesmalari va $x=3$ uchun nima chiqadi? To'g'ri javob-chi?
-5. Nega asosiy kodda `best` ni faqat $+1$ hodisasidan keyin yangilash ham yetarli bo'lardi?
+1. Qo'lda hisoblang: $[0,3)$, $[1,4)$, $[3,5)$, $[4,6)$ uchun nechta xona kerak?
+2. Shu sonlar yopiq kesmalar bo'lsa, hodisalar qanday yoziladi va javob nechta?
+3. $[-5,-1]$, $[-3,2]$, $[4,4]$, $[6,9]$ birlashmasining uzunligi qancha?
+4. Xato qayerda? Oflayn so'rovlarda turlar: 0 — so'rov, 1 — boshlanish, 2 — tugash. $[1,3]$, $[3,5]$ va $x=3$ uchun nima chiqadi?
+5. Bu yerda shu usul ishlaydimi? Avtobusga $n$ ta bekatda yo'lovchilar chiqadi va tushadi. Bir vaqtda eng ko'pi bilan nechta yo'lovchi bo'lgan?
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. 2 ta xona: qoplam hech qachon 3 bo'lmaydi. Noto'g'ri tartibli dastur 3 chiqaradi: 3-daqiqada $[3,5)$ boshlanishi $[0,3)$ tugashidan oldin sanaladi.
-2. $(l,+1)$ va $(r+1,-1)$. Javob 3: 3 nuqtada $[0,3]$, $[1,4]$, $[3,5]$ (4 nuqtada ham uchta kesma bor).
-3. $[-5,-1]\cup[-3,2]=[-5,2]$ — uzunligi 7; $[4,4]$ — 0; $[6,9]$ — 3. Jami 10.
-4. 1 chiqadi: so'rov $[3,5]$ ning boshlanishidan oldin qayta ishlanadi va faqat $[1,3]$ ni ko'radi. To'g'ri javob 2.
-5. `cur` faqat $+1$ hodisasida oshadi. $-1$ dan keyingi qiymat undan oldingisidan kichik, oldingisi esa allaqachon `best` da hisobga olingan.
+1. 2 ta. 3 da va 4 da bittadan tadbir tugab, bittadan boshlanadi.
+2. $(l,+1)$ va $(r+1,-1)$. Javob 3: 3 nuqtada $[0,3]$, $[1,4]$ va $[3,5]$ bor.
+3. 10. $[-5,2]$ — 7, $[4,4]$ — 0, $[6,9]$ — 3.
+4. 1 chiqadi, to'g'risi 2: so'rov $[3,5]$ boshlanishidan oldin javob oldi. Boshlanish so'rovdan oldin tursin.
+5. Ishlaydi. Hodisa faqat $\pm1$ bo'lishi shart emas: $k$ kishi chiqsa $+k$, tushsa $-k$.
 
 </details>

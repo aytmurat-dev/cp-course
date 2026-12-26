@@ -55,7 +55,7 @@ Tadbirlarni bittalab olamiz va qarorimizdan qaytmaymiz. Qaysi qoida bilan tanlay
 
 **Eng qisqasi.** Endi boshqa kirish: $[1,5)$, $[4,7)$, $[6,10)$. Eng qisqasi — $[4,7)$, lekin u qolgan ikkalasi bilan kesishadi.
 
-| Qoida | Olindi | Eng yaxshisi |
+| Qoida | Oldi | Eng ko'pi |
 |---|---|---|
 | eng erta boshlanadigani | $2$ | $4$ |
 | eng qisqasi | $1$ | $2$ |

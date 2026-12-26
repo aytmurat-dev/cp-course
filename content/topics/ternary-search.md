@@ -5,14 +5,16 @@ prerequisites: [binary-search-real]
 
 ## Kirish
 
-Bir ko'chada yashaydigan uch do'st kechqurun uchrashmoqchi. Biri piyoda, biri velosipedda, biri samokatda, tezliklari har xil. Uchrashuv joyini bir chetga yaqin tanlasangiz, narigi chetdagi sekin do'st uzoq yuradi. Joyni o'rtaga sursangiz, kutish vaqti avval qisqaradi, ma'lum nuqtadan keyin esa yana uzayadi. Vaqt funksiyasi monoton emas, shuning uchun oldingi darslardagi ikkilik qidiruv uni to'g'ridan-to'g'ri minimallashtira olmaydi. Bu darsda shunday "avval pastga, keyin yuqoriga" yuradigan funksiyalarning eng kichik qiymatini topishni o'rganasiz.
+Bir ko'chada yashaydigan uch do'st kechqurun uchrashmoqchi. Biri piyoda, biri velosipedda, biri samokatda, tezliklari har xil. Uchrashuv joyi bir chetga yaqin bo'lsa, narigi chetdagi do'st uzoq yo'l bosadi. Joyni o'rtaga sursak, kutish vaqti avval qisqaradi, keyin esa yana uzayadi.
+
+Bu darsda shunday "avval pastga, keyin yuqoriga" yuradigan funksiyaning eng past joyini topishni o'rganasiz.
 
 ## Muammo
 
-To'g'ri yo'lda (son o'qida) $n$ ta do'st turibdi: $i$-si $x_i$ nuqtada va u bir birlik vaqtda ko'pi bilan $v_i$ masofa yura oladi. Hammasi bir vaqtda yo'lga chiqib, bitta nuqtada uchrashmoqchi. Uchrashuv nuqtasi $p$ istalgan haqiqiy son bo'lishi mumkin. Hamma yetib kelishi uchun kerak bo'ladigan eng kam vaqtni toping.
+Son o'qida $n$ ta do'st turibdi. $i$-do'st $x_i$ nuqtada, uning tezligi $v_i$, ya'ni bir birlik vaqtda ko'pi bilan $v_i$ masofa yuradi. Hamma bir vaqtda yo'lga chiqadi va bitta nuqtada uchrashadi. Uchrashuv nuqtasi istalgan haqiqiy son bo'lishi mumkin. Hamma yetib kelishi uchun eng kamida qancha vaqt kerak?
 
 - **Kirish:** birinchi qatorda $n$, ikkinchi qatorda $x_1,\dots,x_n$, uchinchi qatorda $v_1,\dots,v_n$.
-- **Chiqish:** eng kam vaqt; absolyut yoki nisbiy xatolik $10^{-6}$ dan oshmasin.
+- **Chiqish:** eng kam vaqt. Absolyut yoki nisbiy xatolik $10^{-6}$ dan oshmasin.
 - **Cheklovlar:** $1\le n\le10^5$, $1\le x_i,v_i\le10^9$.
 - Vaqt chegarasi: 2 soniya. Xotira chegarasi: 256 MB.
 
@@ -30,63 +32,98 @@ Chiqish:
 1.800000000
 ```
 
-$p=4{,}6$ nuqtada uchrashilsa, birinchi do'st $3{,}6/2=1{,}8$, ikkinchisi $1{,}4/1=1{,}4$, uchinchisi $5{,}4/3=1{,}8$ vaqt yuradi. Hamma $1{,}8$ da yig'iladi, bundan tezroq esa bo'lmaydi.
+$4{,}6$ nuqtada uchrashsak, do'stlar $3{,}6/2=1{,}8$, $1{,}4/1=1{,}4$ va $5{,}4/3=1{,}8$ vaqt yuradi. Eng sekin kelgani $1{,}8$ da yetadi.
 
-$p$ nuqtada uchrashish vaqti eng uzoq yuradigan do'stning vaqti:
+Uchrashuv nuqtasi $p$ bo'lsa, kerakli vaqt — eng kech keladigan do'stning vaqti. Uni $f(p)$ deb belgilaymiz:
 
 $$
-f(p)=\max_{1\le i\le n}\frac{|x_i-p|}{v_i}.
+f(p)=\max_{1\le i\le n}\frac{|x_i-p|}{v_i}
 $$
 
-Eng sodda usul — $p$ ni $10^{-6}$ qadam bilan sinab chiqish. Lekin $x_i$ lar $10^9$ gacha, demak $10^9/10^{-6}=10^{15}$ ta nuqta, har birida $n$ ta hisob. "Brute force va Big-O" darsidagi mo'ljal bo'yicha bu umuman sig'maydi.
+Eng sodda usul — $p$ ni mayda qadam bilan surib, hamma nuqtani sinash:
+
+```cpp
+double best = 1e18;
+for (double p = 1; p <= 1e9; p += 1e-6) best = min(best, f(p));
+```
+
+Bu $10^9/10^{-6}=10^{15}$ ta nuqta, har birida yana $n$ ta hisob. Vaqtga umuman sig'maydi.
+
+Vaqt qayerga ketyapti? $f(8)=3{,}5$, $f(9)=4$, $f(10)=4{,}5$: qiymat oshib boryapti. O'ngga yurgan sari yomonlashishi ko'rinib turibdi, sodda usul esa u yerdagi hamma nuqtani baribir sinaydi.
 
 ## G'oya
 
-### Funksiyaning shakli
+### Ikki nuqtani solishtiramiz
 
-Namunadagi $f(p)$ ni butun nuqtalarda hisoblaymiz:
+Namunada bir necha nuqtadagi vaqtni hisoblaymiz:
 
-| $p$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| $f(p)$ | 5 | 4 | 3 | 2 | 2 | 2,5 | 3 | 3,5 | 4 | 4,5 |
+| $p$ | $1$ | $3$ | $4$ | $5$ | $7$ | $10$ |
+|---|---|---|---|---|---|---|
+| $f(p)$ | $5$ | $3$ | $2$ | $2$ | $3$ | $4{,}5$ |
 
-Funksiya avval kamayadi, keyin o'sadi; eng past nuqtasi 4 bilan 5 orasida ($p^*=4{,}6$, $f(p^*)=1{,}8$). Biror $p^*$ dan chapda qat'iy kamayadigan, o'ngda qat'iy o'sadigan funksiya **unimodal funksiya (unimodal function)** deyiladi. "$f(p)\le T$ mi?" predikati $p$ bo'yicha monoton emas — "yo'q…ha…yo'q" ko'rinishida, shuning uchun oddiy ikkilik qidiruv to'g'ridan-to'g'ri ishlamaydi.
+Vaqt avval kamayadi, keyin oshadi. Bitta nuqtaga qarab, eng past joy qaysi tomonda ekanini bilib bo'lmaydi: $f(3)=f(7)=3$, lekin u 3 dan o'ngda, 7 dan esa chapda. Shuning uchun ikkita nuqta olamiz. Ular $[1,10]$ oraliqni uchta teng qismga bo'ladi: 4 va 7.
 
-### Ikki nuqta va uchdan birini tashlash
+![f(p) grafigi: 1 dan 4,6 gacha pasayadi, keyin 10 gacha ko'tariladi. m1 nuqtasi 4 da, m2 nuqtasi 7 da, 7 dan o'ngdagi qism tashlangan.](/topics/ternary-search/ternary-search-grafik.svg)
 
-$[lo,hi]$ oralig'ini ikki nuqta bilan uch teng qismga bo'lamiz:
+Ko'k nuqta — `m1`, u yerda vaqt 2. Binafsha nuqta — `m2`, u yerda vaqt 3. Yashil nuqta — biz izlayotgan eng past joy. Qizil, uzuq chiziqli qism tashlanadi. Nega?
 
-$$
-m_1=lo+\frac{hi-lo}{3},\qquad m_2=hi-\frac{hi-lo}{3}.
-$$
+`m2` da vaqt `m1` dagidan katta. Demak, bu ikki nuqta orasida funksiya allaqachon oshishni boshlagan. 7 dan o'ngda u faqat oshadi, eng past joy u yerda emas. `hi = 7` deb davom etamiz:
 
-- $f(m_1)<f(m_2)$ bo'lsa, minimum $m_2$ dan o'ngda emas: `hi = m2`.
-- Aks holda minimum $m_1$ dan chapda emas: `lo = m1`.
+| № | $\mathtt{lo}$ | $\mathtt{hi}$ | $\mathtt{m1}$ | $\mathtt{m2}$ |
+|---|---|---|---|---|
+| 1 | $1$ | $10$ | $4$ | $7$ |
+| 2 | $1$ | $7$ | $3$ | $5$ |
+| 3 | $3$ | $7$ | $4{,}33$ | $5{,}67$ |
+| 4 | $3$ | $5{,}67$ | $3{,}89$ | $4{,}78$ |
 
-Har qadamda oraliqning uchdan biri tashlanadi va $2/3$ qismi qoladi. Bu usul **ternar qidiruv (ternary search)** deyiladi: "ternar" — "uchlik", oraliq uchga bo'linadi. Bu yerda `lo` va `hi` "ha/yo'q" tomonlarini emas, minimum yotgan kesmaning chetlarini bildiradi: o'zgarmas shart — $p^*\in[lo,hi]$. Eng katta qiymat izlansa, belgi teskari bo'ladi: `if (f(m1) > f(m2)) hi = m2; else lo = m1;`.
+1. Vaqtlar 2 va 3. O'ng nuqta yomonroq: `hi = 7`.
+2. Vaqtlar 3 va 2. Endi chap nuqta yomonroq: eng past joy 3 dan chapda emas, `lo = 3`.
+3. $1{,}89$ va $2{,}33$: `hi = 5.67`.
+4. $2{,}11$ va $1{,}89$: `lo = 3.89`.
+
+To'rt qadamdan keyin $[3{,}89;\,5{,}67]$ oralig'i qoldi, $4{,}6$ uning ichida.
+
+**Ikki nuqtadan yomonrog'i tomonidagi chet qismni tashlasak, eng past joy oraliqda qoladi.**
+
+### Ternar qidiruv
+
+Bir nuqtagacha faqat kamayib, undan keyin faqat o'sadigan funksiya **unimodal funksiya (unimodal function)** deyiladi. Uning eng past joyini oraliqni uchga bo'lib topish usuli — **ternar qidiruv (ternary search)**. "Ternar" — "uchlik" degani.
+
+1. `lo` va `hi` ni eng past joy ular orasida bo'ladigan qilib tanlaymiz.
+2. `m1 = lo + (hi - lo) / 3`, `m2 = hi - (hi - lo) / 3`.
+3. $f(\mathtt{m1})<f(\mathtt{m2})$ bo'lsa, `hi = m2`, aks holda `lo = m1`.
+4. 100 marta takrorlaymiz.
+
+Eng katta qiymat kerak bo'lsa (funksiya avval o'sib, keyin kamaysa), solishtirish belgisini teskari qilamiz.
 
 > [!NOTE]
-> To'xtang va o'ylang: nega ikkilik qidiruvdagidek bitta `mid` yetmaydi?
+> To'xtang va o'ylang: $f(\mathtt{m1})=f(\mathtt{m2})$ bo'lib qolsa, eng past joy qayerda? Qaysi chetni tashlash mumkin?
 
-Bitta qiymat minimum qaysi tomonda ekanini aytmaydi. Namunada $f(3)=f(7)=3$, lekin minimum 3 dan o'ngda va 7 dan chapda. Ikki nuqtani solishtirgandagina funksiya qaysi tomonga pasayayotgani ma'lum bo'ladi.
+<details>
+<summary>Javobni ko'rish</summary>
 
-### Nechta qadam kerak?
+U `m1` bilan `m2` orasida: qiymat avval pasayib, keyin yana o'sha balandlikka qaytgan. Shuning uchun istalgan chetni tashlash mumkin. Bizning kodda `lo = m1` bajariladi.
 
-$k$ qadamdan keyin oraliq $L\cdot(2/3)^k$ ga teng. $L=10^9$ dan $10^{-6}$ gacha qisqartirish uchun
-
-$$
-\left(\tfrac32\right)^k\ge10^{15}\iff k\ge\frac{15\ln10}{\ln1{,}5}\approx85{,}2,
-$$
-
-ya'ni 86 qadam kerak. Ikkilik qidiruvdagidan ancha ko'p: har qadam oraliqni 2 emas, $1{,}5$ marta qisqartiradi. Biz 100 qadam qilamiz: $10^9\cdot(2/3)^{100}\approx2{,}5\cdot10^{-9}$. Har bir $|x_i-p|/v_i$ qiymati $p$ siljiganda ko'pi bilan $|\Delta p|/v_i\le|\Delta p|$ ga o'zgaradi ($v_i\ge1$), shuning uchun vaqtdagi xatolik ham shu tartibda qoladi.
+</details>
 
 ### Nega bu to'g'ri?
 
-$f$ unimodal, $p^*$ — minimum nuqtasi bo'lsin. $f(m_1)<f(m_2)$ va $p^*>m_2$ deb faraz qilaylik. Unda $m_1<m_2<p^*$ — ikkala nuqta ham qat'iy kamayish qismida, demak $f(m_1)>f(m_2)$. Ziddiyat, shuning uchun $p^*\le m_2$. Xuddi shunday $f(m_1)>f(m_2)$ dan $p^*\ge m_1$ chiqadi. Tenglikda $m_1$ va $m_2$ bitta qat'iy monoton qismda yota olmaydi, demak $m_1\le p^*\le m_2$ va ikkala tanlov ham xavfsiz.
+Har qadamdan keyin eng past joy `lo` va `hi` orasida qoladi. 1-qadamda $f(4)<f(7)$ edi. Eng past joy 7 dan o'ngda bo'lganida, 4 ham, 7 ham pasayish qismida yotar va $f(4)>f(7)$ chiqar edi.
 
-Endi $f$ nega unimodal? Har bir $g_i(p)=|x_i-p|/v_i$ — "V" harfi shaklidagi grafik. Bunday funksiya **qavariq (convex)**: grafikdagi ikki nuqtani tutashtiruvchi kesma grafikdan pastda emas, ya'ni $0\le\lambda\le1$ da $g_i(\lambda a+(1-\lambda)b)\le\lambda g_i(a)+(1-\lambda)g_i(b)$. O'ng tomon $\lambda f(a)+(1-\lambda)f(b)$ dan oshmaydi; $i$ bo'yicha maksimum olsak, $f$ ham qavariq ekani chiqadi. Qavariq funksiya avval kamayadi, keyin o'sadi, tekis qismi faqat eng pastda bo'lishi mumkin — bu holda ham yuqoridagi qoidalar kamida bitta minimum nuqtani saqlab qoladi.
+Bizning $f$ nega unimodal? Bitta do'stning vaqti $|x_i-p|/v_i$ — "V" harfi shaklidagi grafik. Bunday funksiya **qavariq (convex)** deyiladi: grafigidagi istalgan ikki nuqtani kesma bilan tutashtirsak, kesma grafikdan pastga tushmaydi. Qavariq funksiyalarning yig'indisi va maksimumi ham qavariq, $f$ esa "V" larning maksimumi. Qavariq funksiya avval kamayadi, keyin o'sadi, faqat eng pastida tekis joyi bo'lishi mumkin.
+
+<details>
+<summary>To'liq isbot</summary>
+
+$p^*$ — minimum nuqtasi. $f(m_1)<f(m_2)$ va $p^*>m_2$ bo'lsin. Unda $m_1<m_2<p^*$ kamayish qismida, demak $f(m_1)>f(m_2)$ — ziddiyat. Shuning uchun $p^*\le m_2$. $f(m_1)>f(m_2)$ holi simmetrik. Tenglikda ikkala nuqta bitta qat'iy monoton qismda yotolmaydi, demak $m_1\le p^*\le m_2$.
+
+Maksimum nega qavariq: $a$ va $b$ orasidagi $c$ nuqtada har bir $g_i(c)$ o'z kesmasidan baland emas. $g_i\le f$ bo'lgani uchun u kesma $f$ ning $a$ va $b$ ni tutashtirgan kesmasidan baland emas. Demak, $f(c)=\max g_i(c)$ ham undan oshmaydi.
+
+</details>
 
 ## Amalga oshirish
+
+Jadvaldagi `lo`, `hi`, `m1`, `m2` kodda ham shunday ataladi. `min_element` va `max_element` ni "Javob bo'yicha ikkilik qidiruv" darsida ko'rgan edik.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -114,8 +151,8 @@ int main() {
     for (int it = 0; it < 100; it++) {
         double m1 = lo + (hi - lo) / 3;
         double m2 = hi - (hi - lo) / 3;
-        if (f(x, v, m1) < f(x, v, m2)) hi = m2;  // minimum m2 dan o'ngda emas
-        else lo = m1;                            // minimum m1 dan chapda emas
+        if (f(x, v, m1) < f(x, v, m2)) hi = m2;  // eng past joy m2 dan o'ngda emas
+        else lo = m1;                            // eng past joy m1 dan chapda emas
     }
 
     cout << fixed << setprecision(9) << f(x, v, (lo + hi) / 2) << '\n';
@@ -123,45 +160,63 @@ int main() {
 }
 ```
 
-- Chegaralar $lo=\min x_i$, $hi=\max x_i$: bu kesmadan tashqaridagi nuqtani kesmaga yaqinlashtirsak, har bir do'stgacha masofa kamayadi, demak minimum ichkarida.
-- Har bir qadam `f` ni ikki marta chaqiradi: jami 200 ta chaqiruv, har biri $O(n)$.
-- Oxirida nuqtani emas, vaqtni — $f$ ning qiymatini chiqaramiz.
-- `double` yetarli: $x_i\le10^9$ butun sonlar `double` da aniq saqlanadi, javob esa $10^9$ dan oshmaydi.
+- Boshlang'ich chegaralar — chetdagi ikki do'st. Ulardan tashqarida uchrashish hammaga uzoqroq.
+- Oxirida nuqtani emas, vaqtni chiqaramiz: `f` ning qiymati.
+- `fabs` — kasr sonning mutlaq qiymati.
 
 ## Misol
 
-Namuna: $x=[1,6,10]$, $v=[2,1,3]$, boshida $lo=1$, $hi=10$. Qiymatlar 4 xonagacha yaxlitlangan:
+Ikki do'st: $x=[1,82]$, tezliklari 1 ga teng. Bu safar birinchi qadamda vaqtlar teng chiqadi.
 
-| Qadam | `lo` | `hi` | $m_1$ | $m_2$ | $f(m_1)$ | $f(m_2)$ | O'zgarish |
-|---|---|---|---|---|---|---|---|
-| 1 | 1 | 10 | 4 | 7 | 2 | 3 | `hi = m2` |
-| 2 | 1 | 7 | 3 | 5 | 3 | 2 | `lo = m1` |
-| 3 | 3 | 7 | 4,3333 | 5,6667 | 1,8889 | 2,3333 | `hi = m2` |
-| 4 | 3 | 5,6667 | 3,8889 | 4,7778 | 2,1111 | 1,8889 | `lo = m1` |
-| 5 | 3,8889 | 5,6667 | 4,4815 | 5,0741 | 1,8395 | 2,0370 | `hi = m2` |
-| 6 | 3,8889 | 5,0741 | 4,2840 | 4,6790 | 1,9053 | 1,8395 | `lo = m1` |
+| № | $\mathtt{lo}$ | $\mathtt{hi}$ | $\mathtt{m1}$ | $\mathtt{m2}$ | Vaqtlar |
+|---|---|---|---|---|---|
+| 1 | $1$ | $82$ | $28$ | $55$ | $54$, $54$ |
+| 2 | $28$ | $82$ | $46$ | $64$ | $45$, $63$ |
+| 3 | $28$ | $64$ | $40$ | ? | ? |
+| 4 | ? | ? | ? | ? | ? |
 
-Olti qadamdan keyin oraliq $[4{,}2840;\,5{,}0741]$, uzunligi $9\cdot(2/3)^6\approx0{,}79$, va $p^*=4{,}6$ uning ichida. Har qadamda minimum saqlanib qoldi: 3-qadamda $f(m_1)=1{,}8889$ kichikroq, shuning uchun o'ng qism tashlandi. 100 qadamdan keyin `lo` va `hi` deyarli ustma-ust tushadi va dastur $f(4{,}6)=1{,}8$ ni chiqaradi.
+1. 28 da ikkinchi do'st $82-28=54$ vaqt yuradi. 55 da birinchisi $55-1=54$ vaqt yuradi. Teng, shuning uchun `lo = 28`.
+2. 64 yomonroq: `hi = 64`.
+
+Oxirgi ikki qatorni o'zingiz to'ldiring. Dastur oxirida nima chiqaradi?
+
+<details>
+<summary>Tekshirish</summary>
+
+3-qadam: `m2 = 52`, vaqtlar 42 va 51. 52 yomonroq: `hi = 52`.
+
+4-qadam: `lo = 28`, `hi = 52`, `m1 = 36`, `m2 = 44`. Vaqtlar 46 va 43, demak `lo = 36`.
+
+Do'stlar o'rtada, $41{,}5$ nuqtada uchrashadi. Dastur `40.500000000` ni chiqaradi.
+
+</details>
 
 ## Murakkablik
 
-$K$ ta qadamning har birida $f$ ikki marta hisoblanadi. Umumiy vaqt **$O(K\cdot n)$**, bu yerda $K=\lceil\log_{3/2}(L/\varepsilon)\rceil$; xotira **$O(n)$**.
+Har bir iteratsiyada `f` ikki marta chaqiriladi, bitta chaqiruv — $n$ ta amal. Jami $2\cdot100\cdot10^5=2\cdot10^7$ ta amal.
 
-Bizda $K=100$, $n=10^5$: $2\cdot100\cdot10^5=2\cdot10^7$ ta amal. Xotira: $2\cdot10^5$ ta `double`, taxminan 1,6 MB. Oraliqni $10^{15}$ marta qisqartirish uchun ternar qidiruv $2\cdot85{,}2\approx170$ ta hisob qiladi, ikkilik qidiruv esa $\log_2 10^{15}\approx50$ ta. Shuning uchun monoton predikat topilsa, ikkilik qidiruv tezroq (pastdagi variantlarga qarang).
+Iteratsiya oraliqning uchdan ikki qismini qoldiradi. $10^9$ uzunlikdan $10^{-6}$ ga tushish uchun 86 ta iteratsiya kerak, 100 tasi zaxira bilan yetadi. Umuman, oraliq uzunligi $L$, aniqlik $\varepsilon$ bo'lsa, vaqt **$O(n\log(L/\varepsilon))$**, xotira $O(n)$.
+
+Ikkilik qidiruvga bu yerda 50 ta iteratsiya yetar edi, chunki u oraliqni 2 baravar qisqartiradi. Ternar qidiruv esa atigi $1{,}5$ baravar.
 
 ## Variantlar
 
-Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Kirish ma'lumotlari o'qilgan deb hisoblaymiz.
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Kirish o'qilgan, sonlar `long long`.
 
 ### Butun sonlarda: ustunlarni tenglashtirish
 
-$n$ ta ($n\le10^5$) ustunning balandliklari $h_i$ ($0\le h_i\le10^9$). Ustunga bir birlik qo'shish $A$, olib tashlash $R$ turadi ($A,R\le10^4$). Hamma ustunni bir xil butun $H$ balandlikka keltirishning eng kam narxini toping. Har bir ustun narxi $H$ ga nisbatan "V" shaklida, yig'indisi qavariq — ternar qidiruv ishlaydi, lekin endi $H$ butun.
+"$n$ ta ustunning balandligi $h_i$. Bitta ustunni 1 ga oshirish $A$, kamaytirish $R$ turadi. Hamma ustunni bir xil butun balandlikka eng arzon narxda keltiring."
+
+Bitta ustunning narxi balandlik $H$ ga qarab "V" shaklida o'zgaradi. Yig'indi ham qavariq, demak ternar qidiruv ishlaydi:
 
 ```cpp
 // Hamma ustunlarni H balandlikka keltirish narxi.
 long long cost(const vector<long long>& h, long long A, long long R, long long H) {
     long long s = 0;
-    for (long long x : h) s += (x < H ? A * (H - x) : R * (x - H));
+    for (long long x : h) {
+        if (x < H) s += A * (H - x);
+        else s += R * (x - H);
+    }
     return s;
 }
 
@@ -172,102 +227,116 @@ while (hi - lo > 2) {
     if (cost(h, A, R, m1) < cost(h, A, R, m2)) hi = m2;
     else lo = m1;
 }
-long long ans = cost(h, A, R, lo);  // qolgan ko'pi bilan 3 ta nuqtani ko'rib chiqamiz
+long long ans = cost(h, A, R, lo);  // qolgan ko'pi bilan 3 ta balandlik
 for (long long H = lo + 1; H <= hi; H++) ans = min(ans, cost(h, A, R, H));
 ```
 
-$hi-lo\le2$ bo'lganda $(hi-lo)/3=0$, ya'ni $m_1=lo$, $m_2=hi$ va oraliq qisqarmay qoladi. Shuning uchun sikl shu yerda to'xtaydi va qolgan nuqtalar oddiy sikl bilan tekshiriladi. Masalan, $h=[1,2,4,8,9]$, $A=3$, $R=1$ uchun $H=2$, narx 18. Narx $10^5\cdot10^9\cdot10^4=10^{18}$ gacha yetadi, shuning uchun `long long`. $10^9$ oraliqda 50 ta qadam va jami 103 ta `cost` chaqiruvi bo'ladi.
+$h=[1,2,4,8,9]$, $A=3$, $R=1$ da eng yaxshi balandlik 2, narx 18.
 
 ### Ikkilik qidiruv: $f(x+1)-f(x)$ ishorasi
 
-Butun sonlardagi unimodal yoki qavariq $f$ uchun "$f(x+1)\ge f(x)$ mi?" predikati monoton: minimumgacha "yo'q", undan keyin "ha". Birinchi "ha" — minimum nuqtasi. Bu "Ikkilik qidiruv asoslari" darsidagi shablonning aynan o'zi:
+"Xuddi shu masala, lekin `cost` ni kamroq chaqiring."
+
+Qo'shni ikki balandlikni solishtiramiz: "$H+1$ ga o'tish foydasizmi?" Qavariq funksiyada javoblar avval "yo'q", keyin "ha". Birinchi "ha" — eng arzon balandlik:
 
 ```cpp
-long long lo = *min_element(h.begin(), h.end()) - 1;  // "yo'q" (xayoliy)
-long long hi = *max_element(h.begin(), h.end());      // "ha": undan o'ngda narx kamaymaydi
+long long lo = *min_element(h.begin(), h.end()) - 1;  // "yo'q"
+long long hi = *max_element(h.begin(), h.end());      // "ha"
 while (hi - lo > 1) {
     long long mid = lo + (hi - lo) / 2;
     if (cost(h, A, R, mid + 1) >= cost(h, A, R, mid)) hi = mid;
     else lo = mid;
 }
-// hi — eng arzon balandlik, javob cost(h, A, R, hi)
+// javob — cost(h, A, R, hi)
 ```
 
-Har qadam oraliqni ikki baravar qisqartiradi va `cost` ni ikki marta chaqiradi: $10^9$ oraliqda taxminan 60 ta chaqiruv, ternar qidiruvdagi 103 ta o'rniga. Haqiqiy sonlarda ham shu g'oya ishlaydi, agar hosila $f'(x)$ ni formula bilan hisoblash mumkin bo'lsa: uning ishorasi bo'yicha ikkilik qidiruv qilinadi.
+Oraliq $10^9$ bo'lsa, taxminan 60 ta chaqiruv kerak, ternar qidiruvda esa 103 ta.
 
-> [!TIP]
-> Funksiya unimodal ekaniga ishonchingiz komil bo'lmasa, kichik kirishda uning qiymatlarini ketma-ket chop eting. "Avval kamayadi, keyin o'sadi" degan manzara ko'rinmasa, ternar qidiruv xato beradi.
+### Avval almashtirish, keyin qidiruv
 
-### Javob bo'yicha ikkilik qidiruv bilan
+"Sonlarni shunday o'zgartiringki, har keyingisi oldingisidan aynan 1 ga katta bo'lsin. Oshirish $A$, kamaytirish $R$ turadi."
 
-Asosiy masalani "Javob bo'yicha ikkilik qidiruv" darsidagi usul bilan ham yechish mumkin. $T$ vaqtda $i$-do'st $[x_i-v_iT,\;x_i+v_iT]$ kesmadagi istalgan nuqtaga yetadi. Hamma uchrasha olishi — barcha kesmalarning umumiy nuqtasi borligi, ya'ni chap uchlarning eng kattasi o'ng uchlarning eng kichigidan oshmasligi:
+Bu yerda ternar qidiruv — yechimning ikkinchi qadami. $i$-sondan $i$ ni ayirsak, talab "hamma son teng bo'lsin" ga aylanadi:
 
 ```cpp
-// T vaqtda hamma bitta nuqtaga yig'ila oladimi?
-bool canMeet(const vector<double>& x, const vector<double>& v, double T) {
-    double L = -1e18, R = 1e18;
-    for (int i = 0; i < (int)x.size(); i++) {
-        L = max(L, x[i] - v[i] * T);
-        R = min(R, x[i] + v[i] * T);
-    }
-    return L <= R;
-}
+for (int i = 0; i < n; i++) h[i] -= i;
+// endi birinchi variantdagi qidiruv
 ```
 
-`canMeet` $T$ bo'yicha monoton. Chegaralar: $lo=0$ (hamma bir joyda tursa, javob 0 va `hi` unga yaqinlashadi), $hi=10^9$ (tezlik kamida 1, masofa $10^9$ dan kichik). Vaqt ham $O(100\cdot n)$. Monoton tekshiruv topilsa, ikkilik qidiruv odatda soddaroq; ternar qidiruv esa bunday tekshiruv bo'lmagan unimodal funksiyalar uchun kerak.
+$h=[3,1,4]$, $A=R=1$ da ayirishdan keyin $[3,0,2]$ chiqadi. Hammasini 2 ga tenglaymiz, narx 3. Natija: $2,3,4$.
 
 ## Ko'p uchraydigan xatolar
 
-### Ikkilik qidiruvdagi iteratsiyalar sonini ko'chirish
+### Kam iteratsiya qilish
 
-Ternar qidiruv oraliqni har qadamda faqat $1{,}5$ marta qisqartiradi. 60 qadamdan keyin $10^9$ uzunlik $10^9\cdot(2/3)^{60}\approx0{,}027$ bo'lib qoladi. Masalan, $x=[1,3,10^9]$, $v=[1,1,10^9]$ uchun to'g'ri javob 1, 60 qadamli dastur esa $1{,}0035$ chiqaradi. Qadamlar sonini $\log_{3/2}(L/\varepsilon)$ formula bilan hisoblang.
+Ikkilik qidiruvga 60 ta iteratsiya yetgan joyda ternar qidiruvga yetmaydi. $x=[1,3,10^9]$, $v=[1,1,10^9]$ da javob 1, 60 iteratsiyali dastur esa $1{,}0035$ chiqaradi. Tuzatish: 100 ta iteratsiya.
 
 ### Butun sonlarda `hi - lo > 1` sharti
 
-$hi-lo=2$ bo'lsa, $m_1=lo$ va $m_2=hi$. $f(lo)<f(hi)$ bo'lganda `hi = m2` hech narsani o'zgartirmaydi va sikl cheksiz aylanadi. Butun ternar qidiruvni `hi - lo > 2` da to'xtatib, qolgan nuqtalarni qo'lda ko'rib chiqing.
+$hi-lo=2$ bo'lsa, `(hi - lo) / 3` nolga teng. Unda `m1 = lo`, `m2 = hi` va oraliq qisqarmaydi. Masalan, $h=[1,3]$ da sikl cheksiz aylanadi. Tuzatish: `hi - lo > 2`, qolgan balandliklarni oddiy sikl bilan ko'ring.
 
-### Unimodallikni isbotlamaslik
+### Bir nechta pasayishi bor funksiya
 
-Funksiyada bir nechta **lokal minimum (local minimum)** — atrofidagi nuqtalardan past, lekin eng past bo'lishi shart bo'lmagan nuqta — bo'lsa, ternar qidiruv noto'g'risiga tushib qolishi mumkin. $f=[5,0,6,6,4,2,8]$ (indekslar 0 dan) uchun birinchi qadamda $m_1=2$, $m_2=4$, $f(2)=6>f(4)=4$, shuning uchun 0 qiymati turgan chap qism tashlanadi va javob 2 chiqadi. Qavariq funksiyalarning yig'indisi va maksimumi qavariq — unimodallikni isbotlashning eng qulay yo'li shu.
+Yaqin atrofidagi hamma nuqtadan past joy **lokal minimum (local minimum)** deyiladi. Ular bir nechta bo'lsa, qidiruv noto'g'risiga tushishi mumkin. $f(0),\dots,f(6)$ lar $5,0,6,6,4,2,8$ bo'lsin. Birinchi qadamda $f(2)=6$ va $f(4)=4$ solishtiriladi, chap qism 0 bilan birga tashlanadi. 0 o'rniga 2 chiqadi. Tuzatish: funksiya "V" larning yig'indisi yoki maksimumi ekanini ko'rsating.
+
+### Yaxlitlangan funksiya va tekis joylar
 
 > [!WARNING]
-> Funksiya o'zgarmay qoladigan tekis qism — **plato (plateau)** — faqat eng pastda bo'lsa xavfsiz. U yuqoriroqda bo'lsa, $f(m_1)=f(m_2)$ tengligi minimum qayerdaligini aytmaydi. $f=[3,1,7,7,7,7,7,7,9]$ uchun har qadamda $f(m_1)=f(m_2)=7$, qidiruv `lo` ni o'ngga suradi va 1 o'rniga 7 ni topadi. Bunday funksiyada hech qanday tenglik qoidasi yordam bermaydi.
+> Funksiya o'zgarmay turadigan tekis qism **plato (plateau)** deyiladi. U eng pastda bo'lsa, zararsiz. Yuqorida bo'lsa, $f(\mathtt{m1})=f(\mathtt{m2})$ tengligi aldaydi.
+>
+> Misol: $f(x)=x+\lceil81/(x+1)\rceil$, $x$ — butun, $0\le x\le81$. $\lceil\ \rceil$ — yuqoriga yaxlitlash. Eng kichik qiymat $f(8)=17$. Qidiruv $[7,13]$ oralig'iga kelganda $f(9)=f(11)=18$ chiqadi, `lo = 9` bo'ladi va 8 tashlanadi. Dastur 17 o'rniga 18 chiqaradi. $f(x+1)-f(x)$ usuli ham bu yerda 18 beradi.
+>
+> Tuzatish: yaxlitlashni oxiriga qoldiring. `m1` va `m2` ni yaxlitlanmagan $x+81/(x+1)$ bo'yicha, `double` da solishtiring: u qavariq va tekis joyi yo'q. Oxirgi 3 ta nomzodda esa yaxlitlangan qiymatni hisoblab, eng kichigini oling.
 
 ## Xulosa
 
-- Ternar qidiruv unimodal (avval qat'iy kamayadigan, keyin qat'iy o'sadigan) yoki qavariq funksiyaning minimumini topadi.
-- $m_1=lo+(hi-lo)/3$, $m_2=hi-(hi-lo)/3$; $f(m_1)<f(m_2)$ bo'lsa `hi = m2`, aks holda `lo = m1`.
-- Har qadam oraliqni $2/3$ ga ko'paytiradi: kerakli qadamlar $\lceil\log_{3/2}(L/\varepsilon)\rceil$, $10^9$ dan $10^{-6}$ gacha 86 ta.
-- Butun sonlarda `hi - lo > 2` da to'xtab, qolgan nuqtalarni ko'rib chiqing yoki $f(x+1)-f(x)$ ishorasi bo'yicha ikkilik qidiruv qiling.
-- Platolar va bir nechta lokal minimum ternar qidiruvni buzadi; unimodallikni isbotlang.
+- Ternar qidiruv avval kamayib, keyin o'sadigan funksiyaning eng kichik qiymatini topadi.
+- $f(\mathtt{m1})<f(\mathtt{m2})$ bo'lsa `hi = m2`, aks holda `lo = m1`.
+- Haqiqiy sonlarda 100 ta iteratsiya, butun sonlarda `hi - lo > 2` sharti va oxirgi nomzodlarni ko'rish.
+- "V" shaklidagi funksiyalarning yig'indisi va maksimumi qavariq, ularda usul ishlaydi.
+- Yaxlitlash plato hosil qiladi: avval qidiring, keyin yaxlitlang.
 
-**Qachon kerak?** "Eng kam vaqt/masofa/narx" so'ralganda va javob bitta parametrga bog'liq, bu bog'liqlik esa avval kamayib, keyin o'ssa (ko'pincha qavariq funksiyalar yig'indisi yoki maksimumi). Keyingi darsda ikkilik qidiruvni ikkining darajalari bo'yicha sakrashlar ko'rinishida yozishni o'rganamiz.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "eng kam vaqt yoki masofa", bitta nuqtani tanlash kerak | $f(p)$ ni yozing, unimodalmi, qarang |
+| "hammasini bir xil qiymatga eng arzon keltiring" | butun sonlarda ternar qidiruv |
+| `cost` qimmat, $x$ butun | $f(x+1)-f(x)$ bo'yicha ikkilik qidiruv |
+| "har keyingisi oldingisidan 1 ga katta bo'lsin" | $i$ ni ayirib, tenglashtirishga keltiring |
+| $n\le10^5$, sodda usul hamma nuqtani sinaydi | $200\cdot n$ amal sig'adi |
+
+**Ishlamaydi:** funksiyada bir nechta lokal minimum yoki yuqorida plato bo'lsa. $\lceil d/(x+1)\rceil$ kabi yaxlitlashlar aynan shunday plato beradi. Yaxlitlanmagan ko'rinishiga o'ting.
+
+**Adashtirmang:** monoton "ha/yo'q" tekshiruvi topilsa, "Haqiqiy sonlarda ikkilik qidiruv" tezroq. Do'stlar masalasida ham bor: "$T$ vaqtda hamma uchrasha oladimi?"
+
+Keyingi darsda ikkilik qidiruvni `mid` siz, ikkining darajalari bilan sakrab bajaramiz.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
-| Ternar qidiruv | Ternary search | Oraliqni ikki nuqta bilan uchga bo'lib, har qadamda bir qismini tashlaydigan usul. |
-| Unimodal funksiya | Unimodal function | Bir nuqtagacha qat'iy kamayib, undan keyin qat'iy o'sadigan funksiya. |
-| Qavariq funksiya | Convex function | Grafikdagi istalgan ikki nuqtani tutashtiruvchi kesma grafikdan pastda bo'lmagan funksiya. |
-| Lokal minimum | Local minimum | Yaqin atrofidagi nuqtalardan kichik, lekin eng kichik bo'lishi shart bo'lmagan qiymat. |
-| Plato | Plateau | Funksiya o'zgarmay qoladigan tekis qism. |
+| Ternar qidiruv | Ternary search | Oraliqni ikki nuqta bilan uchga bo'lib, har qadamda bir chetini tashlash usuli. |
+| Unimodal funksiya | Unimodal function | Bir nuqtagacha faqat kamayib, undan keyin faqat o'sadigan funksiya. |
+| Qavariq funksiya | Convex function | Grafigidagi ikki nuqtani tutashtirgan kesma undan pastga tushmaydigan funksiya. |
+| Lokal minimum | Local minimum | Yaqin atrofidagi nuqtalardan past, lekin eng past bo'lishi shart bo'lmagan joy. |
+| Plato | Plateau | Funksiya o'zgarmay turadigan tekis qism. |
 
 ### O'zingizni tekshiring
 
-1. $lo=0$, $hi=9$ bo'lsa, birinchi qadamda $m_1$ va $m_2$ qanday? Namunadagi $f$ uchun $f(2{,}5)$ ni hisoblang.
-2. Oraliq uzunligi $10^6$, kerakli aniqlik $10^{-6}$. Ternar qidiruvga kamida nechta qadam kerak?
-3. $f(x)=|x-3|+|x-10|$ funksiyasining $[0;20]$ dagi minimumini ternar qidiruv to'g'ri topadimi? Bu funksiyada plato bor-ku.
-4. Butun sonlardagi ternar qidiruvda nega sikl `hi - lo > 2` bo'lganda to'xtaydi?
-5. $f(x+1)-f(x)$ usulida `hi` ni nega $\max h_i$ deb olish mumkin?
+1. Qo'lda hisoblang: `lo = 0`, `hi = 9` bo'lsa, `m1` va `m2` nechaga teng? Namunadagi $f$ uchun $f(2{,}5)$ ni toping.
+2. Bu yerda shu usul ishlaydimi? $f(x)=|x-3|+|x-10|$. 3 dan 10 gacha u o'zgarmaydi.
+3. Xato qayerda? Eng *katta* qiymat kerak, kodda esa `if (f(m1) < f(m2)) hi = m2;` yozilgan.
+4. Butun sonlarda sikl tugagach, nega faqat `cost(lo)` ni chiqarish yetmaydi?
+5. $f(x)=x+\lceil d/(x+1)\rceil$ ni qanday qilib xavfsiz qidiramiz?
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. $m_1=3$, $m_2=6$. $f(2{,}5)=\max(1{,}5/2;\,3{,}5/1;\,7{,}5/3)=\max(0{,}75;\,3{,}5;\,2{,}5)=3{,}5$.
-2. $(3/2)^k\ge10^{12}$, $k\ge12\ln10/\ln1{,}5\approx68{,}1$ — 69 qadam.
-3. Ha. Funksiya ikki "V" ning yig'indisi, demak qavariq. Uning platosi $[3;10]$ eng pastda (qiymati 7), qidiruv shu platodagi biror nuqtaga keladi va 7 ni topadi.
-4. $hi-lo\le2$ da $(hi-lo)/3=0$, ya'ni $m_1=lo$, $m_2=hi$ — oraliq qisqarmaydi. Qolgan ko'pi bilan 3 ta nuqta oddiy sikl bilan tekshiriladi.
-5. $H\ge\max h_i$ da hamma ustunga faqat qo'shiladi va har bir qo'shimcha birlik $nA\ge0$ turadi, ya'ni narx kamaymaydi. Demak, `cost(max + 1) >= cost(max)` — haqiqiy "ha".
+1. 3 va 6. $f(2{,}5)$ — $0{,}75$; $3{,}5$; $2{,}5$ ning eng kattasi, ya'ni $3{,}5$.
+2. Ishlaydi. Bu ikki "V" ning yig'indisi, demak qavariq. Plato eng pastda, qidiruv uning biror nuqtasiga keladi va 7 ni topadi.
+3. Qidiruv eng katta qiymat turgan qismni tashlab yuboradi. Belgi teskari bo'lishi kerak: `f(m1) > f(m2)`.
+4. 3 tagacha balandlik qoladi. Eng arzoni ularning istalgan biri bo'lishi mumkin.
+5. `m1` va `m2` ni yaxlitlanmagan $x+d/(x+1)$ bo'yicha solishtiramiz, oxirgi nomzodlarda yaxlitlaymiz.
 
 </details>

@@ -5,14 +5,18 @@ prerequisites: [dp-intro, bit-operations]
 
 ## Kirish
 
-Tanaffusda Ali va Vali oddiy o'yin o'ynashadi: stolda bir uyum tosh, navbat bilan 1, 3 yoki 4 tasini olishadi, yura olmay qolgan yutqazadi. Bir necha kundan keyin Ali g'alati narsani sezadi: uyumda 7 ta tosh bo'lib, birinchi bo'lib u yursa, Vali har safar yutadi. Bu omad emas: ba'zi pozitsiyalarda navbatdagi o'yinchi, raqib xato qilmasa, hech qachon yuta olmaydi. Bu darsda pozitsiyalarni yutuq va yutqiziqqa ajratishni, buni DP bilan hisoblashni, jadvaldan qonuniyat topib isbotlashni va Nim o'yinini XOR bilan yechishni o'rganasiz.
+Tanaffusda Ali va Vali tosh o'yinini o'ynashadi. Stolda bir uyum tosh bor, navbat bilan 1, 3 yoki 4 tasini olishadi. Yura olmay qolgan yutqazadi. Bir kuni Ali g'alati narsani sezdi: uyumda 7 ta tosh bo'lib, birinchi u yursa, Vali har safar yutadi. Bu omad emas.
+
+Bu darsda o'yin boshlanmasdan turib kim yutishini aytishni va yutadigan yurishni topishni o'rganasiz.
 
 ## Muammo
 
-Stolda $n$ ta tosh bor. Ali va Vali navbat bilan yurishadi, birinchi bo'lib Ali yuradi. Bir yurishda o'yinchi 1, 3 yoki 4 ta tosh oladi — stolda shuncha tosh bo'lsa. Yurish qila olmagan o'yinchi yutqazadi, ya'ni oxirgi toshni olgan yutadi. Ikkala o'yinchi ham **optimal o'ynaydi (optimal play)**: hech biri xato qilmaydi va yutish imkoni bo'lsa, albatta yutadi. $t$ ta o'yinning har biri uchun g'olibni aniqlang.
+Stolda $n$ ta tosh bor. Ali va Vali navbat bilan yurishadi, birinchi bo'lib Ali yuradi. Bir yurishda 1, 3 yoki 4 ta tosh olinadi, stolda shuncha tosh bo'lsa. Yura olmagan o'yinchi yutqazadi, ya'ni oxirgi toshni olgan yutadi.
 
-- **Kirish:** birinchi qatorda $t$, keyingi $t$ ta qatorda bittadan $n$.
-- **Chiqish:** har bir o'yin uchun alohida qatorda g'olibning ismi: `Ali` yoki `Vali`.
+Ikkalasi ham xatosiz o'ynaydi: yutish imkoni bo'lsa, uni qo'ldan chiqarmaydi. Bunday o'yin **optimal o'yin (optimal play)** deyiladi. Kim yutadi?
+
+- **Kirish:** birinchi qatorda o'yinlar soni $t$, keyingi $t$ ta qatorda bittadan $n$.
+- **Chiqish:** har bir o'yin uchun alohida qatorda g'olib: `Ali` yoki `Vali`.
 - **Cheklovlar:** $1\le t\le10^5$, $1\le n\le10^{18}$.
 - Vaqt chegarasi: 1 soniya. Xotira chegarasi: 256 MB.
 
@@ -37,63 +41,108 @@ Vali
 Vali
 ```
 
-$n=2$ da Ali faqat 1 ta ola oladi va oxirgi toshni Vali oladi. $n=5$ da Ali 3 ta olib, Valini xuddi shu "2 ta tosh" ahvoliga soladi. $n=7$ da esa Ali qanday yursa ham, Vali javob topadi: 6 qolsa 4 ta, 4 qolsa 4 ta, 3 qolsa 3 ta olib, Aliga 2 yoki 0 ta tosh qoldiradi.
+$n=2$ da Ali faqat bitta tosh ola oladi, oxirgisini Vali oladi. $n=5$ da Ali 3 ta olib, Valiga 2 ta qoldiradi. Endi yutqazadigan ahvolda Vali.
 
-Eng sodda yechim — rekursiya: `wins(n)` har bir yurishni sinaydi va `wins(n - x)` ni chaqiradi; raqib yutqazadigan yurish topilsa, navbatdagi o'yinchi yutadi. Barcha yurishlar sinalsa, chaqiruvlar soni $C_n=1+C_{n-1}+C_{n-3}+C_{n-4}$ ($n\ge4$): $n=50$ da $38\,580\,030\,723$ ta. "Memoizatsiyali rekursiya" darsidagidek javoblarni eslab qolsak, ish $O(n)$ ga tushadi, lekin $n=10^{18}$ da bu $10^{18}$ ta holat — na vaqtga, na xotiraga sig'adi.
+Sodda usul — rekursiya. Hamma yurishni sinaymiz. Raqib yutqazadigan yurish topilsa, biz yutamiz:
+
+```cpp
+bool wins(long long n) {
+    bool res = false;
+    for (int x : {1, 3, 4})
+        if (x <= n && !wins(n - x)) res = true;
+    return res;
+}
+```
+
+$n=50$ dayoq bu $38\,580\,030\,723$ ta chaqiruv. Javoblarni eslab qolsak, har bir $n$ bir marta hisoblanadi. Lekin $n=10^{18}$ da $10^{18}$ ta katak kerak, bu ham sig'maydi.
+
+Vaqt qayerga ketyapti? Bu usul javoblar orasida qonuniyat bor-yo'qligiga qaramaydi va har bir $n$ ni alohida hisoblaydi.
 
 ## G'oya
 
-### O'yinni oxiridan tahlil qilamiz
+### Kichik uyumlardan boshlaymiz
 
-Har bir $n$ uchun savol bitta: "$n$ ta tosh qoldi, navbat menda — yuta olamanmi?" Javob faqat $n$ ga bog'liq, kim navbatda ekaniga emas, chunki ikkala o'yinchining yurishlari bir xil. Bunday o'yin **xolis o'yin (impartial game)** deyiladi.
+Avval tabiiy fikrni sinaymiz: har safar eng ko'p tosh olaylik. $n=5$ da Ali 4 ta oladi, 1 ta qoladi va uni Vali oladi. Ali yutqazdi, holbuki 3 ta olib yutishi mumkin edi. Demak, nechta olganimiz emas, raqibga **nechta qoldirganimiz** muhim.
 
-Kichik $n$ lardan boshlaymiz. $n=0$ da yurish yo'q — navbatdagi o'yinchi yutqazdi. $n=1,3,4$ da hamma toshni olib, raqibni $n=0$ ga qo'yamiz. $n=2$ dan yagona yurish raqibga yutuqli $n=1$ ni qoldiradi. Har safar oldin aniqlangan kichikroq $n$ larga tayanamiz — bu "Dinamik dasturlashga kirish" darsidagi holat va o'tishning o'zi.
+Shuning uchun kichik uyumlardan boshlab, har biri uchun savol beramiz: navbatdagi o'yinchi yutadimi? "Qoladi" ustunida — bitta yurishdan keyin stolda qolishi mumkin bo'lgan toshlar soni.
+
+| $n$ | Qoladi | Navbatdagi |
+|---|---|---|
+| $0$ | — | yutqazadi |
+| $1$ | $0$ | yutadi |
+| $2$ | $1$ | yutqazadi |
+| $3$ | $2,0$ | yutadi |
+| $4$ | $3,1,0$ | yutadi |
+| $5$ | $4,2,1$ | yutadi |
+| $6$ | $5,3,2$ | yutadi |
+| $7$ | $6,4,3$ | yutqazadi |
+
+- $n=0$: yurish yo'q, navbatdagi o'yinchi yutqazdi.
+- $n=2$: raqibga faqat 1 qoldira olamiz, u esa yutadi.
+- $n=5$: 4 yoki 1 qoldirsak, raqib yutadi. Lekin 2 qoldirish ham mumkin — bitta yaxshi yurish yetadi.
+- $n=7$: 6, 4 va 3 — hammasida raqib yutadi. Yaxshi yurish yo'q.
+
+**Raqibga yutqazadigan uyum qoldira olsak, yutamiz. Har qanday yurish raqibga yutadigan uyum qoldirsa, yutqazamiz.**
 
 ### Yutuq va yutqiziq pozitsiyalar
 
-O'yinning joriy holati **pozitsiya (position)** deyiladi; bizda u stoldagi toshlar soni $n$. Yurish qilib bo'lmaydigan pozitsiya — **yakuniy pozitsiya (terminal position)**, bizda faqat $n=0$. Navbatdagi o'yinchi raqib qanday o'ynamasin yuta oladigan pozitsiya — **yutuq pozitsiya (winning position)**, raqib optimal o'ynasa, navbatdagi o'yinchi albatta yutqazadigan pozitsiya — **yutqiziq pozitsiya (losing position)**. Jadvallarda ularni W va L deb belgilaymiz (inglizcha *win* va *lose*).
+O'yinning hozirgi holati **pozitsiya (position)** deyiladi. Bizda u — toshlar soni $n$. Yurish qolmagan pozitsiya — **yakuniy pozitsiya (terminal position)**, bizda $n=0$.
 
-> [!IMPORTANT]
-> Pozitsiya **yutuq**, agar undan **kamida bitta** yurish yutqiziq pozitsiyaga olib borsa. Pozitsiya **yutqiziq**, agar undan **har bir** yurish yutuq pozitsiyaga olib borsa. Yakuniy pozitsiya — yutqiziq: unda yurish yo'q.
+Navbatdagi o'yinchi optimal o'ynab yutadigan pozitsiya **yutuq pozitsiya (winning position)** deyiladi, uni W deb belgilaymiz. Raqib optimal o'ynasa, navbatdagi o'yinchi yutqazadigan pozitsiya — **yutqiziq pozitsiya (losing position)**, belgisi L.
 
-DP tilida: holat — pozitsiya, o'tish — yurish, boshlang'ich holat — $\text{win}_0=\text{yolg'on}$. $\text{win}_n$ — "$n$ ta tosh qolganda navbatdagi o'yinchi yutadimi?" savolining javobi:
+Bu yerda Ali va Valining yurishlari bir xil, farqi faqat navbatda. Bunday o'yin **xolis o'yin (impartial game)** deyiladi. Shuning uchun javob faqat $n$ ga bog'liq.
 
-$$
-\text{win}_n=\text{rost}\iff\text{shunday } x\in\{1,3,4\} \text{ bor}:\ x\le n\ \text{va}\ \text{win}_{n-x}=\text{yolg'on}.
-$$
+1. Yakuniy pozitsiyaga L yozamiz.
+2. Qolganlarini kichigidan boshlab ko'ramiz. L ga olib boradigan yurish bo'lsa — W, bo'lmasa — L.
+3. $n$ katta bo'lsa, birinchi qiymatlardan qonuniyat qidiramiz va uni isbotlaymiz.
 
-Har bir yurish toshlarni kamaytiradi, shuning uchun jadval $n$ ning o'sish tartibida to'ldiriladi:
+Bu "Dinamik dasturlashga kirish" darsidagi DP: holat — pozitsiya, o'tish — yurish, boshlang'ich holat — yakuniy pozitsiya.
 
-| $n$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Pozitsiya | L | W | L | W | W | W | W | L | W | L | W | W | W | W | L |
+### Har yettita qadamda takror
 
-### Qonuniyat: 7 lik davr
+Birinchi 21 ta pozitsiyani yettitadan yozamiz:
 
-Yutqiziq pozitsiyalar 0, 2, 7, 9, 14 — jadval har 7 qadamda takrorlanadi. Ketma-ketlikdagi takrorlanuvchi bo'lak uzunligi **davr (period)** deyiladi. Taxminimiz: **$n$ yutqiziq $\iff n\bmod7\in\{0,2\}$**. Unda javob uchun $n\bmod7$ yetarli: masalan, $10^6\equiv1\pmod7$, demak $10^{18}\equiv1$ — yutuq pozitsiya.
+```text
+n :  0  1  2  3  4  5  6
+     L  W  L  W  W  W  W
+
+n :  7  8  9 10 11 12 13
+     L  W  L  W  W  W  W
+
+n : 14 15 16 17 18 19 20
+     L  W  L  W  W  W  W
+```
+
+Uchala qator bir xil. Takrorlanadigan bo'lak uzunligi **davr (period)** deyiladi, bizda u 7. Demak, $n$ ni 7 ga bo'lgandagi qoldiq yetadi: qoldiq 0 yoki 2 bo'lsa — L, aks holda W.
 
 > [!NOTE]
-> To'xtang va o'ylang: jadvalda bor-yo'g'i 15 ta qiymat bor. Nega 7 lik davr $n=10^{18}$ gacha buzilmaydi?
+> To'xtang va o'ylang: $n=20$ da Ali yutadimi? Yutsa, birinchi yurishda nechta tosh olishi kerak?
 
-$n\ge4$ da $\text{win}_n$ faqat $\text{win}_{n-1}$, $\text{win}_{n-3}$, $\text{win}_{n-4}$ ga, ya'ni oxirgi to'rtta qiymatga bog'liq. 7–10 dagi to'rtlik (L W L W) 0–3 dagi to'rtlik bilan bir xil. Shuning uchun $\text{win}_{11}$ aynan $\text{win}_4$ hisoblangan qiymatlardan hisoblanadi va unga teng, keyin $\text{win}_{12}=\text{win}_5$ va hokazo: induksiya bo'yicha $\text{win}_{n+7}=\text{win}_n$. Bu mulohazani oyna usuli deb ataymiz: u har qanday chekli yurishlar to'plamiga qo'llanadi.
+<details>
+<summary>Javobni ko'rish</summary>
+
+20 ni 7 ga bo'lsak, qoldiq 6 — W, Ali yutadi. U raqibga L qoldirishi kerak. 4 ta olsa, 16 qoladi, uning qoldig'i 2 — L. 1 ta olsa 19, 3 ta olsa 17 qoladi, ikkalasi ham W.
+
+</details>
 
 ### Nega bu to'g'ri?
 
-**W/L qoidasi.** Toshlar soni bo'yicha induksiya. $n=0$ da navbatdagi o'yinchi yura olmaydi va yutqazadi — bu L. Barcha $m<n$ uchun qoida to'g'ri bo'lsin. Agar $n$ dan biror yutqiziq $m$ ga yurish bo'lsa, o'yinchi uni qiladi va faraz bo'yicha navbatni olgan raqib nima qilsa ham yutqazadi. Agar har bir yurish yutuq pozitsiyaga olib borsa, o'yinchi nima qilmasin, raqib yutuq pozitsiyada navbatni oladi va yutadi. Har bir yurish toshlarni kamaytiradi, demak o'yin albatta tugaydi va durang bo'lmaydi.
+Yutish strategiyasi: har safar raqibga L qoldiramiz. L dan esa raqib faqat W ga chiqa oladi, keyin biz yana L qoldiramiz. Toshlar kamayib boradi va oxirida raqib 0 ta tosh oldida qoladi.
 
-**Qonuniyatni tekshirishning umumiy usuli.** Pozitsiyalarning $S$ to'plami ikki shartni qanoatlantirsin: (1) $S$ dagi pozitsiyadan har bir yurish $S$ dan tashqariga olib chiqadi; (2) tashqaridagi har bir pozitsiyadan $S$ ga kamida bitta yurish bor. Unda $S$ — aynan yutqiziq pozitsiyalar to'plami. Isbot yana induksiya: $S$ dagi pozitsiyadan hamma yurishlar (faraz bo'yicha) yutuq pozitsiyalarga olib boradi — demak u yutqiziq; tashqaridagi pozitsiyadan yutqiziqqa yurish bor — demak u yutuq. Yakuniy pozitsiya (2) shart tufayli albatta $S$ da.
+Davr nega $10^{18}$ gacha buzilmaydi? $n$ ning javobi faqat $n-1$, $n-3$ va $n-4$ ga, ya'ni oldingi to'rtta katakka bog'liq. 7, 8, 9, 10 kataklari 0, 1, 2, 3 kataklari bilan bir xil: L W L W. Demak, 11-katak ham 4-katak bilan bir xil hisoblanadi, 12-katak 5 bilan va hokazo.
 
-$S=\{n:\ n\bmod7\in\{0,2\}\}$ uchun shartlarni qoldiqlar bo'yicha tekshiramiz:
+<details>
+<summary>To'liq isbot</summary>
 
-| $n\bmod7$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
-|---|---|---|---|---|---|---|---|
-| 1, 3, 4 ta olingach qoldiq | 6, 4, 3 | 0, 5, 4 | 1, 6, 5 | 2, 0, 6 | 3, 1, 0 | 4, 2, 1 | 5, 3, 2 |
-| $S$ dami? | ha | yo'q | ha | yo'q | yo'q | yo'q | yo'q |
-| $S$ ga yurish | — | 1 ta | — | 1 yoki 3 ta | 4 ta | 3 ta | 4 ta |
+**W va L qoidasi.** Toshlar soni bo'yicha ketma-ket tekshiramiz. $n=0$ da navbatdagi o'yinchi yutqazadi. $n$ dan kichik hamma pozitsiyada belgilar to'g'ri bo'lsin. $n$ dan L ga yurish bo'lsa, o'yinchi shuni qiladi va raqib yutqazadigan ahvolga tushadi. Hamma yurish W ga olib borsa, raqib yutadigan ahvolda qoladi. Demak, $n$ ning belgisi ham to'g'ri. Har yurishda tosh kamayadi, shuning uchun o'yin albatta tugaydi.
 
-0 va 2 ustunlarida yangi qoldiqlar orasida 0 ham, 2 ham yo'q — (1) bajarildi. Qolgan ustunlarda $S$ ga yurish bor va u doim mumkin: olinadigan toshlar soni qoldiqdan, demak $n$ dan ham katta emas — (2) bajarildi.
+**Davr.** Ketma-ket to'rtta katak keyingi katakni to'liq belgilaydi. 7–10-kataklar 0–3-kataklar bilan bir xil bo'lgani uchun har bir $n\ge0$ da $n+7$ va $n$ ning belgilari bir xil.
+
+</details>
 
 ## Amalga oshirish
+
+Jadvaldagi W kodda — `win[i] = true`, L esa — `false`. Bitta davr, ya'ni 7 ta katak yetadi.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -103,13 +152,13 @@ int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    // win[i] — i ta tosh qolganda navbatdagi o'yinchi yutadimi (i = 0..6).
-    const int moves[3] = {1, 3, 4};
+    // win[i] — i ta tosh qolganda navbatdagi o'yinchi yutadimi.
+    vector<int> moves = {1, 3, 4};
     bool win[7];
     for (int i = 0; i < 7; i++) {
-        win[i] = false;  // yutuq yurish topilmaguncha — yutqiziq
+        win[i] = false;  // yaxshi yurish topilmaguncha — yutqiziq
         for (int x : moves) {
-            if (x <= i && !win[i - x]) win[i] = true;  // raqibni L ga qo'yamiz
+            if (x <= i && !win[i - x]) win[i] = true;
         }
     }
 
@@ -118,193 +167,188 @@ int main() {
     while (t--) {
         long long n;
         cin >> n;
-        cout << (win[n % 7] ? "Ali" : "Vali") << '\n';
+        if (win[n % 7]) cout << "Ali\n";
+        else cout << "Vali\n";
     }
     return 0;
 }
 ```
 
-- `win` 0-indeksli: `win[i]` — $i$ ta tosh qolgan pozitsiya, `win[0] = false` — yakuniy pozitsiya.
-- Ichki sikl G'oyadagi formulani hisoblaydi; `x <= i` sharti stolda yo'q toshlarni olishni (manfiy indeksni) taqiqlaydi.
-- 7 lik davr isbotlangani uchun `win[n % 7]` aynan $\text{win}_n$ ga teng, shuning uchun jadvalning birinchi 7 katagi yetarli.
-- `n` — `long long`: $10^{18}$ `int` ga (taxminan $2{,}1\cdot10^9$ gacha) sig'maydi. `n % 7` esa 0 dan 6 gacha.
+- `x <= i` sharti stolda yo'q toshni olishni taqiqlaydi. Usiz indeks manfiy bo'lib qoladi.
+- $i=0$ da ichki shart hech qachon bajarilmaydi, `win[0]` `false` bo'lib qoladi — bu yakuniy pozitsiya.
+- `n` uchun `long long` kerak, `n % 7` esa 0 dan 6 gacha.
 
 ## Misol
 
-Kod jadvalni qanday to'ldirishini kuzatamiz. Har bir qatorda $i$ dan mumkin bo'lgan yurishlar va ular olib boradigan pozitsiyalar:
+$n=13$ da bitta to'liq o'yinni kuzatamiz. Ali L qoldirib o'ynaydi. Vali yutqiziq pozitsiyada, u avval 1 ta, keyin 3 ta tosh olsin. "Harakat" — kim yuradi va nechta oladi.
 
-| $i$ | 1 ta olsa | 3 ta olsa | 4 ta olsa | `win[i]` | Yutuq yurish |
-|---|---|---|---|---|---|
-| 0 | — | — | — | L | — |
-| 1 | 0 (L) | — | — | W | 1 ta |
-| 2 | 1 (W) | — | — | L | — |
-| 3 | 2 (L) | 0 (L) | — | W | 1 yoki 3 ta |
-| 4 | 3 (W) | 1 (W) | 0 (L) | W | 4 ta |
-| 5 | 4 (W) | 2 (L) | 1 (W) | W | 3 ta |
-| 6 | 5 (W) | 3 (W) | 2 (L) | W | 4 ta |
+| № | `n` | `n % 7` | `win` | Harakat |
+|---|---|---|---|---|
+| 1 | 13 | 6 | W | Ali: 4 ta |
+| 2 | 9 | 2 | L | Vali: 1 ta |
+| 3 | 8 | 1 | W | Ali: 1 ta |
+| 4 | 7 | 0 | L | Vali: 3 ta |
+| 5 | ? | ? | ? | ? |
+| 6 | ? | ? | ? | ? |
 
-Namunadagi $n=1,2,5,7$ ning 7 ga qoldiqlari 1, 2, 5, 0; $10^{18}\equiv1$ bo'lgani uchun $10^{18}-1\equiv0$. Jadvaldan W, L, W, L, L o'qiladi va `Ali`, `Vali`, `Ali`, `Vali`, `Vali` chiqadi.
+- 1-qadam: 12 yoki 10 qoldirsa, Vali W oladi. Faqat 9 — L.
+- 3-qadam: 1 ta olib, 7 qoldiradi.
 
-Yutish strategiyasi: har safar raqibga yutqiziq pozitsiya qoldiring — "Yutuq yurish" ustuni aynan shuni ko'rsatadi. $n=5$ da Ali 3 ta oladi, Vali 1 ta olishga majbur, oxirgi toshni Ali oladi.
+Oxirgi ikki qatorni o'zingiz to'ldiring. Vali 2-qadamda boshqacha yursa, yuta olarmidi?
+
+<details>
+<summary>Tekshirish</summary>
+
+| № | `n` | `n % 7` | `win` | Harakat |
+|---|---|---|---|---|
+| 5 | 4 | 4 | W | Ali: 4 ta |
+| 6 | 0 | 0 | L | tamom |
+
+Vali yura olmaydi va yutqazadi. 9 dan boshqa yurishlar 6 yoki 5 qoldiradi, ikkalasi ham Ali uchun W. Demak, Vali yuta olmasdi.
+
+</details>
 
 ## Murakkablik
 
-Jadval: 7 ta pozitsiya × 3 ta yurish = 21 ta tekshiruv, ya'ni $O(1)$. Har bir so'rov — bitta qoldiq va bitta katak. Umumiy vaqt **$O(t)$**: $t=10^5$ da taxminan $10^5$ ta amal, bizda 0,02 soniya atrofida. Xotira **$O(1)$**.
+Jadval — 7 ta pozitsiya va 3 ta yurish, ya'ni 21 ta tekshiruv. Har bir o'yin — bitta qoldiq va bitta katak. Vaqt **$O(t)$**, xotira **$O(1)$**.
 
-Umumiy holda "Memoizatsiyali rekursiya" darsidagi qoida ishlaydi: vaqt = holatlar soni × o'tishlar soni, ya'ni pozitsiyalar × yurishlar. Davrsiz $n=10^{18}$ uchun $10^{18}$ ta katak kerak bo'lardi — har biri bir bayt bo'lsa ham, million terabayt.
+Umumiy holda DP vaqti — pozitsiyalar soni marta yurishlar soni. Yurishlar boshqacha bo'lsa, faqat `moves` o'zgaradi. Masalan, $n\le10^5$ va 100 xil yurish bo'lsa, `win` ni $n$ gacha to'ldiramiz: $10^7$ ta tekshiruv, davr qidirish shart emas.
 
 ## Variantlar
 
-Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Kirish ma'lumotlari o'qib olingan, birinchi bo'lib Ali yuradi va, alohida aytilmasa, yura olmagan o'yinchi yutqazadi deb hisoblaymiz.
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Kirish o'qilgan, birinchi bo'lib Ali yuradi.
 
-### Ixtiyoriy yurishlar to'plami
+### Panjaradagi fishka
 
-Yurishlar — turli musbat sonlar $a_1,\dots,a_k$, $n\le10^5$, $k\le100$. Formula o'sha, faqat 1, 3, 4 o'rniga `a` dagi sonlar:
+"Fishka $h\times w$ panjarada turibdi. Bir yurishda u bir katak yuqoriga yoki chapga suriladi, `#` katakka kirib bo'lmaydi. Yura olmagan yutqazadi."
 
-```cpp
-// a — k ta yurish; win[i] — i ta tosh qolganda navbatdagi o'yinchi yutadimi
-vector<char> win(n + 1, 0);
-for (int i = 1; i <= n; i++) {
-    for (int x : a) {
-        if (x <= i && !win[i - x]) {
-            win[i] = 1;
-            break;  // bitta yutuq yurish yetarli
-        }
-    }
-}
-// javob: win[n] ? "Ali" : "Vali"
-```
-
-Vaqt $O(nk)$: ko'pi bilan $10^7$ ta tekshiruv. $n$ juda katta bo'lsa, oyna usuli yordam beradi: eng katta yurish $K$ bo'lsa, ketma-ket $K$ ta qiymat keyingilarini belgilaydi, bunday oynalar esa $2^K$ tadan oshmaydi — ketma-ketlik albatta takrorlana boshlaydi. Lekin davr boshidan boshlanmasligi mumkin: $\{2,4,7\}$ uchun 0 va 1 — L, 3 — W, 4 dan boshlab esa $n$ yutqiziq $\iff$ $n$ 3 ga karrali.
-
-### Graf va panjaradagi o'yin
-
-Fishka yo'naltirilgan grafning $s$ uchida turibdi; yurish — fishkani chiquvchi qirra bo'ylab qo'shni uchga surish. Graf siklsiz ekani kafolatlangan, shuning uchun o'yin albatta tugaydi; chiquvchi qirrasi yo'q uch — yakuniy pozitsiya. Graf "Graflar va ularni saqlash" darsidagidek `adj` da, uchlar 1 dan $n$ gacha, `memo` esa −1 bilan to'ldirilgan:
+Pozitsiya endi ikki son: qator va ustun. Qoida o'zgarmaydi, jadvalni yuqoridan pastga, chapdan o'ngga to'ldiramiz:
 
 ```cpp
-// adj[v] — v dan chiquvchi qirralar; memo[v] = -1 — hali hisoblanmagan
-int win(int v) {
-    if (memo[v] != -1) return memo[v];
-    int res = 0;                     // chiquvchi qirra bo'lmasa — L
-    for (int u : adj[v])
-        if (win(u) == 0) res = 1;    // raqibni yutqiziq uchga yuboramiz
-    return memo[v] = res;
-}
-// javob: win(s) ? "Ali" : "Vali"
-```
-
-Har bir uch bir marta hisoblanadi, har bir qirra bir marta ko'riladi: $O(n+m)$. Rekursiya chuqurligi $n$ ga yetsa, uchlarni teskari topologik tartibda sikl bilan hisoblang ("Topologik saralash" darsi). Grafda sikl bo'lsa, o'yin cheksiz davom etib, durang bo'lishi mumkin — bu jadval u holda ishlamaydi.
-
-Panjara — yashirin graf. Fishka $h\times w$ panjarada bir katak chapga yoki yuqoriga yuradi, `#` kataklarga kirib bo'lmaydi. Yurishlar yuqoriga va chapga bo'lgani uchun jadvalni yuqoridan pastga, chapdan o'ngga to'ldiramiz (indekslar 0 dan):
-
-```cpp
-// g — h ta satr ('.' yoki '#'); win[r][c] — fishka (r, c) da turganda
-vector<vector<char>> win(h, vector<char>(w, 0));
+vector<vector<bool>> win(h, vector<bool>(w, false));
 for (int r = 0; r < h; r++)
     for (int c = 0; c < w; c++) {
         if (g[r][c] == '#') continue;
-        if (r > 0 && g[r - 1][c] == '.' && !win[r - 1][c]) win[r][c] = 1;
-        if (c > 0 && g[r][c - 1] == '.' && !win[r][c - 1]) win[r][c] = 1;
+        if (r > 0 && g[r - 1][c] == '.' && !win[r - 1][c]) win[r][c] = true;
+        if (c > 0 && g[r][c - 1] == '.' && !win[r][c - 1]) win[r][c] = true;
     }
 ```
 
-Vaqt $O(hw)$. Devorsiz panjarada $(r,c)$ yutqiziq $\iff$ $r+c$ juft: har bir yurish $r+c$ juftligini o'zgartiradi, toq $r+c$ dan esa doim yurish bor — ikki shart bajarildi.
+Fishka $(r,c)$ da tursa, javob `win[r][c]` da.
 
-### Nim va XOR
+### Nim
 
-Stolda $n$ ta uyum, $i$-uyumda $a_i$ ta tosh. Bir yurishda o'yinchi bitta uyumdan istalgan musbat sondagi toshni oladi. Bu **Nim** o'yini. Pozitsiyalar soni $(a_1+1)\cdots(a_n+1)$ — DP uchun juda ko'p, javobni esa bitta XOR beradi. $s=a_1\oplus a_2\oplus\dots\oplus a_n$ bo'lsin:
+"$n$ ta uyum bor. Bir yurishda bitta uyumdan istalgancha tosh olinadi, kamida bitta. Kim yutadi va Ali birinchi bo'lib qanday yurishi kerak?"
 
-$$
-\text{pozitsiya yutqiziq}\iff s=0.
-$$
+Bu o'yin **Nim** deyiladi. Pozitsiyalar juda ko'p, lekin qoida qisqa: hamma uyumlarning XOR i $s$ nol bo'lsa — L, aks holda W. $[3,4,5]$ ni ikkilikda yozamiz:
 
-Bu **Buton teoremasi (Bouton's theorem)**. Isbot — ikki shart, $S=\{s=0\}$ uchun:
+```text
+3   0 1 1
+4   1 0 0
+5   1 0 1
+s   0 1 0
+```
 
-1. $s=0$ bo'lsin. Yurish bitta uyumni o'zgartiradi: $a_i\to a_i'<a_i$. "Bit amallari" darsidagi $x\oplus x=0$ xossasi bo'yicha eski $a_i$ ni XOR bilan "chiqarib", yangisini qo'shamiz: yangi XOR $s\oplus a_i\oplus a_i'=a_i\oplus a_i'\ne0$.
-2. $s\ne0$ va $k$ — $s$ ning eng katta 1 biti bo'lsin. XOR ustunlar bo'yicha hisoblangani uchun $k$-biti 1 bo'lgan uyumlar soni toq, demak kamida bitta $a_i$ bor. $a_i'=a_i\oplus s$ da $k$ dan yuqori bitlar o'zgarmaydi, $k$-bit esa 0 ga tushadi, ya'ni $a_i'<a_i$ — bu to'g'ri yurish. Yangi XOR: $s\oplus a_i\oplus a_i'=s\oplus s=0$.
-
-Ikkinchi band yutuq yurishni ham beradi:
+$s=0$ bo'lsa, bitta uyumni o'zgartirish XOR ni albatta nolmas qiladi. $s\ne0$ bo'lsa, uni nolga tushirish mumkin. $s$ ning eng chap 1 biti turgan ustunda biti 1 bo'lgan uyumni topamiz va `a[i]` ni `a[i] ^ s` ga tushiramiz. Bu yerda $3\oplus2=1$: 1-uyumdan 2 ta tosh olamiz, $1\oplus4\oplus5=0$.
 
 ```cpp
-// a — n ta uyum (long long)
 long long s = 0;
 for (int i = 0; i < n; i++) s ^= a[i];
-if (s == 0) {
-    cout << "Vali\n";  // Ali yutqiziq pozitsiyada
-} else {
-    for (int i = 0; i < n; i++) {
-        if ((a[i] ^ s) < a[i]) {  // a[i] da s ning eng katta biti bor
-            cout << "Ali " << i + 1 << ' ' << a[i] - (a[i] ^ s) << '\n';
-            break;
-        }
+if (s == 0) cout << "Vali\n";
+for (int i = 0; i < n; i++) {
+    if ((a[i] ^ s) < a[i]) {  // shu uyumni kichraytirib bo'ladi
+        cout << "Ali " << i + 1 << ' ' << a[i] - (a[i] ^ s) << '\n';
+        break;
     }
 }
 ```
 
-$[3,4,5]$ uchun $s=2$, $3\oplus2=1<3$: 1-uyumdan 2 ta olinadi va $1\oplus4\oplus5=0$. Vaqt $O(n)$. `(a[i] ^ s)` dagi qavslar shart: `^` amali `<` dan keyin bajariladi. Bir nechta turli o'yin birga o'ynalsa (har bir uyumda o'z yurishlar to'plami), XOR g'oyasi **Sprague–Grundy teoremasi (Sprague–Grundy theorem)** bilan umumlashtiriladi — uni qo'shimcha o'qish uchun qoldiramiz.
+### Oxirgi toshni olgan yutqazadi
 
-### Misère: oxirgi yurgan yutqazadi
+"Yana 1, 3 yoki 4 ta tosh olinadi, lekin oxirgi toshni olgan o'yinchi yutqazadi."
 
-**Misère qoida (misère play)** da oxirgi toshni olgan o'yinchi yutqazadi. Faqat boshlang'ich holat teskari bo'ladi: $n=0$ da navbatdagi o'yinchi yutgan, chunki oxirgi toshni raqib oldi. $\{1,3,4\}$ uchun `win[0] = 1` qilinadi, sikl o'zgarmaydi; jadval W L W L W W W W L W L … bo'ladi va endi $n$ yutqiziq $\iff n\bmod7\in\{1,3\}$.
+Bu **misère qoida (misère play)**. $n=0$ da oxirgi toshni raqib olgan, demak navbatdagi o'yinchi yutgan. Faqat boshlang'ich holat o'zgaradi:
 
-Misère Nim'da (kichik pozitsiyalarda brute force bilan tekshirdik): kamida bitta uyumda 2 va undan ko'p tosh bo'lsa, oddiy Nim'dagidek Ali $s\ne0$ da yutadi; hamma uyumlar 0 yoki 1 bo'lsa, aksincha, $s=0$ da, ya'ni birlar soni juft bo'lganda yutadi.
+```cpp
+win[0] = true;  // qolgan i = 1..6 uchun sikl o'sha
+```
+
+Endi jadval W L W L W W W va yana 7 davr bilan takrorlanadi. Yutqiziq qoldiqlar — 1 va 3.
 
 ## Ko'p uchraydigan xatolar
 
-### Bir nechta qiymatdan shoshilib qonuniyat chiqarish
+### Qonuniyatni shoshilib chiqarish
 
-Jadval boshi L W L W — "juft $n$ yutqiziq" deb o'ylash oson. Lekin 4 — W (hammasini olamiz), 6 ham W. Taxminni DP bilan bir necha yuz qiymatda solishtiring va oyna usuli yoki ikki shart bilan isbotlang.
+Jadval L W L W deb boshlanadi. "Juft $n$ — yutqiziq" degan xulosaga kelish oson, lekin u xato. Qarshi misol: $n=4$. Ali hamma toshni olib yutadi. Tuzatish: qonuniyatni DP jadvali bilan kamida bir necha yuz qiymatda solishtiring va nega takrorlanishini tushuntiring.
 
-### "Kamida bitta" o'rniga "oxirgisi"
+### Oxirgi yurishga qarab hukm chiqarish
 
-`if (x <= i) win[i] = !win[i - x];` deb yozilsa, `win[i]` faqat oxirgi mumkin bo'lgan yurishga bog'liq bo'lib qoladi. $i=5$ da oxirgi yurish 4 ta olish va $\text{win}_1$ — W, shuning uchun kod 5 ni yutqiziq deydi va namunada `Ali` o'rniga `Vali` chiqaradi. Yutuq uchun bitta yaxshi yurish yetarli, yutqiziq uchun esa hamma yurishlar yomon bo'lishi kerak.
+`if (x <= i) win[i] = !win[i - x];` yozilsa, natija faqat eng oxirgi yurishga bog'liq bo'ladi. Qarshi misol: $n=5$. Oxirgi yurish — 4 ta olish, u W ga olib boradi va `Ali` o'rniga `Vali` chiqadi. Tuzatish: bitta yaxshi yurish topilsa, `win[i]` ni `true` qiling va boshqa o'chirmang.
 
-### Kimning nuqtai nazaridan?
+### XOR atrofidagi qavslar
 
-`win[n]` — **navbatdagi** o'yinchi uchun javob. Shart "birinchi Vali yuradi" yoki "kim yutqazadi?" deb so'rasa, ismlarni almashtirish kerak. Ali yurgandan keyin navbat Valida: Vali uchun L bo'lgan pozitsiya Ali uchun yaxshi.
+`a[i] ^ s < a[i]` yozilsa, avval `s < a[i]` hisoblanadi. Qarshi misol: uyumlar $[1,3]$, $s=2$. 1-uyum kichraymaydi, lekin shart rost chiqadi va dastur undan $-2$ ta tosh oladi. Tuzatish: `(a[i] ^ s) < a[i]`.
+
+### Kim yutqazishini o'qimaslik
 
 > [!WARNING]
-> Shartda "oxirgi toshni olgan **yutqazadi**" deyilgan bo'lsa, odatdagi yechimni ko'chirmang: boshlang'ich holat teskari, qonuniyat ham boshqa. $\{1,3,4\}$ uchun yutqiziq qoldiqlar $\{1,3\}$ bo'lib qoladi, Nim'da esa XOR qoidasi faqat kamida bitta uyumda 2 va undan ko'p tosh bo'lganda ishlaydi.
+> "Oxirgi toshni olgan yutadi" va "oxirgi toshni olgan yutqazadi" — ikki xil o'yin. Kod ikkalasida ham ishga tushadi va ishonchli ko'rinadi. Qarshi misol: $n=1$. Birinchi qoidada Ali yutadi, ikkinchisida esa Vali. Tuzatish: avval $n=0$ ning belgisini shartdan aniqlang.
 
 ## Xulosa
 
-- Pozitsiya yutuq $\iff$ kamida bitta yurish yutqiziqqa olib boradi; yutqiziq $\iff$ har bir yurish yutuqqa olib boradi; yakuniy pozitsiya — yutqiziq.
-- W/L — pozitsiyalar ustidagi DP: holat — pozitsiya, o'tish — yurish; vaqt = pozitsiyalar × yurishlar.
-- $\{1,3,4\}$ o'yinida $n$ yutqiziq $\iff n\bmod7\in\{0,2\}$: qonuniyatni jadvaldan toping, oyna usuli yoki ikki shart bilan isbotlang.
-- Nim: pozitsiya yutqiziq $\iff a_1\oplus\dots\oplus a_n=0$; yutuq yurish $a_i\to a_i\oplus s$.
-- Qoida o'zgarsa (misère, sikl), boshlang'ich holatni va qonuniyatni qayta tekshiring.
+- L ga olib boradigan yurish bo'lsa — W. Hamma yurish W ga olib borsa — L.
+- Yutish strategiyasi: raqibga har safar L qoldirish.
+- Belgilar pozitsiyalar ustidagi DP bilan topiladi, tartib — o'yin oxiridan boshiga.
+- $n$ juda katta bo'lsa, kichik jadvaldan davr yoki qonuniyat qidiramiz va isbotlaymiz.
 
-**Qachon kerak?** Shartda "ikki o'yinchi navbat bilan yuradi", "ikkalasi ham optimal o'ynaydi", "kim yutadi?" deyilsa — ayniqsa $n$ juda katta bo'lib, qonuniyat yoki XOR kerak bo'lsa. Keyingi darsda geometriyaga o'tamiz: butun koordinatali nuqtalar va vektorlar.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "ikkalasi optimal o'ynaydi, kim yutadi?", $n\le10^5$ | W va L jadvali |
+| xuddi shu savol, lekin $n\le10^{18}$ | kichik jadvaldan davr yoki qonuniyat |
+| fishka panjarada faqat bir tomonga yuradi | har bir katakka W yoki L |
+| "bitta uyumdan istalgancha tosh oladi" | Nim: hamma uyumlarning XOR i |
+| "oxirgi yurgan yutqazadi" | yakuniy pozitsiya W, qolgan qoida o'sha |
+
+**Ishlamaydi:**
+
+- Pozitsiya takrorlanishi mumkin bo'lsa, masalan fishka oldinga ham, orqaga ham yursa. O'yin tugamasligi mumkin va jadvalni to'ldirish tartibi yo'q.
+- Bir necha uyum bo'lib, har biridan faqat 1, 3 yoki 4 ta olinsa. Uyum kattaliklarining XOR i yetmaydi, bunga kursdan tashqaridagi Grundi sonlari kerak.
+
+**Adashtirmang:** "Greedy algoritmlar" darsidagidek har safar eng ko'p olish bu yerda adashtiradi: $n=5$ da u yutqazadi.
+
+Keyingi darsda geometriyaga o'tamiz: nuqtalar, vektorlar va masofalar.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
-| Optimal o'yin | Optimal play | Ikkala o'yinchi ham xatosiz, yutishga intilib o'ynashi. |
-| Xolis o'yin | Impartial game | Yurishlari ikkala o'yinchi uchun bir xil bo'lgan o'yin. |
-| Pozitsiya | Position | O'yinning joriy holati. |
-| Yakuniy pozitsiya | Terminal position | Yurish qilib bo'lmaydigan pozitsiya. |
-| Yutuq pozitsiya | Winning position | Navbatdagi o'yinchi raqib qanday o'ynamasin yuta oladigan pozitsiya (W). |
-| Yutqiziq pozitsiya | Losing position | Raqib optimal o'ynasa, navbatdagi o'yinchi yutqazadigan pozitsiya (L). |
-| Davr | Period | Ketma-ketlikda takrorlanuvchi bo'lak uzunligi. |
-| Nim | Nim | Uyumlardan istalgancha tosh olinadigan o'yin; yechimi — XOR. |
+| Optimal o'yin | Optimal play | Ikkala o'yinchi ham xatosiz o'ynashi. |
+| Xolis o'yin | Impartial game | Yurishlari ikkala o'yinchi uchun bir xil o'yin. |
+| Pozitsiya | Position | O'yinning hozirgi holati. |
+| Yakuniy pozitsiya | Terminal position | Yurish qolmagan pozitsiya. |
+| Yutuq pozitsiya | Winning position | Navbatdagi o'yinchi optimal o'ynab yutadigan pozitsiya, W. |
+| Yutqiziq pozitsiya | Losing position | Raqib optimal o'ynasa, navbatdagi o'yinchi yutqazadigan pozitsiya, L. |
+| Davr | Period | Takrorlanadigan bo'lak uzunligi. |
+| Nim | Nim | Bitta uyumdan istalgancha tosh olinadigan o'yin. |
 | Misère qoida | Misère play | Oxirgi yurgan o'yinchi yutqazadigan qoida. |
 
 ### O'zingizni tekshiring
 
-1. Bir yurishda 1, 2 yoki 3 ta tosh olinadi, yura olmagan yutqazadi. $n=0,\dots,10$ dan qaysilari yutqiziq? Qonuniyatni ikki shart bilan isbotlang.
-2. $\{1,3,4\}$ o'yinida $n=20$. Kim yutadi va Ali birinchi yurishda nechta tosh olishi kerak?
-3. Nim, uyumlar $[2,5,6]$. Kim yutadi? Yutuq yurishni toping.
-4. Nega grafda sikl bo'lsa, memoizatsiyali `win(v)` ishlamaydi?
-5. Ixtiyoriy yurishlar variantida $n=10^5$, $k=100$. Eng yomon holatda nechta tekshiruv bo'ladi? `break` olib tashlansa, javob o'zgaradimi?
+1. Qo'lda hisoblang: 1, 2 yoki 3 ta tosh olinadi, yura olmagan yutqazadi. $n=0,\dots,10$ uchun W va L ni yozing. Qonuniyat qanday?
+2. Nim, uyumlar $[2,5,6]$. Kim yutadi? Yutadigan yurishni toping.
+3. Xato qayerda? "Yutuq pozitsiyadan har qanday yurish yutuqqa olib keladi" degan o'quvchi $n=6$ da 1 ta tosh oldi.
+4. Bu yerda shu usul ishlaydimi? Fishka sonlar o'qida turibdi, har yurishda bir qadam chapga yoki o'ngga suriladi. 0 ga yetkazgan yutadi.
+5. Yurishlar 1 va 4, $n=10^{18}$. Birinchi 10 ta pozitsiyani yozib, davrni toping. Kim yutadi?
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. 0, 4, 8: $n$ yutqiziq $\iff$ $n$ 4 ga karrali. Karrali $n$ dan 1, 2 yoki 3 ta olinsa, karrali bo'lmagan son qoladi; karrali bo'lmagan $n$ dan $n\bmod4$ ta olib, karraliga o'tish mumkin.
-2. $20\bmod7=6$ — Ali yutadi. U 4 ta olishi kerak: $16\bmod7=2$ — yutqiziq. 1 yoki 3 ta olsa, 19 ($\bmod7=5$) yoki 17 ($\bmod7=3$) qoladi — Vali uchun yutuq.
-3. $2\oplus5\oplus6=1\ne0$ — Ali yutadi: $5\oplus1=4<5$, 2-uyumdan 1 ta oladi, $2\oplus4\oplus6=0$ qoladi.
-4. `win(v)` siklni aylanib yana `win(v)` ni chaqiradi, `memo[v]` esa hali −1 — rekursiya cheksiz. O'yin tugamasligi (durang) ham mumkin, W/L ta'rifi esa o'yin tugashiga tayanadi.
-5. $n\cdot k=10^7$ ta. Javob o'zgarmaydi: `win[i]` 1 bo'lgach, qolgan yurishlar uni o'zgartirmaydi; `break` faqat vaqtni tejaydi.
+1. L W W W L W W W L W W: $n$ soni 4 ga karrali bo'lsa — L.
+2. $2\oplus5\oplus6=1$ — Ali yutadi. $5\oplus1=4$: 2-uyumdan 1 ta oladi, $2\oplus4\oplus6=0$.
+3. Yutuq pozitsiyada kamida bitta yaxshi yurish bor, hammasi emas. 6 dan 1 ta olinsa, 5 qoladi — raqib uchun W. To'g'ri yurish: 4 ta olib, 2 qoldirish.
+4. Yo'q. Fishka oldinga-orqaga yurib, pozitsiyalar takrorlanadi va o'yin tugamasligi mumkin.
+5. L W L W W L W L W W, davr 5. $10^{18}$ ni 5 ga bo'lganda qoldiq 0 — L, Vali yutadi.
 
 </details>

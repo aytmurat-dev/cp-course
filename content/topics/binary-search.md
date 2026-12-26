@@ -203,7 +203,7 @@ int main() {
 
 $a=[9,4,6,4]$, so'rov $(1,6)$. Saralangach: $[4,4,6,9]$. Massivda 1 dan kichik element yo'q. `firstAtLeast(a, 1)`:
 
-| № | $\mathtt{lo}$ | $\mathtt{hi}$ | $\mathtt{mid}$ | $\mathtt{a[mid]}$ | Harakat |
+| № | $\mathtt{lo}$ | $\mathtt{hi}$ | $\mathtt{mid}$ | $\mathtt{a[mid]}$ | Javob |
 |---|---|---|---|---|---|
 | 1 | $-1$ | $4$ | $1$ | $4$ | ha: `hi = 1` |
 | 2 | $-1$ | $1$ | $0$ | $4$ | ha: `hi = 0` |
@@ -212,7 +212,7 @@ $a=[9,4,6,4]$, so'rov $(1,6)$. Saralangach: $[4,4,6,9]$. Massivda 1 dan kichik e
 
 Endi `firstGreater(a, 6)`:
 
-| № | $\mathtt{lo}$ | $\mathtt{hi}$ | $\mathtt{mid}$ | $\mathtt{a[mid]}$ | Harakat |
+| № | $\mathtt{lo}$ | $\mathtt{hi}$ | $\mathtt{mid}$ | $\mathtt{a[mid]}$ | Javob |
 |---|---|---|---|---|---|
 | 1 | $-1$ | $4$ | $1$ | $4$ | yo'q: `lo = 1` |
 | 2 | ? | ? | ? | ? | ? |

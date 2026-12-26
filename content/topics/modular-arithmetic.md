@@ -5,13 +5,17 @@ prerequisites: [binary-numbers, recursion]
 
 ## Kirish
 
-Devordagi soat 9 ni ko'rsatib turibdi. 100 soatdan keyin u nechani ko'rsatadi? Kunlarni sanab o'tirish shart emas: $9+100=109=9\cdot12+1$, demak soat 1 ni ko'rsatadi. Soat faqat 12 ga bo'lgandagi qoldiqni "eslaydi". Olimpiada masalalarida ham javob ko'pincha juda katta — masalan, $2^{1000}$ — shuning uchun "javobning $10^9+7$ ga bo'lgandagi qoldig'ini chiqaring" deb so'raladi. Bu darsda qoldiqlar bilan to'g'ri hisoblashni va $a^n$ ni $n=10^{18}$ bo'lganda ham 60 ga yaqin qadamda topishni o'rganasiz.
+Devordagi soat 9 ni ko'rsatib turibdi. 100 soatdan keyin nechani ko'rsatadi? $9+100=109=9\cdot12+1$, demak 1 ni. Soat to'liq aylanishlarni eslamaydi, unga faqat 12 ga bo'lgandagi qoldiq kerak.
+
+Dasturlash masalalarida ham shunday bo'ladi. Javob minglab xonali son chiqsa, uning o'zi emas, qoldig'i so'raladi.
+
+Bu darsda qoldiqlar bilan hisoblashni va $a^n$ ning qoldig'ini tez topishni o'rganasiz. $n=10^{18}$ bo'lsa ham, 60 ta qadam yetadi.
 
 ## Muammo
 
-"EKUB, EKUK va Evklid algoritmi" darsida $a\bmod b$ belgisini ishlatgan edik. Endi uni aniq ta'riflaymiz. Butun $a$ va musbat $m$ uchun $a=q\cdot m+r$, $0\le r<m$ tenglikni qanoatlantiradigan yagona $r$ soni $a$ ning $m$ ga bo'lgandagi **qoldig'i (remainder)** deyiladi va $a\bmod m$ deb yoziladi. $m$ soni **modul (modulus)** deyiladi. Masalan, $17\bmod5=2$, $(-17)\bmod5=3$, chunki $-17=(-4)\cdot5+3$.
+"EKUB, EKUK va Evklid algoritmi" darsida $a\bmod b$ belgisini ishlatgan edik. Butun $a$ va musbat $m$ uchun $a=q\cdot m+r$, $0\le r<m$ bo'lsa, $r$ soni $a$ ning $m$ ga bo'lgandagi **qoldig'i (remainder)** deyiladi. $m$ esa **modul (modulus)** deyiladi. Masalan, $17\bmod5=2$.
 
-$T$ ta so'rov berilgan. Har birida $a$ va $n$ uchun $a^n\bmod(10^9+7)$ ni toping. $0^0=1$ deb hisoblanadi.
+$T$ ta so'rov berilgan. Har birida $a^n\bmod(10^9+7)$ ni toping. $0^0=1$ deb hisoblanadi.
 
 - **Kirish:** birinchi qatorda $T$, keyingi $T$ ta qatorda $a$ va $n$.
 - **Chiqish:** har bir so'rovga alohida qatorda javob.
@@ -37,81 +41,108 @@ Chiqish:
 1
 ```
 
-$2^{10}=1024$ moduldan kichik, shuning uchun qoldiq sonning o'zi. $(10^9)^2=10^{18}=(10^9+7)(10^9-7)+49$, shuning uchun ikkinchi javob 49. $7^0=1$. To'rtinchi javob 1 ekani tasodif emas — sababini "Variantlar" bo'limida ko'ramiz.
+$2^{10}=1024$ moduldan kichik, qoldiq — sonning o'zi. Ikkinchi so'rovda $10^{18}=(10^9+7)(10^9-7)+49$. Uchinchisida $7^0=1$. To'rtinchi javobning sababi "Variantlar" bo'limida.
 
-Eng sodda usul — `res = res * a % MOD` amalini $n$ marta bajarish. $n=10^{18}$ bo'lgan bitta so'rovning o'ziga $10^{18}$ ta ko'paytirish kerak. "Brute force va Big-O" darsidagi soniyasiga $10^8$ amal mo'ljali bo'yicha bu $10^{10}$ soniya, ya'ni 300 yildan ortiq. $a^n$ ni avval to'liq hisoblab, keyin qoldiq olish undan ham yomon: sonning o'zi kompyuterga sig'maydi.
+Eng sodda usul — $a$ ga $n$ marta ko'paytirish:
+
+```cpp
+long long res = 1;
+for (long long i = 0; i < n; i++) res = res * a % MOD;
+```
+
+$n=10^{18}$ da bitta so'rovga $10^{18}$ ta ko'paytirish kerak. Soniyasiga $10^8$ ta amal desak, bu 300 yildan ortiq.
+
+Vaqt qayerga ketyapti? $2^5=32$ ni topgan bo'lsak, $2^{10}=32\cdot32$ ga bitta ko'paytirish yetadi. Sodda usul esa yana besh marta ko'paytiradi: tayyor natijadan foydalanmaydi.
 
 ## G'oya
 
-### Qoldiqlar bilan hisoblash
+### $2^{10}$ ni kvadratlar bilan yig'amiz
 
-Soat misolida $9+100$ ning o'zi emas, faqat uning 12 ga bo'lgandagi qoldig'i kerak edi. Qo'shish, ayirish va ko'paytirishda qoldiqni istalgan oraliq qadamda olish mumkin — natijaning qoldig'i o'zgarmaydi:
+2 ni ketma-ket kvadratga ko'taramiz: har safar sonni o'ziga ko'paytiramiz.
 
 $$
-\begin{aligned}
-(a+b)\bmod m&=\big((a\bmod m)+(b\bmod m)\big)\bmod m,\\
-(a-b)\bmod m&=\big((a\bmod m)-(b\bmod m)+m\big)\bmod m,\\
-(a\cdot b)\bmod m&=\big((a\bmod m)\cdot(b\bmod m)\big)\bmod m.
-\end{aligned}
+2\to4\to16\to256
 $$
 
-Masalan, $m=7$: $23\cdot40=920$ va $920\bmod7=3$. Qoldiqlar orqali: $23\bmod7=2$, $40\bmod7=5$, $2\cdot5=10$, $10\bmod7=3$ — bir xil. Ko'paytirish qoidasining sababi: $a=q_1m+r_1$, $b=q_2m+r_2$ bo'lsa, $ab=(q_1q_2m+q_1r_2+q_2r_1)\,m+r_1r_2$, ya'ni $ab$ ning qoldig'ini faqat $r_1r_2$ belgilaydi. Shu tufayli hisob davomida sonlar $m$ dan oshib ketmaydi.
+Bular $2^1$, $2^2$, $2^4$, $2^8$. Uchta ko'paytirish bilan sakkizinchi darajaga yetdik.
 
-Ikki son $m$ ga bo'lganda bir xil qoldiq bersa, ular orasidagi munosabat **taqqoslama (congruence)** deyiladi va $a\equiv b\pmod m$ deb yoziladi. Masalan, $23\equiv2\pmod7$. Qoidalarni shunday ham o'qish mumkin: yig'indi, ayirma va ko'paytmadagi har bir sonni unga taqqoslanadigan son bilan almashtirish mumkin.
+Bizga $2^{10}$ kerak. $10=8+2$, demak $2^{10}=2^8\cdot2^2=256\cdot4=1024$. Darajalardan 8 va 2 ni oldik, 1 va 4 ni qoldirdik.
 
-C++ da `a % m` natijasi `a` ning ishorasini oladi: `-17 % 5 == -2`, matematik javob esa 3. Manfiy son bo'lishi mumkin bo'lsa, `(x % m + m) % m` yozamiz. Bo'lish uchun esa bunday qoida yo'q: $12/4=3$, lekin $12\bmod8=4$ va $4/4=1\ne3$. Modul bo'yicha bo'lishni "Variantlar" bo'limida ko'ramiz.
+Bu "Ikkilik sonlar" darsidagi toshlarning o'zi: $10=1010_2$. Qaysi toshni olishni bitlar aytadi. Bitlarni o'sha darsdagidek o'ngdan o'qiymiz: `n % 2` va `n / 2`. Jadvalda $a$ — joriy kvadrat, $res$ — hozirgacha yig'ilgan ko'paytma.
+
+| № | $n$ | Bit | $a$ | $res$ |
+|---|---|---|---|---|
+| 1 | $10$ | $0$ | $2$ | $1$ |
+| 2 | $5$ | $1$ | $4$ | $4$ |
+| 3 | $2$ | $0$ | $16$ | $4$ |
+| 4 | $1$ | $1$ | $256$ | $1024$ |
+
+1. 10 juft: $res$ o'zgarmaydi. $a$ kvadratga ko'tariladi, $n$ ikkiga bo'linadi.
+2. 5 toq: $res$ ni 4 ga ko'paytiramiz.
+3. 2 juft: $res$ o'zgarmaydi.
+4. 1 toq: $4\cdot256=1024$. Keyin $n=0$, to'xtaymiz.
+
+**Har qadamda $n$ ikki baravar kamayadi, shuning uchun qadamlar soni $n$ ga emas, uning bitlari soniga teng.**
+
+### Tez darajaga ko'tarish
+
+Bu usul **tez darajaga ko'tarish (binary exponentiation)** deyiladi.
+
+1. `res = 1` dan boshlaymiz.
+2. $n$ toq bo'lsa, `res` ni `a` ga ko'paytiramiz.
+3. `a` ni kvadratga ko'taramiz.
+4. $n$ ni 2 ga bo'lamiz. $n>0$ bo'lsa, 2-qadamga qaytamiz.
+
+> [!NOTE]
+> To'xtang va o'ylang: $3^{13}$ da `res` qaysi darajalarga ko'paytiriladi? $13=1101_2$.
+
+<details>
+<summary>Javobni ko'rish</summary>
+
+$13=8+4+1$, demak $3^1$, $3^4$ va $3^8$ ga: $3\cdot81\cdot6561=1\,594\,323$. $3^2$ olinmaydi, chunki 1-bit nolga teng.
+
+</details>
+
+### Sonlar juda katta bo'lsa-chi?
+
+$2^{1000}$ `long long` ga sig'maydi. Lekin soatni eslang: to'liq aylanishlarni tashlab yuborsak ham, natija to'g'ri chiqadi. $23\cdot40$ ni 7 modul bo'yicha ikki xil hisoblaymiz:
+
+- to'g'ridan-to'g'ri: $23\cdot40=920$, $920\bmod7=3$;
+- avval qoldiqlar: $23\bmod7=2$, $40\bmod7=5$, $2\cdot5=10$, $10\bmod7=3$.
+
+Javob bir xil. Shunday bo'lishining sababi — 7 ga karrali qism qoldiqqa ta'sir qilmaydi.
+
+> [!IMPORTANT]
+> Qo'shish, ayirish va ko'paytirishda qoldiqni istalgan oraliq qadamda olish mumkin. Oxirgi qoldiq o'zgarmaydi.
+
+23 va 2 ning 7 ga bo'lgandagi qoldig'i teng. Bu **taqqoslama (congruence)** deyiladi va $23\equiv2\pmod7$ deb yoziladi. Demak, hisobda 23 o'rniga 2 ni ishlatish mumkin.
+
+Manfiy sonda ehtiyot bo'ling. $-17=(-4)\cdot5+3$, demak $(-17)\bmod5=3$. C++ esa `-17 % 5` uchun $-2$ beradi. Tuzatish: `(x % m + m) % m`.
 
 ### Nega aynan $10^9+7$?
 
-- U tub son. "Tub sonlar" darsidagi sinab bo'lish buni $\sqrt{10^9+7}\approx31\,623$ ta tekshiruvda tasdiqlaydi. Tub modul bo'yicha bo'lish mumkin bo'ladi.
-- Ikki qoldiq yig'indisi ko'pi bilan $2\cdot(10^9+6)=2\,000\,000\,012$ — bu `int` ga ($2\,147\,483\,647$ gacha) sig'adi.
-- Ikki qoldiq ko'paytmasi $(10^9+6)^2\approx1{,}000000012\cdot10^{18}$ — `int` ga sig'maydi, lekin `long long` ga ($\approx9{,}22\cdot10^{18}$ gacha) sig'adi. Shuning uchun ko'paytirish `long long` da bajariladi: `1LL * a * b % MOD`.
-
-### Darajani ikkiga bo'lamiz
-
-$3^{13}$ ni hisoblash uchun 12 ta ko'paytirish shart emas. $3^{13}=(3^6)^2\cdot3$, $3^6=(3^3)^2$, $3^3=(3^1)^2\cdot3$, $3^1=(3^0)^2\cdot3$. Umuman:
-
-$$
-a^n=\left(a^{\lfloor n/2\rfloor}\right)^2\cdot\begin{cases}1,& n\text{ juft},\\ a,& n\text{ toq},\end{cases}\qquad a^0=1.
-$$
-
-Har qadamda daraja ko'rsatkichi ikki baravar kamayadi. "Rekursiya asoslari" darsidagidek, buni to'g'ridan-to'g'ri rekursiv funksiyaga aylantiramiz:
-
-```cpp
-long long powerRec(long long a, long long n) {   // 0 <= a < MOD
-    if (n == 0) return 1;
-    long long half = powerRec(a, n / 2);
-    long long res = half * half % MOD;
-    if (n % 2 == 1) res = res * a % MOD;
-    return res;
-}
-```
-
-$n\le10^{18}$ uchun rekursiya chuqurligi ko'pi bilan 61 ta chaqiruv, stek uchun bu xavfsiz.
-
-> [!NOTE]
-> To'xtang va o'ylang: `half` o'rniga `powerRec(a, n / 2) * powerRec(a, n / 2) % MOD` yozsak, nima o'zgaradi?
-
-Javob o'zgarmaydi, lekin har bir chaqiruv endi ikkita chaqiruv qiladi va ular har darajada ikki baravar ko'payadi. Natijada $O(n)$ ta chaqiruv bo'ladi: $n=1024$ da $4095$ ta, $n=10^{18}$ da esa hisoblab bo'lmas darajada ko'p. Bir xil qiymatni bir marta hisoblab, o'zgaruvchida saqlash shart.
-
-### Ikkilik yozuv orqali, rekursiyasiz
-
-"Ikkilik sonlar" darsida $13=1101_2=8+4+1$ ekanini ko'rgan edik. Demak, $3^{13}=3^8\cdot3^4\cdot3^1$. $3^1,3^2,3^4,3^8$ esa ketma-ket kvadratga ko'tarish bilan hosil bo'ladi. $n$ ning bitlarini o'sha darsdagidek `n % 2` va `n / 2` bilan o'ngdan chapga o'qiymiz:
-
-1. `res = 1`.
-2. Joriy bit (`n % 2`) 1 bo'lsa, `res` ni `a` ga ko'paytiramiz.
-3. `a` ni kvadratga ko'taramiz: $a^{2^k}\to a^{2^{k+1}}$.
-4. `n` ni 2 ga bo'lamiz va `n > 0` ekan, 2-qadamga qaytamiz.
-
-Bu usul **tez darajaga ko'tarish (binary exponentiation)** deyiladi. Har bir ko'paytirishdan keyin qoldiq olamiz.
+- U tub son, shuning uchun u bo'yicha bo'lish ham mumkin ("Variantlar" bo'limi).
+- Ikki qoldiq yig'indisi ko'pi bilan $2\,000\,000\,012$, bu `int` ga sig'adi.
+- Ikki qoldiq ko'paytmasi $10^{18}$ atrofida, bu `long long` ga sig'adi.
 
 ### Nega bu to'g'ri?
 
-Boshlang'ich asos va ko'rsatkichni $A$ va $N$ deb belgilaymiz. Har bir qadam oldidan quyidagi tenglik saqlanadi: $res\cdot a^{n}\equiv A^{N}\pmod m$. Boshida $res=1$, $a=A$, $n=N$ — tenglik to'g'ri. $n$ juft bo'lsa, $a^n=(a^2)^{n/2}$: `a` kvadratga ko'tarilib, `n` ikkiga bo'linsa, ko'paytma o'zgarmaydi. $n$ toq bo'lsa, $a^n=a\cdot(a^2)^{(n-1)/2}$: ortiqcha bitta $a$ ni `res` ga o'tkazamiz.
+Jadvalning har bir qadamida $res\cdot a^n$ ni hisoblab ko'ring. Boshida $1\cdot2^{10}$, keyin $1\cdot4^5$, $4\cdot16^2$, $4\cdot256^1$. Hammasi 1024. Bu — **o'zgarmas shart**: $res\cdot a^n$ doim izlangan darajaga teng.
 
-Sikl $n=0$ da tugaydi, o'shanda $a^0=1$ va $res\equiv A^N$. Qoldiq olish ko'paytirish qoidasi bilan oqlanadi. Har qadamda $n$ ikki baravar kamaygani uchun sikl $n$ ning ikkilik yozuvidagi bitlar soni marta aylanadi.
+Oxirida $n=0$, $a^0=1$ va javob `res` ning o'zida qoladi. Qoldiq olish esa hech narsani buzmaydi, chunki bu yerda faqat ko'paytirish bor.
+
+<details>
+<summary>To'liq isbot</summary>
+
+Ko'paytirish qoidasi. $a=q_1m+r_1$, $b=q_2m+r_2$ bo'lsin. Unda $ab=(q_1q_2m+q_1r_2+q_2r_1)\,m+r_1r_2$. Birinchi qo'shiluvchi $m$ ga karrali, demak $ab\equiv r_1r_2\pmod m$. Qo'shishda $a+b=(q_1+q_2)m+r_1+r_2$, ayirishda ham shunday.
+
+O'zgarmas shart. $n$ juft bo'lsa, $a^n=(a^2)^{n/2}$: `a` ni kvadratga ko'tarib, $n$ ni ikkiga bo'lsak, ko'paytma o'zgarmaydi. $n$ toq bo'lsa, $a^n=a\cdot(a^2)^{(n-1)/2}$: ortiqcha bitta $a$ `res` ga o'tadi.
+
+</details>
 
 ## Amalga oshirish
+
+Jadvaldagi `n`, `a` va `res` ustunlari kodda ham shu nomda.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -120,11 +151,11 @@ using namespace std;
 const long long MOD = 1000000007;
 
 long long power(long long a, long long n) {
-    a %= MOD;                          // asos doim [0, MOD) da bo'lsin
+    a %= MOD;                                 // asos MOD dan kichik bo'lsin
     long long res = 1;
     while (n > 0) {
-        if (n % 2 == 1) res = res * a % MOD;   // joriy bit 1
-        a = a * a % MOD;                        // a^(2^k) -> a^(2^(k+1))
+        if (n % 2 == 1) res = res * a % MOD;  // joriy bit 1
+        a = a * a % MOD;
         n /= 2;
     }
     return res;
@@ -145,42 +176,55 @@ int main() {
 }
 ```
 
-- `MOD` va barcha o'zgaruvchilar `long long`: `res * a` va `a * a` ko'paytmalari $(10^9+6)^2\approx10^{18}$ gacha boradi. Bu `int` ga sig'maydi, `long long` ga sig'adi.
-- Boshidagi `a %= MOD` asosni $[0,MOD)$ ga keltiradi. Bizda $a\le10^9<MOD$, lekin $a$ $10^{18}$ gacha bo'ladigan masalada usiz `a * a` `long long` da ham to'lib ketardi.
-- $n=0$ da sikl umuman ishlamaydi va 1 qaytadi — shartdagi $0^0=1$ bilan mos.
-- `n % 2` va `n /= 2` o'rniga "Bit amallari" darsidagi `n & 1` va `n >>= 1` ni yozish ham mumkin.
+- `long long` shart: `a * a` $10^{18}$ atrofiga yetadi, keyin `% MOD` uni yana kichraytiradi.
+- $n=0$ da sikl aylanmaydi va 1 qaytadi. Shartdagi $0^0=1$ ham shu bilan bajariladi.
+- `while (t--)` — $t$ marta aylanadigan sikl.
+- Shu ishni rekursiya bilan ham yozish mumkin: avval $a^{\lfloor n/2\rfloor}$ topiladi, keyin u kvadratga ko'tariladi. $n$ toq bo'lsa, yana $a$ ga ko'paytiriladi.
 
 ## Misol
 
-$3^{13}$ ni kuzatamiz. Bu yerda barcha sonlar moduldan kichik, shuning uchun qoldiq olish ularni o'zgartirmaydi va natijani qo'lda tekshirish oson.
+Qoldiq ishini ko'rish uchun kichik modul olamiz: `MOD = 7`, $a=3$, $n=13$. `res` va `a` ustunlarida shu qadamdan *keyingi* qiymatlar turibdi.
 
-| Qadam | `n` | `n` ikkilikda | `n % 2` | `res` | `a` (kvadratdan keyin) |
-|---|---|---|---|---|---|
-| boshi | 13 | `1101` | — | 1 | 3 |
-| 1 | 13 | `1101` | 1 | $1\cdot3=3$ | $3^2=9$ |
-| 2 | 6 | `110` | 0 | 3 | $9^2=81$ |
-| 3 | 3 | `11` | 1 | $3\cdot81=243$ | $81^2=6561$ |
-| 4 | 1 | `1` | 1 | $243\cdot6561=1\,594\,323$ | $6561^2=43\,046\,721$ |
+| № | `n` | Toq? | `res` | `a` |
+|---|---|---|---|---|
+| 1 | $13$ | ha | $3$ | ${9\to2}$ |
+| 2 | $6$ | yo'q | $3$ | $4$ |
+| 3 | ? | ? | ? | ? |
+| 4 | ? | ? | ? | ? |
 
-4-qadamdan keyin `n` 0 ga teng bo'ladi va javob $1\,594\,323=3^{13}$. `res` ga $3=3^1$, $81=3^4$ va $6561=3^8$ ko'paytirildi — aynan $13=8+4+1$ dagi bitlar. Jami 7 ta ko'paytirish bajarildi, oddiy sikl esa 13 marta ko'paytirardi.
+$9\to2$ yozuvi qoldiq olinganini bildiradi: $3\cdot3=9$, $9\bmod7=2$. Ko'paytma 7 dan kichik bo'lsa, faqat uning o'zi yozilgan. Oxirgi ikki qatorni o'zingiz to'ldiring. Dastur nima qaytaradi?
 
-Namunadagi ikkinchi so'rovda ($a=10^9$, $n=2=10_2$) qoldiq ishga tushadi. 1-qadamda bit 0, `res` 1 bo'lib qoladi, `a` esa $10^{18}\bmod(10^9+7)=49$ ga aylanadi: $10^{18}=999\,999\,993\cdot(10^9+7)+49$. 2-qadamda bit 1, `res` $=49$. Javob 49.
+<details>
+<summary>Tekshirish</summary>
+
+| № | `n` | Toq? | `res` | `a` |
+|---|---|---|---|---|
+| 3 | $3$ | ha | ${12\to5}$ | ${16\to2}$ |
+| 4 | $1$ | ha | ${10\to3}$ | $4$ |
+
+Javob 3. Tekshiramiz: $3^{13}=1\,594\,323=227\,760\cdot7+3$.
+
+</details>
+
+Hisob davomida 16 dan katta son chiqmadi, holbuki $3^{13}$ yetti xonali. Qoldiq olish sonlarni shunday kichik ushlab turadi.
 
 ## Murakkablik
 
-Sikl `n` ning ikkilik yozuvidagi bitlar soni marta aylanadi: musbat $n$ uchun $\lfloor\log_2n\rfloor+1$. "Ikkilik sonlar" darsida ko'rganimizdek, $2^{59}\le10^{18}<2^{60}$, demak ko'pi bilan 60 ta qadam va 120 ta ko'paytirish.
+Sikl $n$ ning bitlari sonicha aylanadi. $10^{18}<2^{60}$, demak ko'pi bilan 60 ta qadam. Har qadamda ko'pi bilan ikkita ko'paytirish bor.
 
-Bitta so'rov **$O(\log n)$**, $T$ ta so'rov **$O(T\log n)$** vaqt oladi: eng ko'pi bilan $10^5\cdot120=1{,}2\cdot10^7$ ta ko'paytirish va qoldiq olish. Xotira: iterativ usulda $O(1)$, rekursiv usulda chaqiruvlar steki uchun $O(\log n)$, ya'ni ko'pi bilan 61 ta chaqiruv.
+Bitta so'rov **$O(\log n)$**, hammasi $O(T\log n)$. Eng katta cheklovda bu $10^5\cdot120=1{,}2\cdot10^7$ ta ko'paytirish. Sodda usulda bitta so'rovning o'ziga $10^{18}$ ta kerak edi. Xotira $O(1)$.
 
 ## Variantlar
 
-Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Ularda `MOD` $=10^9+7$ va yuqoridagi `power` funksiyasi tayyor deb hisoblaymiz.
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. `MOD` va `power` asosiy dasturdagidek.
 
 ### Modul bo'yicha bo'lish
 
-**Fermaning kichik teoremasi (Fermat's little theorem):** $p$ tub son va $a$ soni $p$ ga bo'linmasa, $a^{p-1}\equiv1\pmod p$. Namunadagi to'rtinchi so'rov aynan shu: $3^{10^9+6}\bmod(10^9+7)=1$. Kichik misol: $3^6=729=104\cdot7+1$. Teoremani isbotsiz qabul qilamiz.
+"$x/y$ butun son ekani ma'lum. Uning $10^9+7$ ga bo'lgandagi qoldig'ini toping. $x$ va $y$ ning faqat qoldiqlari berilgan."
 
-$a\cdot a^{p-2}=a^{p-1}\equiv1$ bo'lgani uchun $a^{p-2}$ soni $a$ ga **modul bo'yicha teskari son (modular inverse)** bo'ladi, uni $a^{-1}$ deb belgilaymiz. Endi $x/y$ o'rniga $x\cdot y^{-1}$ ni hisoblaymiz:
+Qoldiqlarni oddiy bo'lib bo'lmaydi. $12/4=3$, lekin 8 modul bo'yicha $12\bmod8=4$ va $4/4=1$. Bo'lish o'rniga shunday songa ko'paytiramizki, u $y$ ni 1 ga aylantirsin. Bu son $y$ ga **modul bo'yicha teskari son (modular inverse)** deyiladi va $y^{-1}$ deb yoziladi. 7 modul bo'yicha $3^{-1}=5$, chunki $3\cdot5=15\equiv1$.
+
+Uni **Fermaning kichik teoremasi (Fermat's little theorem)** beradi: $p$ tub va $a$ unga bo'linmasa, $a^{p-1}\equiv1\pmod p$. Namunadagi to'rtinchi so'rov aynan shu. Teoremani isbotsiz qabul qilamiz. $a\cdot a^{p-2}=a^{p-1}\equiv1$, demak $a^{-1}\equiv a^{p-2}$:
 
 ```cpp
 long long inverse(long long y) {        // y % MOD != 0
@@ -192,14 +236,18 @@ long long divideMod(long long x, long long y) {
 }
 ```
 
-`inverse(2)` $=500\,000\,004$: haqiqatan, $2\cdot500\,000\,004=1\,000\,000\,008\equiv1$. `divideMod(12, 4)` $=3$ — yuqoridagi $12/4$ muammosi hal bo'ldi. Bitta teskari son — ko'rsatkichi $10^9+5$ bo'lgan daraja, ya'ni 30 ta qadam. Modul tub bo'lmasa, bu usul ishlamaydi. Unda teskari son faqat $\gcd(y,m)=1$ bo'lganda mavjud va uni "EKUB, EKUK va Evklid algoritmi" darsidagi kengaytirilgan Evklid algoritmi topadi: $y\cdot x+m\cdot k=1$ dan $y\cdot x\equiv1\pmod m$.
+`inverse(2)` — $500\,000\,004$: ikkiga ko'paytirsak, $1\,000\,000\,008\equiv1$. `divideMod(12, 4)` — 3.
+
+Modul tub bo'lmasa, bu usul ishlamaydi. Unda $\gcd(y,m)=1$ bo'lsagina teskari son bor. Uni kengaytirilgan Evklid algoritmi topadi: $y\cdot x+m\cdot k=1$ dan $y\cdot x\equiv1\pmod m$.
 
 ### Geometrik progressiya yig'indisi
 
-$S=1+a+a^2+\dots+a^{n-1}$ ni modul bo'yicha topamiz. Maktab formulasi: $a\ne1$ da $S=\dfrac{a^n-1}{a-1}$. Bo'lishni teskari songa ko'paytirish bilan almashtiramiz. $a\equiv1\pmod p$ bo'lsa, maxraj 0 ga aylanadi va formula ishlamaydi. Bu holatda har bir had 1 ga taqqoslanadi, demak $S\equiv n$.
+"$1+a+a^2+\dots+a^{n-1}$ yig'indini modul bo'yicha toping, $n\le10^{18}$."
+
+Bu yerda tez daraja — yechimning bir qadami. Maktab formulasi: $\frac{a^n-1}{a-1}$. $a=1$ da maxraj nol, lekin unda yig'indi $n$ ning o'zi.
 
 ```cpp
-long long geomSum(long long a, long long n) {   // 1 + a + ... + a^(n-1)
+long long geomSum(long long a, long long n) {
     a %= MOD;
     if (a == 1) return n % MOD;
     long long top = (power(a, n) - 1 + MOD) % MOD;
@@ -207,77 +255,90 @@ long long geomSum(long long a, long long n) {   // 1 + a + ... + a^(n-1)
 }
 ```
 
-$a=2$, $n=10$ da $1023=2^{10}-1$ chiqadi. $a=10$, $n=5$ da $11\,111$ — beshta birdan iborat son. `+ MOD` qo'shimchalari manfiy qoldiqdan saqlaydi: masalan, $a=0$ da $a-1=-1$. Vaqt $O(\log n+\log p)$.
+`geomSum(2, 10)` — 1023. `+ MOD` manfiy qoldiqdan saqlaydi.
 
 ### Katta modul: `__int128`
 
-Modul $10^{18}$ gacha bo'lsa, ikki qoldiq ko'paytmasi $10^{36}$ ga yetadi va `long long` ga sig'maydi. GCC kompilyatorida (ko'pchilik olimpiada tizimlarida shu kompilyator) 128 bitli `__int128` turi bor:
+"$a^n\bmod m$ ni toping, $m\le10^{18}$."
+
+Endi ikki qoldiq ko'paytmasi $10^{36}$ ga yetadi. GCC kompilyatorida 128 bitli `__int128` turi bor, unga bunday son sig'adi:
 
 ```cpp
-long long mulMod(long long a, long long b, long long m) {   // 0 <= a, b < m
+long long mulMod(long long a, long long b, long long m) {
     return (long long)((__int128)a * b % m);
 }
 ```
 
-`power` dagi ikkala ko'paytmani `mulMod` bilan almashtirsak, funksiya $m\le10^{18}$ uchun ishlaydi. `__int128` standart C++ ning qismi emas, shuning uchun uni faqat kerak bo'lganda ishlating.
+`power` ichidagi ikkala ko'paytirishni `mulMod` ga, `MOD` ni `m` ga almashtiramiz. `__int128` ni `cin` va `cout` bilan o'qib-chiqarib bo'lmaydi.
 
 ## Ko'p uchraydigan xatolar
 
 ### `int` larni ko'paytirish
 
-`int a, b;` bo'lsa, `a * b % MOD` dagi ko'paytma `int` da hisoblanadi va qoldiq olinmasdan oldin to'lib ketadi. `long long res = a * b % MOD;` ham yordam bermaydi: tur ko'paytmadan keyin o'zgaradi. `1LL * a * b % MOD` yozing yoki hamma qiymatlarni `long long` da saqlang.
+`int a, b;` bo'lsa, `a * b % MOD` da ko'paytma qoldiqdan oldin to'lib ketadi. Qarshi misol: $a=b=10^5$. To'g'ri javob $999\,999\,937$, odatda esa $410\,065\,401$ chiqadi. Tuzatish: `1LL * a * b % MOD`. `1LL` — `long long` turidagi 1.
 
-### Ayirishdan keyin manfiy qoldiq
+### Manfiy qoldiq
 
-$x<y$ bo'lsa, `(x - y) % MOD` manfiy chiqadi: masalan, `(2 - 5) % 7 == -3`. Bunday qiymat javob sifatida chiqarilsa yoki indeks bo'lsa, xato beradi. $0\le x,y<MOD$ bo'lganda `(x - y + MOD) % MOD` yozing.
+`(x - y) % MOD` da $x<y$ bo'lsa, manfiy son chiqadi: `(2 - 5) % 7` — $-3$, javob esa 4. Tuzatish: `(x - y + MOD) % MOD`.
 
-### Asosni emas, ko'rsatkichni qisqartirish
+### `pow` funksiyasi
 
-Asos qisqartirilmasa, $a\le10^{18}$ bo'lishi mumkin bo'lgan masalada birinchi `a * a` dayoq $10^{36}$ hosil bo'ladi. Daraja ko'rsatkichini esa `n % MOD` bilan qisqartirib bo'lmaydi: $2^{MOD}\bmod MOD=2$, $2^0=1$ esa boshqa son. Qisqartirish faqat qo'shish, ayirish va ko'paytirishdagi sonlarga tegishli.
+`pow` haqiqiy sonlar bilan ishlaydi va katta natijani yaxlitlaydi. $3^{34}$ ning oxirgi raqami 9, `(long long)pow(3, 34)` esa 8 yoki 0 bilan tugaydigan son beradi. Tuzatish: butun sonli `power`.
 
-### `pow` funksiyasidan foydalanish
-
-`pow(a, n)` `double` bilan ishlaydi va katta natijani yaxlitlaydi: $3^{34}=16\,677\,181\,699\,666\,569$ toq va $2^{53}$ dan katta, shuning uchun `double` da aniq ifodalanmaydi — `(long long)pow(3, 34)` kompilyatorga qarab $\dots568$ yoki $\dots570$ beradi. Qoldiq olishdan oldin natija allaqachon buzilgan. Butun sonli `power` funksiyasidan foydalaning.
+### Qoldiqlarni taqqoslash
 
 > [!WARNING]
-> Qoldiqlarni taqqoslab bo'lmaydi: $a<b$ dan $a\bmod m<b\bmod m$ kelib chiqmaydi. Masalan, $10^9+8>5$, lekin $(10^9+8)\bmod(10^9+7)=1<5$. Masala eng katta qiymatni tanlab, keyin uning qoldig'ini so'rasa, taqqoslashni haqiqiy qiymatlar bilan bajaring — qoldiq faqat oxirgi javob uchun.
+> Kattaroq sonning qoldig'i kichikroq bo'lishi mumkin: $10^9+8>5$, lekin uning qoldig'i 1. "Eng katta qiymatni toping va qoldig'ini chiqaring" deyilsa, `max` ni qoldiqlar ustida olmang. Tuzatish: haqiqiy qiymatlarni taqqoslab, qoldiqni faqat oxirida oling.
 
 ## Xulosa
 
-- $a\bmod m\in[0,m)$; qo'shish, ayirish va ko'paytirishda qoldiqni istalgan qadamda olish mumkin.
-- C++ dagi `%` manfiy son uchun manfiy natija beradi: `(x % m + m) % m` bilan tuzating.
-- $10^9+7$ tub, ikki qoldiq yig'indisi `int` ga, ko'paytmasi esa faqat `long long` ga sig'adi.
-- Tez darajaga ko'tarish: $a^n=\left(a^{\lfloor n/2\rfloor}\right)^2\cdot a^{\,n\bmod2}$, vaqt $O(\log n)$ — $n=10^{18}$ uchun 60 qadam.
-- Tub $p$ bo'yicha bo'lish: $y^{-1}\equiv y^{p-2}\pmod p$ (Fermaning kichik teoremasi).
+- Qo'shish, ayirish va ko'paytirishda qoldiqni har qadamda olish mumkin.
+- Ayirishdan keyin `+ MOD`, ko'paytirishda `long long`.
+- Tez darajaga ko'tarish: $n$ ning bitlari bo'yicha yuramiz, $a$ ni kvadratga ko'taramiz. Vaqt $O(\log n)$.
+- Tub modul bo'yicha bo'lish — $y^{p-2}$ ga ko'paytirish.
 
-**Qachon kerak?** Shartda "javobni $10^9+7$ (yoki $998\,244\,353$) ga bo'lgandagi qoldig'ini chiqaring" deyilsa yoki juda katta daraja hisoblanishi kerak bo'lsa. Keyingi darsda shu qurollar bilan kombinatorikaga — variantlar sonini sanashga o'tamiz.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "javobni $10^9+7$ ga bo'lgandagi qoldig'ini chiqaring" | har bir amaldan keyin `% MOD` |
+| $a^n$, $n\le10^{18}$; sodda usul $n$ marta ko'paytiradi | tez darajaga ko'tarish |
+| formulada bo'lish bor, javob modul bo'yicha | teskari songa ko'paytirish |
+| "$1+a+\dots+a^{n-1}$", $n$ juda katta | formula, daraja va teskari son |
+| modul $10^{18}$ gacha | ko'paytirishda `__int128` |
+
+**Ishlamaydi:** daraja ko'rsatkichini modulga qisqartirib bo'lmaydi. $2^{10^9+7}$ ning $10^9+7$ ga bo'lgandagi qoldig'i 2, ko'rsatkichni qisqartirsak $2^0=1$ chiqadi. Qisqartirish faqat qo'shiladigan, ayiriladigan va ko'paytiriladigan sonlarga tegishli.
+
+**Adashtirmang:** $a^1,a^2,\dots,a^n$ ning hammasi kerak bo'lsa, oddiy sikl yaxshiroq: keyingisi oldingisidan bitta ko'paytirish bilan chiqadi.
+
+Keyingi darsda shu bilimlar bilan "nechta usul bor?" degan savollarga javob beramiz.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
-| Qoldiq | Remainder | $a=qm+r$, $0\le r<m$ tenglikdagi $r$; $a\bmod m$ deb yoziladi. |
+| Qoldiq | Remainder | $a=qm+r$, $0\le r<m$ tenglikdagi $r$. |
 | Modul | Modulus | Qoldiq olinadigan son $m$. |
-| Taqqoslama | Congruence | $a\equiv b\pmod m$: $a$ va $b$ ning $m$ ga bo'lgandagi qoldiqlari teng. |
-| Tez darajaga ko'tarish | Binary exponentiation | $a^n$ ni ko'rsatkichning ikkilik yozuvi bo'yicha $O(\log n)$ da hisoblash. |
+| Taqqoslama | Congruence | $a\equiv b\pmod m$: ikki sonning qoldiqlari teng. |
+| Tez darajaga ko'tarish | Binary exponentiation | $a^n$ ni $n$ ning bitlari bo'yicha $O(\log n)$ da hisoblash. |
 | Modul bo'yicha teskari son | Modular inverse | $a\cdot a^{-1}\equiv1\pmod m$ bo'ladigan $a^{-1}$ soni. |
-| Fermaning kichik teoremasi | Fermat's little theorem | $p$ tub va $p\nmid a$ bo'lsa, $a^{p-1}\equiv1\pmod p$. |
+| Fermaning kichik teoremasi | Fermat's little theorem | $p$ tub va $a$ unga bo'linmasa, $a^{p-1}\equiv1\pmod p$. |
 
 ### O'zingizni tekshiring
 
-1. $(-17)\bmod5$ nechaga teng? C++ da `-17 % 5` nima beradi va uni qanday tuzatamiz?
-2. `power(2, 20)` sikli necha marta aylanadi? `res` necha marta ko'paytiriladi?
-3. $MOD=10^9+7$ da nega `res * a % MOD` `long long` da xavfsiz, `int` da esa yo'q? Sonlar bilan asoslang.
-4. Fermaning kichik teoremasi yordamida 3 ning 7 modul bo'yicha teskarisini toping va tekshiring.
-5. `power` ning boshidagi `a %= MOD` olib tashlansa va $a=10^{18}$, $n\ge2$ kelsa, nima bo'ladi?
+1. Qo'lda hisoblang: `power(2, 20)` sikli necha marta aylanadi? `res` necha marta ko'paytiriladi?
+2. $(-17)\bmod5$ nechaga teng? C++ da `-17 % 5` nima beradi?
+3. 3 ning 7 modul bo'yicha teskarisini Fermaning kichik teoremasi bilan toping.
+4. Xato qayerda? Masalada $a\le10^{18}$, `power` dan esa `a %= MOD` qatori olib tashlangan.
+5. Bu yerda shu usul ishlaydimi? $n\le10^{18}$, $7^n$ ning oxirgi raqamini toping.
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. $-17=(-4)\cdot5+3$, demak 3. C++ da `-17 % 5 == -2`; `(-17 % 5 + 5) % 5 == 3`.
-2. $20=10100_2$ — 5 ta bit, sikl 5 marta aylanadi. `res` 2 marta ko'paytiriladi (2- va 4-bitlar): $2^4\cdot2^{16}=16\cdot65\,536=1\,048\,576$.
-3. Ikkala son $10^9+6$ dan oshmaydi, ko'paytma $\approx1{,}000000012\cdot10^{18}$. Bu `long long` chegarasidan ($\approx9{,}22\cdot10^{18}$) kichik, `int` chegarasidan ($\approx2{,}1\cdot10^9$) esa ancha katta.
-4. $3^{7-2}=3^5=243=34\cdot7+5$, demak $3^{-1}\equiv5\pmod7$. Tekshiruv: $3\cdot5=15=2\cdot7+1$.
-5. `a * a` $10^{36}$ ni hisoblashga urinadi va `long long` to'lib ketadi: natijani oldindan aytib bo'lmaydi, javob noto'g'ri chiqadi.
+1. $20=10100_2$: 5 marta aylanadi. `res` 2 marta ko'paytiriladi: $2^4\cdot2^{16}=1\,048\,576$.
+2. Javob 3. C++ $-2$ beradi, `(-17 % 5 + 5) % 5` esa 3.
+3. $3^5=243=34\cdot7+5$, demak 5. Tekshiruv: $3\cdot5=15\equiv1$.
+4. Birinchi `a * a` ning o'zi $10^{36}$ ga yetadi va `long long` to'lib ketadi.
+5. Ha. Oxirgi raqam — 10 ga bo'lgandagi qoldiq, demak `MOD` o'rniga 10 qo'yamiz.
 
 </details>

@@ -164,7 +164,7 @@ int main() {
 
 $n=4$, $S=6$, $a=[1,2,7,4]$. Bu safar bitta elementning o'zi yetadi. Har bir qatorda `while` sharti tekshirilayotgan payt ko'rsatilgan. `best` — shu qator bajarilgandan keyingi qiymat, u boshida $n+1=5$.
 
-| № | `r` | `l` | `sum` | `best` | Harakat |
+| № | `r` | `l` | $\mathtt{sum}$ | $\mathtt{best}$ | Harakat |
 |---|---|---|---|---|---|
 | 1 | $0$ | $0$ | $1$ | $5$ | kam |
 | 2 | $1$ | $0$ | $3$ | $5$ | kam |

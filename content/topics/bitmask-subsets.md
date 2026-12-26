@@ -46,7 +46,7 @@ for (int x2 = 0; x2 <= 1; x2++)
 
 $n=20$ da $2^{20}=1\,048\,576$ ta tanlov bor. Har birida 20 ta element ko'rilsa, taxminan $2{,}1\cdot10^7$ ta amal chiqadi. Bu 2 soniyaga sig'adi.
 
-Muammo vaqtda emas, yozuvda: 20 ta element uchun 20 ta ichma-ich sikl kerak. $n$ esa oldindan ma'lum emas. "To'liq qidiruv" darsida buni `chosen` massivi va qo'lda yozilgan hisoblagich hal qilgan. Unda ham ortiqcha ish bor: 0 va 1 larni o'zimiz ko'chirib yurdik. Kompyuter esa `mask++` da bitlarni o'zi ko'chiradi.
+Muammo vaqtda emas, yozuvda: 20 ta element uchun 20 ta ichma-ich sikl kerak. $n$ esa oldindan ma'lum emas. "To'liq qidiruv: permutatsiyalar va qism to'plamlar" darsida buni `chosen` massivi va qo'lda yozilgan hisoblagich hal qilgan. Unda ham ortiqcha ish bor: 0 va 1 larni o'zimiz ko'chirib yurdik. Kompyuter esa `mask++` da bitlarni o'zi ko'chiradi.
 
 ## G'oya
 
@@ -246,6 +246,20 @@ if (opened == allLocks) best = min(best, countOnes(mask));
 
 `allLocks` — hamma qulfning biti yoqilgan son, `best` boshida $n+1$.
 
+### Maskaning o'z qism maskalari
+
+"Ayrim sovg'alar allaqachon tanlangan: `mask`. Faqat ularning ichidan olinadigan hamma tanlovlarni ko'ring."
+
+Hamma maskalarni sanab, keraksizini tashlash shart emas. `sub - 1` keyingi kichik songa o'tadi, `& mask` esa ortiqcha bitlarni o'chiradi:
+
+```cpp
+for (uint64_t sub = mask; sub > 0; sub = (sub - 1) & mask) {
+    // sub — mask ning bo'sh bo'lmagan qism maskasi
+}
+```
+
+`mask = 5`, ya'ni `101` da `sub` ketma-ket `101`, `100`, `001` bo'ladi. Bo'sh tanlov, ya'ni 0 bu siklga kirmaydi. U kerak bo'lsa, alohida ko'riladi.
+
 ## Ko'p uchraydigan xatolar
 
 ### Bitta ortiqcha maska
@@ -277,6 +291,7 @@ Sikl `mask = 1` dan boshlansa, hech narsa olinmagan holat ko'rilmaydi. Qarshi mi
 | "aynan $k$ tasini tanlang" | maskadagi 1 lar soni $k$ ga teng bo'lsin |
 | "ikki guruhga ajrating" | maska va uning to'ldiruvchisi |
 | "eng kam nechta … hammasini qoplaydi" | har bir tanlovning natijasini OR bilan yig'ing |
+| "tanlanganlarning ichidan yana tanlang" | `sub = (sub - 1) & mask` sikli |
 | elementlar soni qancha bo'lsa, shuncha ichma-ich sikl kerak | bitta `mask` sikli |
 
 **Ishlamaydi:** $n$ katta bo'lsa. $n=40$ da $2^{40}\approx10^{12}$ ta maska bor. Bunday masalalarda tanlovlarni birma-bir ko'rib bo'lmaydi, kursning keyingi qismlaridagi usullar kerak, masalan dinamik dasturlash.

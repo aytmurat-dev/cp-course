@@ -302,7 +302,7 @@ Tashqi sikl o'rniga faqat `dfs(1, 1)` yozilsa, qolgan komponentalar 0 bo'lib qol
 
 | Masalada shuni ko'rsangiz | Demak |
 |---|---|
-| "nechta guruh?", "ikkisi bir guruhdami?" | komponentalarni raqamlash, `comp` |
+| "nechta guruh?", "ikkisi bir guruhdami?" | raqamlab chiqish, `comp` |
 | "eng katta guruh", "nechta juftlik bog'langan" | raqamlash, keyin o'lchamlar `sz` |
 | "hammasini bog'lash uchun kamida nechta yo'l" | $k-1$ |
 | xarita, orollar, ko'llar, xonalar | panjaradagi komponentalar |

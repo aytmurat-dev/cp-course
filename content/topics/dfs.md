@@ -301,6 +301,28 @@ dfs(t, radj, toT);
 // Javob: fromS[x] va toT[x] ikkalasi ham 1 bo'lgan x lar
 ```
 
+### Daraxtda DFS: uch osti o'lchami
+
+"Kompaniyada $n$ xodim bor, 1 — direktor, qolgan har birining bitta boshlig'i bor. Har bir xodimning nechta qo'l ostidagisi bor?"
+
+Hamma uchlari bir-biriga yetib boradigan, aynan $n-1$ qirrali graf **daraxt (tree)** deyiladi. Unda ikki uch orasida uchlari takrorlanmaydigan yo'l bitta. Boshlang'ich uch — **ildiz (root)**, bu yerda 1. Bolasi yo'q uch — **barg (leaf)**. $v$ ning **uch osti (subtree)** — $v$ ning o'zi va undan pastdagi hamma uchlar.
+
+`visited` kerak emas: ko'rilgan yagona qo'shni — ota. Uni parametr qilib uzatamiz. Bolalarning o'lchamlari qaytishda `sz` massiviga yig'iladi:
+
+```cpp
+void dfs(int v, int parent) {
+    sz[v] = 1;  // v ning o'zi
+    for (int to : adj[v]) {
+        if (to == parent) continue;
+        dfs(to, v);
+        sz[v] += sz[to];  // sz[to] endi tayyor
+    }
+}
+// main ichida: dfs(1, 0); javob — sz[v] - 1
+```
+
+Qirralar `1 2`, `1 3`, `3 4`, `3 5` bo'lsa, `sz` 1 dan 5 gacha uchlar uchun $5,1,3,1,1$. Demak, 3 ning 2 ta qo'l ostidagisi bor.
+
 ## Ko'p uchraydigan xatolar
 
 ### DFS yo'lini eng qisqa deb hisoblash
@@ -335,6 +357,7 @@ Unda 0 — haqiqiy uch va sikl unda erta to'xtaydi. Qarshi misol: qirralar `1 0`
 | "istalgan yo'lni chiqaring" | DFS va `parent` |
 | labirint, "nechta katakka borish mumkin?" | panjarada DFS, `seen` |
 | "qaysi uchlardan $t$ ga kelsa bo'ladi?", bir tomonlama yo'llar | teskari grafda $t$ dan DFS |
+| daraxt, "qo'l ostida nechta", $n-1$ ta qirra | ildizdan DFS, `sz` qaytishda yig'iladi |
 | $n$ yuz mingdan ancha katta yoki panjara $1000\times1000$ | rekursiyasiz DFS, `st` va `idx` |
 
 **Ishlamaydi:** eng qisqa yo'l so'ralsa. Buning uchun "Kenglik bo'yicha qidiruv (BFS)" darsidagi usul kerak.
@@ -353,6 +376,10 @@ Keyingi darsda DFS ni har bir ko'rilmagan uchdan qayta boshlab, grafni alohida b
 | Ota | Parent | Uchga birinchi marta qaysi uchdan kirilgani. |
 | DFS daraxti | DFS tree | Har bir uchni otasi bilan tutashtirgan qirralar to'plami. |
 | Teskari graf | Reversed graph | Hamma qirralari teskari burilgan yo'naltirilgan graf. |
+| Daraxt | Tree | Hamma uchlari bir-biriga yetib boradigan, $n-1$ qirrali graf. |
+| Ildiz | Root | Daraxtda DFS boshlanadigan uch. |
+| Barg | Leaf | Daraxtda bolasi yo'q uch. |
+| Uch osti | Subtree | Uchning o'zi va undan pastdagi hamma uchlar. |
 
 ### O'zingizni tekshiring
 

@@ -33,7 +33,7 @@ Chiqish:
 
 $13=8+4+1$: uchta tosh olindi, 2 grammlisi qoldi.
 
-Eng sodda usul — 0 dan boshlab bittalab sanash: `0`, `1`, `10`, `11`, `100`, … Keyingi yozuvga o'tish uchun oxiridagi 1 larni 0 qilamiz, ulardan oldingi 0 ni esa 1 qilamiz. "To'liq qidiruv" darsidagi `chosen` hisoblagichi ham shunday ishlagan.
+Eng sodda usul — 0 dan boshlab bittalab sanash: `0`, `1`, `10`, `11`, `100`, … Keyingi yozuvga o'tish uchun oxiridagi 1 larni 0 qilamiz, ulardan oldingi 0 ni esa 1 qilamiz. "To'liq qidiruv: permutatsiyalar va qism to'plamlar" darsidagi `chosen` hisoblagichi ham shunday ishlagan.
 
 $n$ ga yetish uchun $n$ ta qadam kerak. $n=10^{18}$ da bu $10^{18}$ ta qadam. Kompyuter soniyasiga $10^9$ ta qadam bajarsa ham, 30 yildan ko'proq vaqt ketadi.
 
@@ -47,12 +47,12 @@ Toshlarni bitta savol bilan aniqlaymiz: 1 grammli tosh kerakmi? Qolgan toshlar �
 
 Uni olib qo'ysak, 12 gramm qoladi. Endi qolgan hamma narsani ikkiga bo'lamiz: 12 o'rniga 6 gramm, 2, 4, 8 toshlar o'rniga 1, 2, 4. Yana o'sha masala chiqdi, faqat son kichraydi. Shu ishni takrorlaymiz:
 
-| № | Son | Toq? | Belgi | Tosh | Qoldi |
-|---|---|---|---|---|---|
-| 1 | $13$ | ha | $1$ | $1$ | $6$ |
-| 2 | $6$ | yo'q | $0$ | $2$ | $3$ |
-| 3 | $3$ | ha | $1$ | $4$ | $1$ |
-| 4 | $1$ | ha | $1$ | $8$ | $0$ |
+| № | Son | Belgi | Tosh | Qoldi |
+|---|---|---|---|---|
+| 1 | $13$ | $1$ | $1$ | $6$ |
+| 2 | $6$ | $0$ | $2$ | $3$ |
+| 3 | $3$ | $1$ | $4$ | $1$ |
+| 4 | $1$ | $1$ | $8$ | $0$ |
 
 "Tosh" ustunida boshlang'ich toshning og'irligi yozilgan. 0 qolganda to'xtaymiz.
 
@@ -149,7 +149,7 @@ int main() {
 
 $n=10$ ni olaylik. U juft, shuning uchun birinchi yig'ilgan belgi 0 bo'ladi.
 
-| № | `n` | `n % 2` | `n / 2` | `digits` |
+| № | `n` | `n % 2` | `n / 2` | $\mathtt{digits}$ |
 |---|---|---|---|---|
 | 1 | $10$ | $0$ | $5$ | `0` |
 | 2 | $5$ | $1$ | $2$ | `01` |
@@ -161,7 +161,7 @@ Oxirgi ikki qatorni o'zingiz to'ldiring. Dastur nima chiqaradi?
 <details>
 <summary>Tekshirish</summary>
 
-| № | `n` | `n % 2` | `n / 2` | `digits` |
+| № | `n` | `n % 2` | `n / 2` | $\mathtt{digits}$ |
 |---|---|---|---|---|
 | 3 | $2$ | $0$ | $1$ | `010` |
 | 4 | $1$ | $1$ | $0$ | `0101` |

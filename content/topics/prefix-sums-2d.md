@@ -100,7 +100,7 @@ Natija: $7+6+14-3=24$, jadvaldagi sonning o'zi.
 
 ### Nomlar va qadamlar
 
-Bu "jami" **2D prefiks yig'indi (2D prefix sum)** deyiladi. Uni $P_{i,j}$ deb belgilaymiz: masalan, $P_{2,3}=24$. "Ikki marta hisoblanganini bir marta tuzatish" qoidasi esa **kiritish-chiqarish (inclusion–exclusion)** deyiladi.
+Bu "jami" **2D prefiks yig'indi (2D prefix sum)** deyiladi. Uni $P_{i,j}$ deb belgilaymiz: masalan, $P_{2,3}=24$. "Ikki marta hisoblanganini bir marta tuzatish" qoidasi esa **kiritish–chiqarish (inclusion–exclusion)** deyiladi.
 
 1. 0-qator va 0-ustunni nol qilamiz.
 2. Kataklarni yuqoridan pastga, chapdan o'ngga to'ldiramiz:
@@ -326,7 +326,7 @@ Keyingi bo'limda massiv bo'ylab ikkita indeks bilan yurib, juftliklarni tez topi
 |---|---|---|
 | To'g'ri to'rtburchak so'rovi | Rectangle query | Jadvalning to'rtburchak qismidagi yig'indini so'rash. |
 | 2D prefiks yig'indi | 2D prefix sum | Chap yuqori burchakdan $(i,j)$ gacha to'rtburchak yig'indisi $P_{i,j}$. |
-| Kiritish-chiqarish | Inclusion–exclusion | Ikki marta hisoblangan qismni bir marta tuzatish qoidasi. |
+| Kiritish–chiqarish | Inclusion–exclusion | Ikki marta hisoblangan qismni bir marta tuzatish qoidasi. |
 | 2D farqlar massivi | 2D difference array | To'rtburchakka qo'shishni to'rtta katakka yozib boradigan jadval. |
 
 ### O'zingizni tekshiring

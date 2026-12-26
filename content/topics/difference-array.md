@@ -62,7 +62,7 @@ Uchala e'lonni shunday yozamiz. Bo'sh katak — belgi yo'q:
 | 1 | | $3$ | | | $-3$ | | |
 | 2 | | | $2$ | | | | $-2$ |
 | 3 | $-1$ | | | $1$ | | | |
-| Jami | $-1$ | $3$ | $2$ | $1$ | $-3$ | $0$ | $-2$ |
+| $\text{Jami}$ | $-1$ | $3$ | $2$ | $1$ | $-3$ | $0$ | $-2$ |
 
 1. Boshi 2, oxiri 4: belgilar 2- va 5-kataklarda.
 2. Boshi 3, oxiri 6: belgilar 3- va 7-kataklarda.

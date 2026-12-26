@@ -1,20 +1,22 @@
 ---
-summary: "Manfiy vaznli grafda eng qisqa yo'llar: qirralarni n-1 davra relaksatsiya qilish, manfiy sikllar va -∞ masofalar."
+summary: "Vaznlari manfiy bo'lishi mumkin bo'lgan grafda eng qisqa yo'llarni topish va manfiy sikllarni aniqlash."
 prerequisites: [dijkstra]
 ---
 
 ## Kirish
 
-Kompyuter o'yinida qahramon xonalar orasidagi bir tomonlama portallardan o'tadi. Ko'p portal energiya oladi, ba'zilari esa, aksincha, energiya qo'shadi — ularning narxi manfiy. Qahramon har bir xonaga eng kam energiya sarflab yetmoqchi. Portallar halqa hosil qilib, uni aylanib chiqish energiyani ko'paytirsa, qahramon halqada aylanib, xohlagancha energiya to'plashi mumkin. "Deykstra algoritmi" darsida manfiy vaznlar Deykstra isbotini buzishini ko'rdik. Bu darsda manfiy vaznlarda ham ishlaydigan Bellman–Ford algoritmini, nega $n-1$ davra yetarli ekanini, manfiy sikllarni topishni va qaysi uchlarning masofasi $-\infty$ ekanini aniqlashni o'rganasiz.
+Kompyuter o'yinida xonalar orasida bir tomonlama portallar bor. Ko'p portal qahramonning energiyasini oladi, ba'zilari esa energiya qo'shadi. Qahramon har bir xonaga eng kam energiya sarflab yetmoqchi. Portallar halqa hosil qilsa, u aylanib yurib, cheksiz energiya ham to'plashi mumkin.
+
+Bu darsda narxlar manfiy bo'lganda ham eng arzon yo'lni topishni va shunday foydali halqalarni aniqlashni o'rganasiz.
 
 ## Muammo
 
-$n$ ta xona va $m$ ta portal bor: $u\to v$ portalidan o'tish $w$ energiya oladi, $w<0$ bo'lsa — energiya qo'shadi. Bu yo'naltirilgan vaznli graf, vaznlar manfiy bo'lishi mumkin. "Topologik saralash" darsidagi yo'naltirilgan siklning vaznlari yig'indisi manfiy bo'lsa, u **manfiy sikl (negative cycle)** deyiladi; manfiy vaznli sirtmoq ham manfiy sikl. "Chuqurlik bo'yicha qidiruv (DFS)" darsidagi ta'rifga ko'ra yo'lda uchlar takrorlanishi mumkin. Shuning uchun $s$ dan $v$ ga yo'lda manfiy sikl uchrasa, uni istalgancha aylanib, yo'lni istalgancha qisqartirish mumkin: bunda $\delta(v)=-\infty$ deymiz.
+$n$ ta xona va $m$ ta portal bor. $u\to v$ portali $w$ energiya oladi. $w<0$ bo'lsa, u $|w|$ energiya qo'shadi. Bu — yo'naltirilgan vaznli graf. $s$ xonadan har bir xonagacha masofani, ya'ni eng kam sarfni toping.
 
-$s$ dan har bir uchgacha masofani toping.
+Ba'zi xonalarga borishda halqani qayta-qayta aylanib, sarfni istalgancha kamaytirish mumkin. Ular uchun `-INF` chiqaring.
 
-- **Kirish:** birinchi qatorda $n$ va $m$; keyingi $m$ ta qatorda $u$, $v$, $w$ — $u\to v$ qirra; oxirgi qatorda $s$.
-- **Chiqish:** bitta qatorda $n$ ta qiymat: $\delta(v)$; $v$ ga yetib bo'lmasa `INF`, $\delta(v)=-\infty$ bo'lsa `-INF`.
+- **Kirish:** birinchi qatorda $n$ va $m$; keyingi $m$ ta qatorda $u$, $v$, $w$ — $u\to v$ qirrasi; oxirgi qatorda $s$.
+- **Chiqish:** bitta qatorda $n$ ta qiymat: $1,2,\dots,n$ uchlargacha masofa. Yetib bo'lmaydigan uch uchun `INF`, sarfi istalgancha kamayadigan uch uchun `-INF`.
 - **Cheklovlar:** $1\le n\le2500$, $0\le m\le5000$, $1\le u,v,s\le n$, $|w|\le10^9$. Sirtmoq va karrali qirralar bo'lishi mumkin.
 - Vaqt chegarasi: 1 soniya. Xotira chegarasi: 256 MB.
 
@@ -40,46 +42,86 @@ Chiqish:
 0 2 5 4 -INF -INF -INF INF INF
 ```
 
-2 ga to'g'ri portal 4 turadi, 3 orqali esa $5-3=2$ — Deykstra darsidagi qarshi misolning o'zi. $5\to6\to5$ siklining vazni $1-2=-1$: har aylanishda yo'l 1 ga qisqaradi, shuning uchun 5, 6 va 6 dan yetib boriladigan 7 ning masofasi $-\infty$. 8 va 9 ga yo'l yo'q: $8\to9$ portali bor, lekin 8 ning o'ziga hech qaysi portal olib kelmaydi.
+2 ga to'g'ri portal 4 turadi, 3 orqali esa $5-3=2$. $5\to6\to5$ halqasi $1-2=-1$ turadi: har aylanishda sarf 1 ga kamayadi. 7 ga ham shu halqa orqali boriladi. 8 va 9 ga 1 dan yo'l yo'q.
 
-Deykstra bu yerda yaramaydi: o'tgan darsda ko'rdikki, manfiy qirralarda u noto'g'ri yoki eksponensial sekin ishlaydi, manfiy siklda esa to'xtamaydi. Barcha uchlari takrorlanmaydigan yo'llarni "Backtracking" darsidagidek sanash esa juda sekin: har ikki uchi tutashgan 20 uchli grafda ham $s$ dan $t$ ga bunday yo'llar $1{,}7\cdot10^{16}$ dan ortiq.
+"Deykstra algoritmi" darsida ko'rdik: manfiy vaznda yakunlangan uchga keyin arzonroq yo'l topilishi mumkin. Sodda usul — uchlari takrorlanmaydigan hamma yo'llarni sanash. Hamma juft uchlari tutashgan 20 ta uchli grafda bitta juftlik orasida ham bunday yo'llar $1{,}7\cdot10^{16}$ tadan ko'p.
+
+Vaqt qayerga ketyapti? Ko'p yo'llarning boshi bir xil, sodda usul esa ularni har safar boshidan hisoblaydi. Har bir uchda eng yaxshi natijani saqlab, uni oldinga uzatish yetadi.
 
 ## G'oya
 
-### Barcha qirralarni qayta-qayta relaksatsiya qilamiz
+### Hamma qirralarni qayta-qayta ko'ramiz
 
-Deykstra relaksatsiyani "to'g'ri tartibda" — har bir uchdan bir marta — qilishga urinardi, manfiy vaznlar esa aynan shu tartibni buzdi. Bellman–Ford tartib haqida umuman o'ylamaydi: barcha $m$ ta qirrani birma-bir relaksatsiya qiladi va buni qayta-qayta takrorlaydi. Barcha qirralarni bir marta ko'rib chiqish **davra (round)** deyiladi. Qirralar "Graflar va ularni saqlash" darsidagi qirralar ro'yxatida `(u, v, w)` uchliklari sifatida saqlanadi, shuning uchun davra — shu ro'yxat bo'ylab bitta sikl.
+Deykstra "avval qaysi uch?" deb o'ylaydi, manfiy vaznlar esa shu tartibni buzadi. Biz tartibni o'ylamaymiz: hamma qirralarni kirishdagi tartibda birma-bir relaksatsiya qilamiz. Keyin boshidan yana, yana.
 
-Deykstra darsidagi o'zgarmas shart bu yerda ham to'g'ri: `dist[v]` yo INF, yo $s$ dan $v$ ga biror haqiqiy yo'lning uzunligi. Demak, `dist[v]` hech qachon $\delta(v)$ dan kichik bo'lmaydi. Savol bitta: nechta davradan keyin `dist[v]` $\delta(v)$ ga yetadi?
+![Namuna graf: 9 ta uch, 9 ta yo'naltirilgan vaznli qirra. 5 va 6 uchlar orasidagi vazni −1 bo'lgan halqa qizil rangda.](/topics/bellman-ford/bellman-ford-graf.svg)
 
-### Nechta davra kerak?
+Sariq sonlar — musbat vaznlar, qizil sonlar — manfiy. Qalin qizil strelkalar — foydali halqa. Boshida `dist[1] = 0`, qolganlari `INF`. Birinchi aylanib chiqish:
 
-$k$ davradan keyin `dist[v]` ko'pi bilan $k$ ta qirrali har qanday $s\to v$ yo'l uzunligidan katta emas. Induksiya: $k=0$ da faqat $s$ uchun 0 — to'g'ri. $k$ qirrali $P$ yo'lning oxirgi qirrasi $u\to v$ bo'lsin. Uning boshlang'ich qismi ko'pi bilan $k-1$ qirrali, shuning uchun $k-1$ davradan keyin `dist[u]` undan katta emas. $k$-davrada $u\to v$ relaksatsiya qilinadi va `dist[v]` $\le$ `dist[u]` $+w\le$ uzunlik$(P)$. `dist` faqat kamayadi, demak bu tengsizlik keyin ham saqlanadi.
+1. $1\to2$: `dist[2] = 4`. $1\to3$: `dist[3] = 5`.
+2. $3\to2$: $5-3=2$, bu 4 dan kichik. `dist[2] = 2`.
+3. $2\to4$: $2+2=4$. $4\to5$: $4+2=6$. $5\to6$: $6+1=7$.
+4. $6\to5$: $7-2=5$, bu 6 dan kichik. `dist[5] = 5`. $6\to7$: $7+3=10$.
+5. $8\to9$: 8 ga hali yetilmagan, bu qirrani o'tkazib yuboramiz.
 
-Manfiy sikl bo'lmasa, eng qisqa yo'lni uchlari takrorlanmaydigan deb olish mumkin: takrorlangan uch orasidagi bo'lak — sikl, uning vazni manfiy emas, uni olib tashlasak, yo'l uzaymaydi. Bunday yo'lda ko'pi bilan $n$ ta uch, ya'ni $n-1$ ta qirra bor. Demak, $n-1$ davradan keyin `dist[v]` $\le\delta(v)$, o'zgarmas shart bilan birga esa `dist[v]` $=\delta(v)$.
+Shu ishni takrorlaymiz. Jadvalda har bir aylanib chiqishdan keyingi `dist`, ustunlar — 2–7-uchlar:
+
+| № | $2$ | $3$ | $4$ | $5$ | $6$ | $7$ |
+|---|---|---|---|---|---|---|
+| 1 | $2$ | $5$ | $4$ | $5$ | $7$ | $10$ |
+| 2 | $2$ | $5$ | $4$ | $4$ | $6$ | $9$ |
+| 3 | $2$ | $5$ | $4$ | $3$ | $5$ | $8$ |
+| … | … | … | … | … | … | … |
+| 8 | $2$ | $5$ | $4$ | $-2$ | $0$ | $3$ |
+
+2, 3, 4 uchlar darhol joyiga tushdi. 5, 6, 7 esa har safar 1 ga kamayadi va to'xtamaydi.
+
+Halqasiz yo'lda uchlar takrorlanmaydi. 9 ta uchdan ko'pi bilan 8 ta qirrali yo'l tuzish mumkin. Demak, haqiqiy eng qisqa yo'llar 8 marta aylanib chiqishda albatta topiladi.
+
+**$n-1$ marta aylanib chiqqandan keyin ham kamayadigan son — foydali halqa belgisi.**
+
+### Bellman–Ford algoritmi
+
+Bu usul **Bellman–Ford algoritmi (Bellman–Ford algorithm)** deyiladi. Hamma qirralarni bir marta ko'rib chiqish — **davra (round)**. Vaznlari yig'indisi manfiy bo'lgan yo'naltirilgan sikl — **manfiy sikl (negative cycle)**. Namunada bu $5\to6\to5$.
+
+1. `dist[s] = 0`, qolganlari `INF`.
+2. $n-1$ ta davra o'tkazamiz: har bir $u\to v$ qirrasini relaksatsiya qilamiz. `dist[u]` hali `INF` bo'lsa, qirrani o'tkazib yuboramiz.
+3. Davrada hech narsa o'zgarmasa, keyingilari ham o'zgartirmaydi. Shu yerda to'xtaymiz — bu **erta to'xtash (early exit)**.
+4. Yana $n$ ta davra o'tkazamiz. Endi kamayishi mumkin bo'lgan `dist[v]` ga darhol `-INF` yozamiz.
+
+4-qadamni namunada ko'raylik. $5\to6$: $-2+1=-1$, bu 0 dan kichik, demak `dist[6] = -INF`. Keyin $6\to5$ va $6\to7$ qirralari `-INF` ni 5 va 7 ga uzatadi.
 
 > [!NOTE]
-> To'xtang va o'ylang: $1\to2\to3\to4$ zanjiri, har bir vazn 1, lekin ro'yxatda qirralar teskari tartibda: $3\to4$, $2\to3$, $1\to2$. Nechta davra kerak? Qirralar to'g'ri tartibda bo'lsa-chi?
+> To'xtang va o'ylang: $1\to2\to3\to4$ zanjirida har bir vazn 1. Qirralar teskari tartibda berilgan: $3\to4$, $2\to3$, $1\to2$. Nechta davrada hamma masofalar topiladi? To'g'ri tartibda-chi?
 
-Teskari tartibda har bir davra yo'lni atigi bitta qirraga uzaytiradi: 1-davradan keyin `dist` $=[0,1,\infty,\infty]$, 2-dan keyin $[0,1,2,\infty]$, 3-dan keyin $[0,1,2,3]$ — aynan $n-1=3$ davra. To'g'ri tartibda bitta davra yetadi: qiymat bir davra ichida butun zanjir bo'ylab o'tib ketadi. Tartib tezlikka ta'sir qiladi, natijaga emas; $n-1$ — eng yomon holat uchun kafolat.
+<details>
+<summary>Javobni ko'rish</summary>
 
-Biror davra hech bir `dist` ni o'zgartirmasa, keyingilari ham o'zgartirmaydi: ular aynan shu qiymatlar ustida aynan shu amallarni bajaradi. Shuning uchun bunday davradan keyin to'xtaymiz — bu **erta to'xtash (early exit)**. Ko'p testlarda u bir necha davrada ishlaydi, lekin eng yomon holat baribir $n-1$ davra.
+Teskari tartibda uchta. 1-davrada faqat 2 ga, 2-davrada 3 ga, 3-davrada 4 ga yetiladi. To'g'ri tartibda bitta davra yetadi: qiymat zanjir bo'ylab bir yo'la o'tib ketadi.
 
-### Manfiy sikllar va $-\infty$
+</details>
 
-$s$ dan yetib boriladigan manfiy sikl bo'lsa, uning uchlarida `dist` har davrada kamayaveradi va $n-1$ davra yetmaydi. Buni aniqlash uchun yana bitta, $n$-davrani bajaramiz, lekin `dist` ni o'zgartirmay, faqat tekshiramiz: `dist[u] + w < dist[v]` bo'lsa, $v$ ni belgilaymiz. Namunada 8 davradan keyin `dist[5]` $=-2$, `dist[6]` $=0$, `dist[7]` $=3$. 9-davrada faqat $5\to6$ yaxshilaydi: $-2+1=-1<0$. Belgilangan uch faqat 6, lekin 5 va 7 ning masofasi ham $-\infty$.
-
-Shuning uchun keyingi qadam: belgilangan uchlardan qirralar bo'ylab yetib boriladigan barcha uchlar ham $-\infty$. Ularni "Kenglik bo'yicha qidiruv (BFS)" darsidagi ko'p manbali BFS bilan topamiz: belgilangan uchlarning hammasi boshidanoq navbatga qo'yiladi. Namunada 6 dan 5 va 7 topiladi.
+Demak, qirralar tartibi tezlikka ta'sir qiladi, natijaga esa yo'q.
 
 ### Nega bu to'g'ri?
 
-**$n$-davrada belgilangan $v$ uchun $\delta(v)=-\infty$.** Faraz qilaylik, $\delta(v)$ chekli. Unda $v$ ga boradigan yo'llarda manfiy sikl yo'q, eng qisqa yo'l takrorlanmaydigan va $n-1$ davradan keyin `dist[v]` $=\delta(v)$. Lekin `dist[u]` $+w$ — $v$ ga haqiqiy yo'l uzunligi, u $\delta(v)$ dan kichik bo'la olmaydi. Demak, $v$ belgilanmasdi.
+Bitta narsa doim to'g'ri: **$k$ ta davradan keyin `dist[v]` ko'pi bilan $k$ ta qirrali eng qisqa yo'ldan uzun emas.** Masalan, 2 ga $1\to3\to2$ yo'li ikki qirrali, demak u ko'pi bilan ikki davrada topiladi. Har bir davra yo'lni kamida bitta qirraga uzaytiradi. Manfiy sikl xalaqit bermasa, eng qisqa yo'lda $n-1$ tadan ko'p qirra bo'lmaydi.
 
-**Yetib boriladigan har bir manfiy siklda belgilangan uch bor.** Sikl uchlariga $s$ dan yo'l bor, shuning uchun ularning `dist` lari chekli. Siklning hech bir qirrasi yaxshilamasin: har bir $u\to v$ qirrasi uchun `dist[v]` $\le$ `dist[u]` $+w$. Bu tengsizliklarni sikl bo'yicha qo'shamiz. Har bir sikl uchi chapda ham, o'ngda ham bir martadan qatnashadi, `dist` lar qisqarib ketadi va $0\le\sum w$ qoladi. Bu siklning manfiyligiga zid.
+<details>
+<summary>To'liq isbot</summary>
 
-$\delta(v)=-\infty$ aynan $v$ ga $s$ dan yetib boriladigan manfiy sikldan yo'l bo'lganda. Birinchi tasdiq bo'yicha belgilangan uchlar va ulardan yetib boriladiganlar $-\infty$; ikkinchisi bo'yicha har bir bunday sikl belgilangan uchni o'z ichiga oladi, demak BFS hech bir $-\infty$ uchni o'tkazib yubormaydi.
+$k$ bo'yicha induksiya. $k$ ta qirrali yo'lning oxirgi qirrasi $u\to v$ bo'lsin. $k-1$ davradan keyin `dist[u]` yo'lning boshidan uzun emas. $k$-davrada $u\to v$ relaksatsiya qilinadi, demak `dist[v]` butun yo'ldan uzun emas. Yo'lda musbat yoki nol sikl bo'lsa, uni olib tashlaymiz, yo'l uzaymaydi. Shuning uchun masofasi chekli uch $n-1$ davradan keyin kamaymaydi.
+
+Endi yetib boriladigan manfiy siklni olaylik. Uning hech bir qirrasi `dist` ni kamaytirmasin: har bir $u\to v$ da `dist[v]` ko'pi bilan `dist[u]` $+w$. Bularni sikl bo'ylab qo'shsak, `dist` lar qisqaradi va vaznlar yig'indisi manfiy emas bo'lib chiqadi — ziddiyat. Demak, 4-qadamning birinchi davrasida siklda `-INF` paydo bo'ladi. Qolgan $n-1$ davra uni yetib boriladigan hamma uchlarga yetkazadi.
+
+</details>
 
 ## Amalga oshirish
+
+Rasmdagi har bir strelka kodda — `edges` ro'yxatining bitta elementi. "Graflar va ularni saqlash" darsidagi qirralar ro'yxatini eslang.
+
+> [!NOTE] C++ eslatma: `struct`
+> `struct Edge { int u, v, w; };` uchta sonni bitta tur ichiga yig'adi. `Edge e;` deb yaratamiz, maydonlarini `e.u`, `e.v`, `e.w` deb olamiz. `pair` da ikkita qiymat turadi, bu yerda esa nechta kerak bo'lsa, shuncha. `auto [u, v, w]` uni ham maydonlarga ajratadi.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -98,11 +140,7 @@ int main() {
     int n, m;
     cin >> n >> m;
     vector<Edge> edges(m);
-    vector<vector<int>> adj(n + 1);  // -INF ni tarqatish uchun
-    for (auto& e : edges) {
-        cin >> e.u >> e.v >> e.w;
-        adj[e.u].push_back(e.v);
-    }
+    for (int i = 0; i < m; i++) cin >> edges[i].u >> edges[i].v >> edges[i].w;
     int s;
     cin >> s;
 
@@ -116,32 +154,17 @@ int main() {
                 changed = true;
             }
         }
-        if (!changed) break;  // davra hech narsani o'zgartirmadi: masofalar tayyor
+        if (!changed) break;  // keyingi davralar ham hech narsani o'zgartirmaydi
     }
 
-    // n-davra: hali ham yaxshilanadigan uch manfiy sikldan yetib boriladi.
-    vector<char> neg(n + 1, 0);  // neg[v] = 1 — masofa -INF
-    queue<int> q;
-    for (auto [u, v, w] : edges) {
-        if (dist[u] != INF && dist[u] + w < dist[v] && !neg[v]) {
-            neg[v] = 1;
-            q.push(v);
-        }
-    }
-    while (!q.empty()) {  // belgilangan uchlardan yetib boriladigan hamma uch ham -INF
-        int v = q.front();
-        q.pop();
-        for (int to : adj[v]) {
-            if (!neg[to]) {
-                neg[to] = 1;
-                q.push(to);
-            }
-        }
-    }
+    // Hali ham kamayadigan masofa cheksiz kamayadi. -INF ni qirralar bo'ylab tarqatamiz.
+    for (int pass = 1; pass <= n; pass++)
+        for (auto [u, v, w] : edges)
+            if (dist[u] != INF && dist[u] + w < dist[v]) dist[v] = -INF;
 
     for (int v = 1; v <= n; v++) {
-        if (neg[v]) cout << "-INF";
-        else if (dist[v] == INF) cout << "INF";
+        if (dist[v] == INF) cout << "INF";
+        else if (dist[v] == -INF) cout << "-INF";
         else cout << dist[v];
         cout << (v == n ? '\n' : ' ');
     }
@@ -150,58 +173,62 @@ int main() {
 }
 ```
 
-- Qirralar `Edge` tuzilmalari ro'yxatida; `auto [u, v, w]` uning uchta maydonini nomlab oladi. `adj` faqat $-\infty$ ni BFS bilan tarqatish uchun kerak.
-- `dist[u] != INF` sharti yetib bo'lmaydigan uchdan relaksatsiyani taqiqlaydi — bu shartsiz nima bo'lishini "Ko'p uchraydigan xatolar"da ko'ramiz.
-- `long long` kerak: chekli masofa $2499\cdot10^9\approx2{,}5\cdot10^{12}$ gacha yetadi. Manfiy siklda qiymatlar har davrada kamayadi, lekin bitta davrada yo'lga ko'pi bilan $m$ ta qirra qo'shiladi, shuning uchun `dist` ning moduli $nm\cdot10^9=1{,}25\cdot10^{16}$ dan oshmaydi — bu `long long` chegarasidan ($9{,}2\cdot10^{18}$) ancha kichik.
-- Natijada avval `neg` tekshiriladi, keyin INF.
+- `pass` — davra raqami, `changed` — davrada biror son o'zgardimi.
+- `long long` shart. Bitta davrada qiymat ko'pi bilan $m\cdot10^9$ ga kamayadi. $n$ ta davrada bu $2500\cdot5000\cdot10^9=1{,}25\cdot10^{16}$, ya'ni `-INF` dan ancha uzoq.
+- `-INF` dan chiqqan qirra ham "kamayadi" shartidan o'tadi. Shuning uchun uni tarqatishga alohida kod kerak emas.
 
 ## Misol
 
-Qirralar kiritish tartibida relaksatsiya qilinadi. Har bir davradan keyingi `dist`:
+Endi $n=5$, $s=1$ va qirralar shu tartibda: `2 3 -1`, `1 2 2`, `3 4 5`, `5 4 -9`. 5-uchga yo'l yo'q. Ustunlar — davradan keyingi `dist`, chiziqcha — `INF`:
 
-| Davra | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
-|---|---|---|---|---|---|---|---|---|---|
-| boshida | 0 | INF | INF | INF | INF | INF | INF | INF | INF |
-| 1 | 0 | 2 | 5 | 4 | 5 | 7 | 10 | INF | INF |
-| 2 | 0 | 2 | 5 | 4 | 4 | 6 | 9 | INF | INF |
-| 3 | 0 | 2 | 5 | 4 | 3 | 5 | 8 | INF | INF |
-| … | | | | | | | | | |
-| 8 | 0 | 2 | 5 | 4 | −2 | 0 | 3 | INF | INF |
+| $\mathtt{pass}$ | $1$ | $2$ | $3$ | $4$ | $5$ |
+|---|---|---|---|---|---|
+| 1 | $0$ | $2$ | — | — | — |
+| 2 | ? | ? | ? | ? | ? |
+| 3 | ? | ? | ? | ? | ? |
 
-1-davrada bitta qiymat bir necha marta o'zgaradi: `dist[2]` avval 4 ($1\to2$), so'ng 2 ($3\to2$); `dist[5]` avval 6 ($4\to5$), so'ng 5 ($6\to5$). 1–4 uchlar birinchi davradayoq tayyor. 5, 6, 7 esa har davrada 1 ga kamayadi: $k$-davradan keyin $6-k$, $8-k$ va $11-k$. Shuning uchun erta to'xtash ishlamaydi va $n-1=8$ davra to'liq bajariladi. $8\to9$ qirrasi har safar tashlab ketiladi: `dist[8]` $=$ INF.
+1-davrani qirrama-qirra kuzataylik. $2\to3$ ko'rilganda `dist[2]` hali `INF` edi, 3 ga hech narsa yozilmadi. Keyin $1\to2$ qirrasi `dist[2]` ga 2 yozdi. $3\to4$ da `dist[3]` yana `INF`. $5\to4$ esa hamma davrada o'tkazib yuboriladi: 5 ga yetib bo'lmaydi. Aks holda $-9$ bizni aldagan bo'lardi.
 
-9-davra (tekshiruv):
+Qolgan ikki davrani o'zingiz to'ldiring. $n-1=4$, lekin sikl qachon to'xtaydi?
 
-| Qirra | `dist[u]` $+w$ | `dist[v]` | Yaxshilaydimi? |
-|---|---|---|---|
-| $4\to5$ | $4+2=6$ | −2 | yo'q |
-| $5\to6$ | $-2+1=-1$ | 0 | ha: `neg[6] = 1` |
-| $6\to5$ | $0-2=-2$ | −2 | yo'q (teng) |
-| $6\to7$ | $0+3=3$ | 3 | yo'q (teng) |
+<details>
+<summary>Tekshirish</summary>
 
-Qolgan qirralar ham yaxshilamaydi. BFS 6 dan boshlanadi va $6\to5$, $6\to7$ qirralari bo'ylab 5 va 7 ni belgilaydi. Natija: `0 2 5 4 -INF -INF -INF INF INF`.
+| $\mathtt{pass}$ | $1$ | $2$ | $3$ | $4$ | $5$ |
+|---|---|---|---|---|---|
+| 2 | $0$ | $2$ | $1$ | $6$ | — |
+| 3 | $0$ | $2$ | $1$ | $6$ | — |
+
+3-davrada hech narsa o'zgarmadi, `changed` `false` bo'lib qoldi. `break` ishlaydi va 4-davra bajarilmaydi. Javob: `0 2 1 6 INF`.
+
+</details>
 
 ## Murakkablik
 
-Ko'pi bilan $n-1$ ta asosiy davra va bitta tekshiruv davrasi, har birida $m$ ta qirra: vaqt **$O(nm)$**, eng katta chegarada $2500\cdot5000=1{,}25\cdot10^7$ ta tekshiruv. BFS yana $O(n+m)$. Xotira **$O(n+m)$**: 5000 ta qirra va bir necha $n$ uzunlikli massiv — 1 MB ga ham yetmaydi. Biz tuzgan eng yomon testda (yetib boriladigan manfiy sikl, erta to'xtash ishlamaydi) dastur 0,03 soniya ishladi.
+Ko'pi bilan $n-1$ ta oddiy va $n$ ta `-INF` davrasi bor, har birida $m$ ta qirra ko'riladi. Vaqt **$O(nm)$**. Eng katta cheklovda bu $2\cdot2500\cdot5000=2{,}5\cdot10^7$ ta tekshiruv. Biz erta to'xtash yordam bermaydigan testda o'lchadik: 0,03 soniya atrofida.
 
-> [!TIP]
-> Vaznlar manfiy bo'lmasa, Deykstrani tanlang. $n=m=2\cdot10^5$ da Bellman–Ford $nm=4\cdot10^{10}$ ta tekshiruv qiladi, Deykstra esa taxminan $7\cdot10^6$ amal.
+Xotira **$O(n+m)$**: qirralar ro'yxati va `dist`.
+
+Deykstra tezroq: $n=m=2\cdot10^5$ da u $7\cdot10^6$ ga yaqin amal bajaradi, Bellman–Ford esa $4\cdot10^{10}$ dan ko'p. Vaznlar manfiy bo'lmasa, Deykstrani tanlang.
 
 ## Variantlar
 
-Bu bo'limdagi kodlar to'liq dastur emas, parchalar. `n`, `s`, `edges` va `INF` asosiy dasturdagidek deb hisoblaymiz.
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. `n`, `s`, `edges` va `INF` asosiy dasturdagidek tayyor.
 
 ### Manfiy siklni chiqarish
 
-Endi savol boshqacha: grafning istalgan joyida manfiy sikl bormi? Bo'lsa, uning uchlarini chiqaring. Barcha uchlarga 0 vaznli qirra bilan tutashgan **xayoliy manba (virtual source)** qo'shilgandek, hamma `dist` ni 0 dan boshlaymiz. Shunda $s$ dan yetib borilmaydigan sikllar ham ko'rinadi. `parent[v]` — $v$ ni oxirgi marta yaxshilagan uch.
+"O'yinning biror joyida cheksiz energiya beradigan halqa bormi? Bo'lsa, undagi xonalarni aylanish tartibida chiqaring."
+
+Endi $s$ yo'q, sikl grafning istalgan joyida bo'lishi mumkin. Hamma uchlarga 0 vaznli qirrasi bor **xayoliy manba (virtual source)** qo'shilgan deb tasavvur qilamiz. Unda hamma `dist` 0 dan boshlanadi.
+
+Bellman–Ford bu yerda birinchi qadam. $n$-davrada kamaygan `x` topilsa, `parent` bo'ylab $n$ marta orqaga yuramiz va albatta sikl ichiga tushamiz. Keyin siklni bir marta aylanib chiqamiz.
 
 ```cpp
-vector<long long> dist(n + 1, 0);  // xayoliy manba: hamma uchga 0 vaznli qirra
+vector<long long> dist(n + 1, 0);  // xayoliy manbadan hammaga 0
 vector<int> parent(n + 1, 0);
-int x = 0;  // n-davrada oxirgi yaxshilangan uch
+int x = 0;
 for (int pass = 1; pass <= n; pass++) {
-    x = 0;
+    x = 0;  // shu davrada oxirgi kamaygan uch
     for (auto [u, v, w] : edges) {
         if (dist[u] + w < dist[v]) {
             dist[v] = dist[u] + w;
@@ -210,91 +237,97 @@ for (int pass = 1; pass <= n; pass++) {
         }
     }
 }
-if (x == 0) {
-    cout << "NO\n";
-} else {
-    for (int i = 0; i < n; i++) x = parent[x];  // endi x albatta sikl ustida
-    vector<int> cycle = {x};
-    for (int v = parent[x]; v != x; v = parent[v]) cycle.push_back(v);
-    cycle.push_back(x);
-    reverse(cycle.begin(), cycle.end());
-    cout << "YES\n";
-    for (int v : cycle) cout << v << ' ';
-    cout << '\n';
-}
+// x == 0 bo'lsa, manfiy sikl yo'q. Aks holda:
+for (int i = 0; i < n; i++) x = parent[x];
+vector<int> cycle = {x};
+for (int v = parent[x]; v != x; v = parent[v]) cycle.push_back(v);
+cycle.push_back(x);
+reverse(cycle.begin(), cycle.end());
 ```
 
-$n$-davrada yaxshilangan $x$ manfiy siklning o'zida yoki undan yetib boriladigan joyda turadi. `parent` bo'ylab $n$ qadam orqaga yursak, sikl ichiga albatta kiramiz; so'ng `parent` bo'ylab yana o'sha uchga qaytguncha yurib, siklni yig'amiz va teskari o'giramiz. Namunada `YES` va `6 5 6` chiqadi: $-2+1=-1$. Vaqt $O(nm)$.
+Namunada `6 5 6` chiqadi.
 
-### Ko'pi bilan $k$ ta qirrali eng qisqa yo'l
+### Ko'pi bilan $k$ ta qirrali yo'l
 
-Aviachiptalar: $s$ dan har bir shaharga ko'pi bilan $k$ ta reys bilan eng arzon narx. "Nechta davra kerak?" bo'limidagi tasdiq faqat bir tomonlama: $k$ davradan keyin `dist[v]` ko'pi bilan $k$ qirrali yo'llardan katta emas, lekin bir davra ichida qiymat bir necha qirra bo'ylab o'tib ketishi mumkin. Aynan $k$ qirra chegarasi uchun har bir davra oldingi davra natijalaridan foydalanishi kerak:
+"$s$ dan har bir shaharga ko'pi bilan $k$ ta reys bilan eng arzon qanday uchsa bo'ladi?"
+
+Boshida `dist[s] = 0`, qolganlari `INF`. $k$ ta davra o'tkazamiz. Lekin oddiy davrada qiymat bir yo'la bir necha qirradan o'tib ketishi mumkin. Shuning uchun har bir davra faqat **oldingi** davra natijalariga tayanadi:
 
 ```cpp
-vector<long long> dist(n + 1, INF);
-dist[s] = 0;
 for (int pass = 1; pass <= k; pass++) {
     vector<long long> prev = dist;  // oldingi davra natijalari
     for (auto [u, v, w] : edges)
-        if (prev[u] != INF && prev[u] + w < dist[v]) dist[v] = prev[u] + w;
+        if (prev[u] != INF) dist[v] = min(dist[v], prev[u] + w);
 }
-// dist[v] — ko'pi bilan k ta qirrali eng qisqa yo'l uzunligi
 ```
 
-Namunada $k=1$ da `0 4 5 INF ...`, $k=2$ da `0 2 5 6 INF ...`. Manfiy sikl bo'lsa ham javob chekli: qirralar soni cheklangan. Vaqt $O(k(n+m))$.
+Namunada 2 ga $k=1$ da 4, $k=2$ da 2 energiya ketadi. Qirralar soni cheklangani uchun manfiy sikl ham xavfli emas.
 
 ## Ko'p uchraydigan xatolar
 
-### Yetib bo'lmaydigan uchdan relaksatsiya
+### `INF` dan relaksatsiya qilish
 
-`dist[u] != INF` tekshiruvi tushib qolsa, namunada $8\to9$ qirrasi `INF - 5 < INF` ni beradi va 9-uch uchun `999999999999999995` chiqadi — go'yo unga yo'l bordek. INF dan manfiy son ayirilganda "yetib bo'lmaydi" belgisi buziladi. Relaksatsiyani faqat `dist[u]` chekli bo'lganda qiling.
+`dist[u] != INF` sharti tushib qolsa, yetilmagan uchdan "yo'l" paydo bo'ladi. Qarshi misol: $n=3$, bitta `2 3 -5` qirrasi, $s=1$. 3-uch uchun `INF` o'rniga `999999999999999995` chiqadi. Tuzatish: shartni ikkala siklda ham yozing.
 
-### Faqat $n$-davrada yaxshilangan uchlarni $-\infty$ deyish
+### `-INF` ni bitta davrada tarqatish
 
-BFS qismini tashlab ketsak, namunada `0 2 5 4 -2 -INF 3 INF INF` chiqadi: 5 va 7 tekshiruv davrasida tasodifan yaxshilanmadi. $-\infty$ belgilangan uchlardan barcha yetib boriladigan uchlarga tarqatilishi shart.
+Bitta tekshiruv davrasi `-INF` ni hamma uchga yetkazmasligi mumkin. Qarshi misol: $n=2$, qirralar `2 1 1`, `1 2 1`, `2 2 -2`, $s=1$. To'g'ri javob `-INF -INF`, bitta davra bilan esa `0 -INF` chiqadi. Tuzatish: $n$ ta davra.
 
-### "Grafda manfiy sikl bormi?" savolida `dist` ni INF bilan boshlash
+### Siklni faqat $s$ dan qidirish
 
-INF bilan boshlangan Bellman–Ford faqat $s$ dan yetib boriladigan sikllarni ko'radi. Masalada grafning istalgan joyidagi manfiy sikl so'ralsa, "Variantlar"dagidek hamma `dist` ni 0 dan boshlang.
+"Grafda manfiy sikl bormi?" deb so'ralsa, `INF` bilan boshlangan `dist` faqat $s$ dan yetib boriladigan siklni ko'radi. Qarshi misol: $n=3$, qirralar `2 3 -1`, `3 2 -1`, $s=1$. Sikl bor, lekin natija `0 INF INF`. Tuzatish: hamma `dist` ni 0 dan boshlang.
+
+### Ikki tomonlama manfiy qirra
 
 > [!WARNING]
-> Yo'naltirilmagan grafdagi har bir manfiy qirra $u$–$v$ o'zi manfiy sikl: $u\to v\to u$ vazni $2w<0$. Bunday masalani yo'naltirilgan grafga aylantirib Bellman–Ford'ga bersangiz, shu qirradan yetib boriladigan hamma uch `-INF` bo'ladi. Shartda vaznlar manfiy va qirralar ikki tomonlama bo'lsa, masala aynan nimani so'rayotganini qayta o'qing.
+> Ikki tomonlama yo'lning vazni manfiy bo'lsa, uning o'zi manfiy sikl: borib-qaytish $2w<0$ turadi. Qarshi misol: qirralar `1 2 -1` va `2 1 -1`, $s=1$ — `-INF -INF` chiqadi. Kod to'g'ri ishlayapti. Bunday shartni ko'rsangiz, yo'lda uchlar takrorlanishi mumkinmi, qayta o'qing.
 
 ## Xulosa
 
-- Bellman–Ford barcha qirralarni davralar bilan qayta-qayta relaksatsiya qiladi; tartib muhim emas, vaznlar manfiy bo'lishi mumkin.
-- $k$ davradan keyin `dist[v]` ko'pi bilan $k$ qirrali yo'llardan katta emas. Manfiy sikl bo'lmasa, eng qisqa yo'lda $\le n-1$ qirra, demak $n-1$ davra yetadi. O'zgarishsiz davradan keyin to'xtash mumkin.
-- $n$-davrada yaxshilanadigan uch manfiy sikl ta'sirida; undan yetib boriladigan barcha uchlar ham $-\infty$ — ularni BFS bilan topamiz.
-- `dist[u] != INF` sharti va `long long` shart; vaqt $O(nm)$.
-- Istalgan manfiy siklni topish: hamma `dist = 0`, $n$-davrada yaxshilangan uchdan `parent` bo'ylab $n$ qadam, so'ng siklni yig'ish.
+- Bellman–Ford hamma qirralarni davra-davra relaksatsiya qiladi, vaznlar manfiy bo'lishi mumkin.
+- Eng qisqa yo'lda ko'pi bilan $n-1$ ta qirra bor, shuning uchun $n-1$ davra yetadi.
+- Undan keyin ham kamaysa, manfiy sikl bor. `-INF` ni yana $n$ ta davra bilan tarqatamiz.
+- Vaqt $O(nm)$. `dist[u] != INF` sharti va `long long` shart.
 
-**Qachon kerak?** Vaznlar manfiy bo'lishi mumkin bo'lsa, "cheksiz foyda", "arbitraj", "abadiy aylanib yutish mumkinmi?" kabi savollarda yoki yo'ldagi qirralar soni cheklanganda. Keyingi darsda barcha juft uchlar orasidagi masofalarni bitta jadvalda topadigan Floyd–Uorshell algoritmini ko'ramiz.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "eng kam sarf", ba'zi vaznlar manfiy | Bellman–Ford |
+| "cheksiz foyda olsa bo'ladimi?" | $n$-davrada kamayish bormi |
+| "foydali halqani chiqaring" | `dist` 0 dan, `parent` bilan sikl |
+| "ko'pi bilan $k$ ta reys" | `prev` bilan $k$ ta davra |
+| $nm$ ko'paytma $10^8$ gacha | hamma qirralarni $n$ marta ko'rish sig'adi |
+
+**Ishlamaydi:** uchlari takrorlanmaydigan eng qisqa yo'l so'ralib, grafda manfiy sikl bo'lsa. Usul siklni aylanib o'tishni ham yo'l deb biladi. Bu ancha qiyin masala.
+
+**Adashtirmang:** Deykstra har bir uchni bir marta yakunlaydi va manfiy vaznda adashadi. Bellman–Ford hech narsani yakunlangan demaydi, buning evaziga sekinroq.
+
+Keyingi darsda hamma juft uchlar orasidagi masofalarni bitta jadvalda topamiz.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
-| Bellman–Ford algoritmi | Bellman–Ford algorithm | Barcha qirralarni $n-1$ marta relaksatsiya qilib, manfiy vaznli grafda eng qisqa yo'llarni topish. |
+| Bellman–Ford algoritmi | Bellman–Ford algorithm | Hamma qirralarni $n-1$ marta relaksatsiya qilib, manfiy vaznli grafda masofalarni topish. |
 | Manfiy sikl | Negative cycle | Vaznlari yig'indisi manfiy bo'lgan yo'naltirilgan sikl. |
-| Davra | Round (pass) | Barcha qirralarni bir marta relaksatsiya qilish. |
-| Erta to'xtash | Early exit | Hech narsa o'zgarmagan davradan keyin algoritmni to'xtatish. |
-| Xayoliy manba | Virtual source | Barcha uchlarga 0 vaznli qirra bilan tutashgan qo'shimcha uch. |
+| Davra | Round (pass) | Hamma qirralarni bir marta relaksatsiya qilish. |
+| Erta to'xtash | Early exit | Hech narsa o'zgarmagan davradan keyin siklni tugatish. |
+| Xayoliy manba | Virtual source | Hamma uchlarga 0 vaznli qirrasi bor deb tasavvur qilingan qo'shimcha uch. |
 
 ### O'zingizni tekshiring
 
-1. Namunada $6\to5$ qirrasining vazni $-2$ emas, $-1$ bo'lsa, dastur nima chiqaradi?
-2. $n=4$, qirralar shu tartibda: $2\to3$ ($-1$), $1\to2$ (2), $3\to4$ (5), $s=1$. Har bir davradan keyin `dist` qanday? Nechta davra bajariladi?
-3. $n=3$, qirralar: $1\to1$ ($-1$), $1\to2$ (5), $s=1$. Dastur nima chiqaradi?
-4. Ko'pi bilan $k$ qirrali variantda `prev` o'rniga to'g'ridan-to'g'ri `dist` ishlatilsa, namunada $k=1$ da nima chiqadi? Nega bu xato?
-5. Manfiy sikl bo'lmasa, nega eng qisqa yo'lni uchlari takrorlanmaydigan deb olish mumkin? Manfiy sikl bo'lsa-chi?
+1. Qo'lda hisoblang: namunada $6\to5$ ning vazni $-2$ emas, $-1$ bo'lsa, javob qanday bo'ladi?
+2. $n=3$, qirralar `1 1 -1` va `1 2 5`, $s=1$. Dastur nima chiqaradi?
+3. Bu yerda shu usul ishlaydimi? $n,m\le2\cdot10^5$, hamma vaznlar musbat.
+4. Xato qayerda? "Ko'pi bilan $k$ ta reys" kodida `prev[u]` o'rniga `dist[u]` yozilgan. Namunada $k=1$ da 7 ga masofa nechta chiqadi?
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. `0 2 5 4 6 7 10 INF INF`. Endi $5\to6\to5$ siklining vazni 0, manfiy sikl yo'q: 5 ga $4+2=6$, 6 ga $6+1=7$, 7 ga $7+3=10$.
-2. 1-davradan keyin $[0,2,\infty,\infty]$: $2\to3$ ko'rilganda `dist[2]` hali INF edi. 2-davradan keyin $[0,2,1,6]$. 3-davra hech narsani o'zgartirmaydi va sikl to'xtaydi ($n-1=3$). Tekshiruv davrasi ham hech narsa topmaydi: javob `0 2 1 6`.
-3. `-INF -INF INF`. Sirtmoq — uzunligi 1 bo'lgan manfiy sikl, $s$ ning o'zi unda yotadi; 2 undan yetib boriladi, 3 ga yo'l yo'q.
-4. `0 2 5 4 5 7 10 INF INF`. Bitta davra ichida qiymat bir necha qirra bo'ylab o'tib ketdi: masalan, 7 ga yo'l 6 ta qirradan iborat, holbuki ko'pi bilan 1 ta ruxsat etilgan. To'g'ri javob `0 4 5 INF INF INF INF INF INF`.
-5. Takrorlangan uch orasidagi bo'lak sikl; uning vazni manfiy bo'lmasa, uni olib tashlash yo'lni uzaytirmaydi. Manfiy sikl bo'lsa, aksincha, uni qayta-qayta aylanish yo'lni qisqartiradi va eng qisqa yo'l mavjud emas ($-\infty$).
+1. `0 2 5 4 6 7 10 INF INF`. Halqaning vazni endi 0, u foyda bermaydi.
+2. `-INF -INF INF`. Manfiy sirtmoq ham manfiy sikl, 2 ga u orqali boriladi.
+3. To'g'ri javob beradi, lekin $4\cdot10^{10}$ ta tekshiruv vaqtga sig'maydi. Deykstra kerak.
+4. `INF` o'rniga 10. Qiymat bitta davrada bir necha qirradan o'tib ketadi, 7 ga esa bitta reys bilan borib bo'lmaydi.
 
 </details>

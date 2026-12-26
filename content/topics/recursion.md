@@ -163,8 +163,8 @@ Endi $n=905$. Jadval voqealarni tartib bilan ko'rsatadi: avval ichkariga kiramiz
 | 1 | $905$ | $5$ | — | 90 ni chaqiradi |
 | 2 | $90$ | $0$ | — | 9 ni chaqiradi |
 | 3 | $9$ | $9$ | — | 0 ni chaqiradi |
-| 4 | $0$ | — | — | 0 qaytaradi |
-| 5 | $9$ | $9$ | $0$ | 9 qaytaradi |
+| 4 | $0$ | — | — | javob 0 |
+| 5 | $9$ | $9$ | $0$ | javob 9 |
 | 6 | $90$ | $0$ | ? | ? |
 | 7 | $905$ | $5$ | ? | ? |
 
@@ -179,8 +179,8 @@ Oxirgi ikki qatorni o'zingiz to'ldiring.
 
 | № | `n` | $\mathtt{last}$ | $\mathtt{rest}$ | Harakat |
 |---|---|---|---|---|
-| 6 | $90$ | $0$ | $9$ | 9 qaytaradi |
-| 7 | $905$ | $5$ | $9$ | 14 qaytaradi |
+| 6 | $90$ | $0$ | $9$ | javob 9 |
+| 7 | $905$ | $5$ | $9$ | javob 14 |
 
 Tekshiramiz: $9+0+5=14$.
 

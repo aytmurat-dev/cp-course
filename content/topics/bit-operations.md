@@ -233,6 +233,8 @@ int countOnes(uint64_t x) {
 }
 ```
 
+C++ da buning tayyor vositasi ham bor: `__builtin_popcount(x)` sondagi 1 larni sanaydi. U `int` uchun, `long long` va `uint64_t` da `__builtin_popcountll(x)` yoziladi. Masalan, `__builtin_popcount(12)` — 2.
+
 Ikkining darajasida aynan bitta 1 bor. Demak, bitta o'chirish yetadi:
 
 ```cpp
