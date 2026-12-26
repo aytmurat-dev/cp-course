@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" width="480" height="240" font-family="ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17">
+  <style>
+    .fon { fill: #0e0e14; stroke: #262632; }
+    .tor { stroke: #1f1f2a; stroke-width: 1; }
+    .oq { stroke: #5b5b6b; stroke-width: 1.5; marker-end: url(#oq-uchi); }
+    .yuz { fill: #60a5fa; opacity: 0.14; }
+    .yuz.qizil { fill: #f87171; }
+    .tomon { stroke: #6b6b7c; stroke-width: 2; }
+    .vektor { stroke: #60a5fa; stroke-width: 3; marker-end: url(#v1); }
+    .vektor.ikkinchi { stroke: #a78bfa; marker-end: url(#v2); }
+    .vektor.erkin { marker-end: url(#v3); }
+    .vektor.ikkinchi.erkin { marker-end: url(#v4); }
+    .burilish { fill: none; stroke: #34d399; stroke-width: 2.5; }
+    .burilish.uch-bor { marker-end: url(#b1); }
+    .burilish.qizil { stroke: #f87171; }
+    .burilish.qizil.uch-bor { marker-end: url(#b2); }
+    .nuqta { fill: #ececf1; }
+    .yorliq { fill: #ececf1; font-weight: 700; }
+    .son { fill: #9a9aab; font-size: 15px; text-anchor: middle; }
+    .orta { text-anchor: middle; }
+    .yashil { fill: #34d399; } .qizil-y { fill: #f87171; } .kok { fill: #60a5fa; } .binafsha { fill: #a78bfa; }
+  </style>
+  <defs>
+    <marker id="oq-uchi" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M0 1 L9 5 L0 9 z" fill="#5b5b6b"/></marker>
+    <marker id="v1" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="12" viewBox="0 0 20 12" refX="20" refY="6" orient="auto"><path d="M0 0 L14 6 L0 12 z" fill="#60a5fa"/></marker>
+    <marker id="v2" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="12" viewBox="0 0 20 12" refX="20" refY="6" orient="auto"><path d="M0 0 L14 6 L0 12 z" fill="#a78bfa"/></marker>
+    <marker id="v3" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" viewBox="0 0 14 12" refX="13" refY="6" orient="auto"><path d="M0 0 L14 6 L0 12 z" fill="#60a5fa"/></marker>
+    <marker id="v4" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" viewBox="0 0 14 12" refX="13" refY="6" orient="auto"><path d="M0 0 L14 6 L0 12 z" fill="#a78bfa"/></marker>
+    <marker id="b1" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto"><path d="M0 1 L10 6 L0 11 z" fill="#34d399"/></marker>
+    <marker id="b2" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto"><path d="M0 1 L10 6 L0 11 z" fill="#f87171"/></marker>
+  </defs>
+  <rect class="fon" x="0.5" y="0.5" width="479" height="239" rx="10"/>
+  <!-- ekran_x = 50 + 34x, ekran_y = 170 - 34y -->
+  <polygon class="yuz" points="50,170 186,170 50,68"/>
+  <line class="tomon" x1="186" y1="170" x2="50" y2="68"/>
+  <line class="vektor" x1="50" y1="170" x2="186" y2="170"/>
+  <line class="vektor ikkinchi" x1="50" y1="170" x2="50" y2="68"/>
+  <path class="burilish uch-bor" d="M 90.0 170.0 A 40 40 0 0 0 50.0 130.0"/>
+  <circle class="nuqta" cx="50" cy="170" r="5"/>
+  <circle class="nuqta" cx="186" cy="170" r="5"/>
+  <circle class="nuqta" cx="50" cy="68" r="5"/>
+  <text class="yorliq" x="26" y="176" dy=".35em">A</text>
+  <text class="yorliq" x="190" y="150" dy=".35em">B</text>
+  <text class="yorliq" x="62" y="54" dy=".35em">C</text>
+  <text class="yorliq orta yashil" x="118" y="214" dy=".35em">CCW: +12</text>
+  <!-- ekran_x = 290 + 34x, ekran_y = 170 - 34y -->
+  <polygon class="yuz qizil" points="290,170 290,68 426,170"/>
+  <line class="tomon" x1="290" y1="68" x2="426" y2="170"/>
+  <line class="vektor" x1="290" y1="170" x2="290" y2="68"/>
+  <line class="vektor ikkinchi" x1="290" y1="170" x2="426" y2="170"/>
+  <path class="burilish uch-bor qizil" d="M 290.0 130.0 A 40 40 0 0 1 330.0 170.0"/>
+  <circle class="nuqta" cx="290" cy="170" r="5"/>
+  <circle class="nuqta" cx="290" cy="68" r="5"/>
+  <circle class="nuqta" cx="426" cy="170" r="5"/>
+  <text class="yorliq" x="266" y="176" dy=".35em">A</text>
+  <text class="yorliq" x="430" y="150" dy=".35em">C</text>
+  <text class="yorliq" x="302" y="54" dy=".35em">B</text>
+  <text class="yorliq orta qizil-y" x="358" y="214" dy=".35em">CW: -12</text>
+</svg>

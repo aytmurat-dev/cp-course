@@ -1,18 +1,20 @@
 ---
-summary: "Uzluksiz oraliqni ikki chetidan surib, shartga mos eng qisqa yoki eng uzun oraliqni O(n) vaqtda topish."
+summary: "Uzluksiz oraliqning ikki chetini o'ngga surib, shartga mos eng qisqa yoki eng uzun oraliqni O(n) vaqtda topish."
 prerequisites: [two-pointers, prefix-sums, frequency-array]
 ---
 
 ## Kirish
 
-Yuguruvchi har kuni necha kilometr yugurganini daftarga yozib boradi. Murabbiy so'raydi: "Ketma-ket kunlarda jami kamida 7 km yugurgan eng qisqa davring necha kun?" Barcha davrlarni tekshirish mumkin, lekin kunlar yuz minglab bo'lsa, bu juda sekin. "Ikki ko'rsatkich" darsida ikkita indeks saralangan massivning ikki chetidan bir-biriga qarab yurgan edi. Endi ular massivning uzluksiz bo'lagi chegaralari bo'ladi va ikkalasi ham faqat o'ngga yuradi. Bu darsda shu bo'lakni "oyna" kabi surib, uzluksiz oraliqlar haqidagi masalalarni $O(n)$ vaqtda yechishni o'rganasiz.
+Yuguruvchi har kuni necha kilometr yugurganini daftarga yozib boradi. Murabbiy so'raydi: "Ketma-ket kunlarda jami kamida 7 km yugurgan eng qisqa davring necha kun?" Hamma davrni tekshirish mumkin. Lekin daftarda yuz minglab kun bo'lsa, davrlar soni milliardlarga yetadi.
+
+Bu darsda davrning boshi va oxirini faqat oldinga surib, eng qisqa yoki eng uzun mos davrni bir o'tishda topishni o'rganasiz.
 
 ## Muammo
 
-$n$ ta musbat butun son $a_1,a_2,\dots,a_n$ va $S$ soni berilgan. Yig'indisi kamida $S$ bo'lgan eng qisqa oraliqni toping. "Prefiks yig'indi" darsidagidek, oraliq — massivning $l$-elementdan $r$-elementgacha uzluksiz qismi; uni **qism massiv (subarray)** ham deyishadi. Ya'ni $a_l+a_{l+1}+\dots+a_r\ge S$ bo'lgan $[l,r]$ lar orasida uzunligi $r-l+1$ eng kichigini chiqarish kerak.
+$n$ ta musbat butun son $a_1,a_2,\dots,a_n$ va $S$ soni berilgan. Yig'indisi kamida $S$ bo'lgan eng qisqa oraliqning uzunligini toping. Oraliq — "Prefiks yig'indi" darsidagidek, massivning $l$-elementdan $r$-elementgacha uzluksiz qismi. Uni **qism massiv (subarray)** ham deyishadi. Uning uzunligi $r-l+1$.
 
 - **Kirish:** birinchi qatorda $n$ va $S$, ikkinchi qatorda $n$ ta son.
-- **Chiqish:** eng qisqa oraliq uzunligi; bunday oraliq bo'lmasa, $-1$.
+- **Chiqish:** eng qisqa oraliq uzunligi. Bunday oraliq bo'lmasa, $-1$.
 - **Cheklovlar:** $1\le n\le2\cdot10^5$, $1\le a_i\le10^9$, $1\le S\le10^{15}$.
 - Vaqt chegarasi: 1 soniya. Xotira chegarasi: 256 MB.
 
@@ -29,46 +31,96 @@ Chiqish:
 2
 ```
 
-3- va 4-kunlarda $5+2=7$ km yugurilgan. Bitta kunda 7 km yo'q (eng kattasi 5), shuning uchun javob 1 bo'la olmaydi.
+3- va 4-kunlarda $5+2=7$ km yugurilgan. Bir kunning o'zida 7 km yo'q: eng kattasi 5. Shuning uchun javob 1 bo'lolmaydi.
 
-Sodda usul — barcha oraliqlarni tekshirish. "Prefiks yig'indi" darsidagi $p_r-p_{l-1}$ formulasi bilan har bir oraliq yig'indisi $O(1)$ da topiladi, lekin oraliqlarning o'zi $n(n+1)/2$ ta. $n=2\cdot10^5$ da bu $20\,000\,100\,000$ ta tekshiruv — vaqtga sig'maydi.
+Sodda usul — har bir boshlanishdan o'ngga yurib, yig'indi $S$ ga yetguncha qo'shish:
+
+```cpp
+for (int l = 0; l < n; l++) {
+    long long sum = 0;
+    for (int r = l; r < n; r++) {
+        sum += a[r];
+        if (sum >= s) { best = min(best, r - l + 1); break; }
+    }
+}
+```
+
+$S$ juda katta bo'lsa, ichki sikl har safar oxirigacha boradi. Bu $n(n+1)/2$ ta qo'shish. $n=2\cdot10^5$ da taxminan $2\cdot10^{10}$ — 1 soniyaga sig'maydi.
+
+Vaqt qayerga ketyapti? 1-kundan boshlab $2+1+5$ ni qo'shdik. 2-kundan boshlaganda $1+5$ ni yana noldan qo'shamiz. Holbuki oldingi yig'indidan 2 ni ayirish yetarli edi.
 
 ## G'oya
 
-### Oynani surish
+### Davrni surib boramiz
 
-Massivning uzluksiz bo'lagini chegaralari $l$ va $r$ bo'lgan **oyna (window)** deb tasavvur qiling. Oynani bir qadam o'ngga surish — o'ngdan bitta elementni kiritish va chapdan bittasini chiqarish. Yangi oyna yig'indisini noldan hisoblash shart emas: kirgan elementni qo'shamiz, chiqqanini ayiramiz.
+Namunani qo'lda yechamiz. 1-kundan boshlaymiz va har qadamda bitta ish qilamiz. Yig'indi 7 dan kichik bo'lsa, o'ngdan bitta kun qo'shamiz. 7 ga yetgan bo'lsa, uzunlikni yozib, chapdan bitta kunni chiqaramiz.
 
-Masalan, $[2,1,5,2,3,2]$ bo'ylab uzunligi 3 bo'lgan oynani suramiz. Birinchi oyna yig'indisi $2+1+5=8$. Keyingilari: $8-2+2=8$, $8-1+3=10$, $10-5+2=7$. Oyna uzunligi qancha bo'lishidan qat'i nazar, har bir surish ikki amal.
+Jadvalda ■ — hozirgi davrga kirgan kun, sarlavhada — kunlik masofalar:
 
-Oynani shunday qadam-baqadam surib, uning yig'indisini yoki boshqa xossasini yangilab borish usuli **sirpanuvchi oyna (sliding window)** deyiladi. Uzunlik qat'iy bo'lsa, oyna shunchaki siljiydi (buni "Variantlar"da ko'ramiz). Bizning masalada esa uzunlikning o'zi so'ralgan, shuning uchun oyna kengayib-torayib yuradi.
+| № | $2$ | $1$ | $5$ | $2$ | $3$ | $2$ |
+|---|---|---|---|---|---|---|
+| 1 | ■ | | | | | |
+| 2 | ■ | ■ | | | | |
+| 3 | ■ | ■ | ■ | | | |
+| 4 | | ■ | ■ | | | |
+| 5 | | ■ | ■ | ■ | | |
+| 6 | | | ■ | ■ | | |
+| 7 | | | | ■ | | |
 
-### Kengaytirish va qisqartirish
+1. Yig'indi 2 — kam, o'ngdan qo'shamiz.
+2. $2+1=3$ — yana kam.
+3. $3+5=8$ — yetdi. Uzunlik 3 ni yozamiz va chapdagi 2 ni chiqaramiz.
+4. $8-2=6$ — kam, o'ngdan qo'shamiz.
+5. $6+2=8$ — yetdi, uzunlik yana 3. Chapdagi 1 ni chiqaramiz.
+6. $8-1=7$ — hali ham yetadi. Uzunlik 2 — yangi eng yaxshi natija. 5 ni chiqaramiz.
+7. $7-5=2$ — kam, yana o'ngdan qo'shamiz.
 
-O'ng chetni kunma-kun suramiz va har safar yangi kunni oynaga qo'shamiz. Yig'indi $S$ ga yetishi bilan oyna **yaroqli (valid)** bo'ladi: uning uzunligini javobga yozamiz va chap chetni surib, oynani qisqartirib ko'ramiz — balki qisqaroq yaroqli oyna ham bordir. Yig'indi $S$ dan tushib ketishi bilan qisqartirishni to'xtatamiz va yana o'ng chetni suramiz.
+Keyin $2+3=5$ — kam, $5+2=7$ — yetdi, lekin uzunlik 3. 2 dan yaxshisi chiqmadi: javob 2.
 
-1. $l=1$, $sum=0$, $best=\infty$.
-2. Har bir $r=1,2,\dots,n$ uchun:
-   - $sum$ ga $a_r$ ni qo'shamiz — oyna o'ngga kengaydi;
-   - $sum\ge S$ ekan: $best=\min(best,\,r-l+1)$, keyin $sum$ dan $a_l$ ni ayiramiz va $l$ ni oshiramiz.
-3. Oxirida $best=\infty$ bo'lsa, javob $-1$, aks holda $best$.
+**Yig'indi yetmasa o'ng chet, yetsa chap chet suriladi. Ikkala chet ham faqat o'ngga yuradi, yig'indi esa har safar bitta qo'shish yoki ayirish bilan yangilanadi.**
 
-**O'ng chet oynani kengaytiradi, chap chet qisqartiradi; ikkalasi ham faqat o'ngga yuradi.**
+### Sirpanuvchi oyna
+
+Massiv bo'ylab suriladigan oraliq **oyna (window)** deyiladi. Masala shartiga mos oyna — **yaroqli oyna (valid window)**: bizda yig'indisi kamida $S$ bo'lgani. Oynani surib, yig'indisini har qadamda yangilab borish usuli **sirpanuvchi oyna (sliding window)** deyiladi. Oynaning chap cheti — `l`, o'ng cheti — `r`.
+
+1. Bo'sh oynadan boshlaymiz: yig'indi 0.
+2. `r` ni bitta o'ngga suramiz va yangi elementni yig'indiga qo'shamiz.
+3. Oyna yaroqli ekan, uzunligini javob bilan solishtiramiz. Keyin chap elementni ayirib, `l` ni suramiz.
+4. Oyna yaroqsiz bo'lgach, 2-qadamga qaytamiz. `r` massiv oxiriga yetsa, to'xtaymiz.
 
 > [!NOTE]
-> To'xtang va o'ylang: oynaga yangi element qo'shilganda uning yig'indisi kamayishi mumkinmi? Algoritm shu savolning javobiga qayerda tayanadi?
+> To'xtang va o'ylang: 3-qatorda oyna yaroqli bo'ldi. Nega chap elementni chiqarishdan oldin o'ngdan yana kun qo'shib ko'rmadik?
 
-Bizda kamayishi mumkin emas: hamma $a_i\ge1$, shuning uchun kengaytirish yig'indini oshiradi, qisqartirish esa kamaytiradi. Algoritm buni ikki joyda ishlatadi. Yaroqli oynani o'ngga kengaytirish foydasiz — u yaroqli qoladi, lekin uzunroq bo'ladi. Yaroqsiz oynani chapdan qisqartirish ham foydasiz — yig'indi yana kamayadi. Manfiy sonlar bo'lsa, ikkala tasdiq ham buziladi.
+<details>
+<summary>Javobni ko'rish</summary>
+
+O'ngdan qo'shsak, oyna uzunroq bo'ladi. Bizga esa eng qisqasi kerak. 1-kundan boshlanadigan eng qisqa yaroqli davr allaqachon topildi: uzunligi 3.
+
+</details>
+
+> [!IMPORTANT]
+> Usul elementlar musbat bo'lgani uchun ishlaydi. Shunda element qo'shilsa yig'indi doim oshadi, element chiqsa doim kamayadi. "Ikki ko'rsatkich" darsida bunday monotonlikni saralash bergan edi, bu yerda uni musbat sonlar beradi.
 
 ### Nega bu to'g'ri?
 
-"Ikki ko'rsatkich" darsidagidek, hech qanday yaxshi variant o'tkazib yuborilmasligini ko'rsatamiz. Avvalo, algoritm faqat yig'indisi $S$ dan kam bo'lmagan oynalarning uzunligini yozadi. Demak, $best$ haqiqiy javobdan kichik bo'lib qolmaydi.
+3-qatorda 1-kunni chiqarib yubordik. U keyin kerak bo'lib qolmaydimi? Yo'q: 1-kundan boshlanadigan davr 3-kunda birinchi marta 7 ga yetdi. Keyinroq tugaydigani faqat uzunroq bo'ladi.
 
-Endi eng qisqa yaroqli oyna $[i,j]$ bo'lsin. Chap ko'rsatkich $i$ dan o'tishi uchun qaysidir $r$ da $[i,r]$ yaroqli bo'lishi kerak. $r<j$ bo'lishi mumkin emas: unda $[i,r]$ yaroqli va $[i,j]$ dan qisqa bo'lardi. Demak, $r=j$ bo'lganda hali $l\le i$. Elementlar musbat bo'lgani uchun $[l,j]$ ning yig'indisi $[i,j]$ nikidan kam emas, ya'ni $S$ dan kam emas. Shuning uchun ichki sikl $l$ ni $i$ gacha albatta suradi. $l=i$ bo'lganda oyna $[i,j]$ yaroqli va uning uzunligi $j-i+1$ yoziladi. Natijada $best$ aynan eng qisqa uzunlikka teng.
+Har bir chiqarilgan kun bilan shunday. Demak, bitta tasdiq doim to'g'ri qoladi: **chiqarilgan kundan boshlanadigan eng yaxshi davr allaqachon yozilgan.** Bu — algoritmning o'zgarmas sharti.
 
-Mantiq "Ikki ko'rsatkich" darsidagi bilan bir xil: har bir surish bir guruh variantni butunlay chiqarib tashlaydi, shuning uchun ko'rsatkichlar orqaga qaytmaydi. U yerda monotonlikni saralanganlik bergan edi, bu yerda — elementlarning musbatligi. Aslida musbat sonlarda prefiks yig'indilar $p_0<p_1<\dots<p_n$ saralangan massiv hosil qiladi va masala $p_r-p_{l-1}\ge S$ bo'lgan eng yaqin juftlikni izlashga aylanadi.
+<details>
+<summary>To'liq isbot</summary>
+
+Algoritm faqat yaroqli oynalarni yozadi, demak natija haqiqiy javobdan kichik bo'lmaydi.
+
+Eng qisqa yaroqli oyna $[i,j]$ bo'lsin. `l` ning $i$ dan o'tishi uchun biror $r$ da $[i,r]$ yaroqli bo'lishi kerak. $r<j$ bo'lsa, $[i,r]$ undan ham qisqa bo'lardi — ziddiyat. Demak, $r=j$ ga yetganda $l\le i$.
+
+Elementlar musbat, shuning uchun $l\le i$ bo'lsa, $[l,j]$ ham yaroqli. Ichki sikl `l` ni $i$ gacha suradi va $[i,j]$ uzunligini yozadi.
+
+</details>
 
 ## Amalga oshirish
+
+Oyna chetlari kodda ham `l` va `r`, oyna yig'indisi — `sum`, eng qisqa uzunlik — `best`. Shartdagi $S$ kodda `s` deb yozilgan.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -86,93 +138,113 @@ int main() {
     for (int i = 0; i < n; i++) cin >> a[i];
 
     int best = n + 1;   // n + 1 — "hali topilmadi" belgisi
-    long long sum = 0;  // a[l..r] oyna yig'indisi
+    long long sum = 0;  // a[l] dan a[r] gacha yig'indi
     int l = 0;
     for (int r = 0; r < n; r++) {
-        sum += a[r];             // oynani o'ngga kengaytiramiz
-        while (sum >= s) {       // oyna yaroqli: javobni yozib, qisqartiramiz
+        sum += a[r];
+        while (sum >= s) {  // oyna yaroqli: yozamiz va qisqartiramiz
             best = min(best, r - l + 1);
             sum -= a[l];
             l++;
         }
     }
 
-    cout << (best == n + 1 ? -1 : best) << '\n';
+    if (best == n + 1) best = -1;
+    cout << best << '\n';
     return 0;
 }
 ```
 
-- Kodda indekslar 0 dan boshlanadi. Oyna — `a[l]` dan `a[r]` gacha (ikkala chet ham kiradi), `sum` — uning yig'indisi.
-- `best` boshida `n + 1`: haqiqiy javob $n$ dan oshmaydi, shuning uchun bu qiymat "hali topilmadi" degani.
-- `sum` va `s` — `long long`: yig'indi $2\cdot10^5\cdot10^9=2\cdot10^{14}$ gacha, $S$ esa $10^{15}$ gacha yetadi. `int` esa taxminan $2{,}1\cdot10^9$ gacha sig'adi.
-- Bitta `if` emas, `while`: bitta yangi element bir nechta eski elementni ortiqcha qilib qo'yishi mumkin.
-- $S\ge1$ bo'lgani uchun `while` eng kechi bilan oyna bo'shaganda to'xtaydi: bo'sh oyna yig'indisi $0<S$.
+- Indekslar 0 dan boshlanadi. Javob uzunlik bo'lgani uchun unga 1 qo'shilmaydi.
+- `if` emas, `while`: bitta yangi element bir nechta eski elementni ortiqcha qilishi mumkin.
+- `long long` shart: `sum` $2\cdot10^{14}$ gacha, `s` esa $10^{15}$ gacha yetadi.
+- `while` albatta to'xtaydi: oyna bo'shasa, `sum` 0 bo'ladi, $S$ esa kamida 1.
 
 ## Misol
 
-$a=[2,1,5,2,3,2]$, $S=7$. Jadvalda kunlar 1 dan raqamlangan. "Qisqartirish" ustunida yozilgan uzunliklar va chiqarilgan elementlar navbati bilan ko'rsatilgan.
+$n=4$, $S=6$, $a=[1,2,7,4]$. Bu safar bitta elementning o'zi yetadi. Har bir qatorda `while` sharti tekshirilayotgan payt ko'rsatilgan. `best` — shu qator bajarilgandan keyingi qiymat, u boshida $n+1=5$.
 
-| $r$ | $a_r$ | Kengaygan oyna, yig'indi | Qisqartirish | Keyingi oyna, yig'indi | `best` |
+| № | `r` | `l` | $\mathtt{sum}$ | $\mathtt{best}$ | Harakat |
 |---|---|---|---|---|---|
-| 1 | 2 | $[1,1]$, 2 | yo'q: $2<7$ | $[1,1]$, 2 | $\infty$ |
-| 2 | 1 | $[1,2]$, 3 | yo'q: $3<7$ | $[1,2]$, 3 | $\infty$ |
-| 3 | 5 | $[1,3]$, 8 | 3 yoziladi, $a_1=2$ chiqadi | $[2,3]$, 6 | 3 |
-| 4 | 2 | $[2,4]$, 8 | 3 yoziladi, $a_2=1$ chiqadi; 2 yoziladi, $a_3=5$ chiqadi | $[4,4]$, 2 | 2 |
-| 5 | 3 | $[4,5]$, 5 | yo'q: $5<7$ | $[4,5]$, 5 | 2 |
-| 6 | 2 | $[4,6]$, 7 | 3 yoziladi, $a_4=2$ chiqadi | $[5,6]$, 5 | 2 |
+| 1 | $0$ | $0$ | $1$ | $5$ | kam |
+| 2 | $1$ | $0$ | $3$ | $5$ | kam |
+| 3 | $2$ | $0$ | $10$ | $3$ | $1$ chiqadi |
+| 4 | $2$ | $1$ | $9$ | $2$ | $2$ chiqadi |
+| 5 | $2$ | $2$ | $7$ | $1$ | $7$ chiqadi |
+| 6 | ? | ? | ? | ? | ? |
+| 7 | ? | ? | ? | ? | ? |
 
-Javob 2 — $[3,4]$ oyna, ya'ni $5+2$. $r=4$ qatorida bitta yangi element ikkita eski elementni chiqardi: aynan shuning uchun `while` kerak. Butun jarayonda $r$ 6 marta, $l$ 4 marta surildi — jami 10 ta surish, bu $2n=12$ dan kam.
+3–5-qatorlarda `r` joyida turibdi, `l` esa uch marta surildi. Bitta katta element oldingi hamma elementni ortiqcha qilib qo'ydi. Shuning uchun `while` kerak.
+
+Oxirgi ikki qatorni o'zingiz to'ldiring. 7 chiqqandan keyin oynada nechta element qoladi?
+
+<details>
+<summary>Tekshirish</summary>
+
+- 6-qator: `r = 2`, `l = 3`, `sum = 0`, `best = 1` — kam.
+- 7-qator: `r = 3`, `l = 3`, `sum = 4`, `best = 1` — kam.
+
+6-qatorda oyna bo'sh: `l` endi `r` dan katta. Keyin `r` ham 3 ga keladi, lekin $4<6$. Dastur 1 chiqaradi.
+
+</details>
 
 ## Murakkablik
 
-Tashqi sikl $n$ marta ishlaydi. Ichki `while` bitta $r$ uchun bir necha marta aylanishi mumkin, lekin har aylanishda $l$ bittaga oshadi, $l$ esa hech qachon kamaymaydi va $n$ dan oshmaydi. "Ikki ko'rsatkich" darsidagi amortizatsiyalangan tahlil bo'yicha, `while` butun dastur davomida jami ko'pi bilan $n$ marta aylanadi. Boshqacha aytganda, har bir element oynaga bir marta kiradi va ko'pi bilan bir marta chiqadi. Vaqt **$O(n)$**.
+`for` ichida `while` bor, lekin vaqt $O(n^2)$ emas. `r` jami $n$ marta suriladi. `l` ham faqat oshadi, shuning uchun u ko'pi bilan $n$ marta suriladi. Bu — "Ikki ko'rsatkich" darsidagi amortizatsiyalangan tahlil. Umumiy vaqt **$O(n)$**.
 
-Bizning chegaralarda bu ko'pi bilan $2\cdot2\cdot10^5=4\cdot10^5$ ta surish — 20 milliard oraliqni tekshirish bilan solishtirib bo'lmaydi. Xotira $O(n)$: $2\cdot10^5$ ta `long long`, taxminan 1,6 MB. Massivni saqlash shart, chunki chiqayotgan `a[l]` ni ayirish uchun uning qiymati kerak.
+Eng katta cheklovda bu $2n=4\cdot10^5$ tagacha surish. Sodda usulda $2\cdot10^{10}$ ta qo'shish edi.
+
+Xotira $O(n)$: chiqayotgan `a[l]` ni ayirish uchun massiv saqlanadi.
 
 ## Variantlar
 
-Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Ularda massiv `a` (0-indeksli), uning uzunligi `n` va masaladagi boshqa sonlar allaqachon o'qilgan deb hisoblaymiz.
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Ularda massiv `a` (0 dan indekslangan), `n` va boshqa sonlar allaqachon o'qilgan.
 
 ### Uzunligi $k$ ga teng oynalar
 
-"Ketma-ket $k$ kundagi eng katta jami masofa qancha?" Oyna uzunligi qat'iy, shuning uchun har qadamda bitta element kiradi va bitta chiqadi:
+"Ketma-ket $k$ kundagi eng katta jami masofani toping."
+
+Oyna uzunligi o'zgarmaydi. Har qadamda bitta element kiradi va bittasi chiqadi:
 
 ```cpp
-long long sum = 0, best = LLONG_MIN;
-for (int r = 0; r < n; r++) {
+long long sum = 0;
+for (int i = 0; i < k; i++) sum += a[i];  // birinchi oyna
+long long best = sum;
+for (int r = k; r < n; r++) {
     sum += a[r];
-    if (r >= k) sum -= a[r - k];            // oynadan chiqqan element
-    if (r >= k - 1) best = max(best, sum);  // oyna to'ldi: a[r-k+1..r]
+    sum -= a[r - k];
+    best = max(best, sum);
 }
 ```
 
-$[2,1,5,2,3,2]$, $k=3$ uchun oynalar yig'indisi $8,8,10,7$, javob 10. Vaqt $O(n)$, $1\le k\le n$ deb hisoblaymiz.
-
-> [!TIP]
-> Qat'iy uzunlikdagi oyna manfiy sonlar bilan ham to'g'ri ishlaydi: biz hech bir oynani tashlab ketmaymiz, barcha $n-k+1$ tasini ko'rib chiqamiz. Musbatlik faqat o'zgaruvchan oynada — qaysi ko'rsatkichni surishni hal qilish uchun kerak.
+Namuna massivida $k=3$ bo'lsa, yig'indilar $8,8,10,7$ — javob 10. Bu ko'rinish manfiy sonlarda ham ishlaydi, chunki hamma oyna ko'riladi.
 
 ### Yig'indisi $S$ dan oshmaydigan eng uzun oraliq
 
-Endi eng uzun oraliq kerak (elementlar yana musbat). Yaroqli oynaning ichidagi har qanday oyna ham yaroqli, shuning uchun mantiq teskari: oyna yaroqsiz bo'lsa qisqartiramiz, javobni esa qisqartirishdan **keyin** yangilaymiz:
+"Musbat sonlar berilgan. Yig'indisi $S$ dan oshmaydigan eng uzun oraliqni toping."
+
+Endi oyna *yaroqsiz* bo'lganda qisqartiramiz. Javobni esa qisqartirib bo'lgandan keyin yozamiz:
 
 ```cpp
 long long sum = 0;
 int l = 0, best = 0;
 for (int r = 0; r < n; r++) {
     sum += a[r];
-    while (sum > s) {  // yaroqsiz: chapdan qisqartiramiz
+    while (sum > s) {
         sum -= a[l];
         l++;
     }
-    best = max(best, r - l + 1);  // r da tugaydigan eng uzun yaroqli oyna
+    best = max(best, r - l + 1);  // bu yerda oyna yaroqli
 }
 ```
 
-Shu sikl bilan yig'indisi $S$ dan oshmaydigan **barcha** oraliqlar sonini ham topish mumkin. Har bir $r$ uchun $[l,r],[l+1,r],\dots,[r,r]$ — jami $r-l+1$ ta oraliq yaroqli. `best` qatori o'rniga `cnt += r - l + 1` yozsak kifoya; javob $n(n+1)/2\approx2\cdot10^{10}$ gacha yetgani uchun `cnt` — `long long`.
+Shunday oraliqlar *soni* so'ralsa, `best` qatori o'rniga `cnt += r - l + 1` yoziladi. Bu — `r` da tugaydigan yaroqli oraliqlar soni. `cnt` uchun `long long` kerak.
 
 ### Ko'pi bilan $k$ xil qiymat
 
-Ko'pi bilan $k$ ta turli qiymat qatnashgan eng uzun oraliqni topamiz ($0\le a_i\le10^6$, `a` — `vector<int>`). Oyna yig'indisi o'rniga oynadagi turli qiymatlar sonini kuzatamiz. Buning uchun "Chastota massivi" darsidagi `freq` dan foydalanamiz: element kirganda uning chastotasi oshadi, chiqqanda kamayadi.
+"Ko'pi bilan $k$ ta turli qiymat qatnashgan eng uzun oraliqni toping", $0\le a_i\le10^6$, $k\ge1$.
+
+Yig'indi o'rniga oynadagi turli qiymatlar sonini kuzatamiz. "Chastota massivi" darsidagi `freq` bu yerda oyna uchun yuritiladi:
 
 ```cpp
 vector<int> freq(1000001, 0);
@@ -182,72 +254,81 @@ for (int r = 0; r < n; r++) {
     if (freq[a[r]] == 1) distinct++;      // yangi qiymat kirdi
     while (distinct > k) {
         freq[a[l]]--;
-        if (freq[a[l]] == 0) distinct--;  // qiymat oynadan butunlay chiqdi
+        if (freq[a[l]] == 0) distinct--;  // qiymat butunlay chiqdi
         l++;
     }
     best = max(best, r - l + 1);
 }
 ```
 
-Usul ishlaydi, chunki ko'pi bilan $k$ xil qiymatli oynaning ichidagi har qanday oyna ham shu shartni qanoatlantiradi. $[1,2,1,3,3,2,2]$, $k=2$ uchun javob 4: $[3,3,2,2]$. Har bir surish $O(1)$, vaqt $O(n)$, `freq` esa taxminan 4 MB xotira oladi.
+$[1,2,1,3,3,2,2]$, $k=2$ uchun javob 4: $[3,3,2,2]$.
+
+*Aynan* $k$ xil qiymatli oraliqlar soni so'ralsa, oyna yechimning bir qadami bo'ladi. "Ko'pi bilan $k$" lar sonidan "ko'pi bilan $k-1$" lar sonini ayiramiz.
 
 ## Ko'p uchraydigan xatolar
 
 ### `while` o'rniga `if`
 
-`if` bilan har bir yangi elementdan keyin ko'pi bilan bitta element chiqariladi. $a=[1,1,1,10]$, $S=10$ da oxirgi qadamda oyna $[1,4]$ (yig'indi 13) bo'ladi: `if` uzunlik 4 ni yozadi, bitta 1 ni chiqaradi va to'xtaydi. Dastur 4 chiqaradi, to'g'ri javob esa 1 — faqat $[4,4]$.
+Har bir yangi elementdan keyin faqat bitta eski element chiqadi. Qarshi misol: $a=[1,1,1,10]$, $S=10$ — 1 o'rniga 4 chiqadi. Tuzatish: `while`.
 
-### Javobni noto'g'ri joyda yangilash
+### Javobni noto'g'ri joyda yozish
 
-Eng qisqa oyna izlanganda javob `while` **ichida**, element chiqarilishidan **oldin** yangilanadi — aynan shu paytda oyna yaroqli. Eng uzun oyna izlanganda esa `while` dan **keyin**, oyna yana yaroqli bo'lganda. Joylarni almashtirsangiz, yaroqsiz oyna uzunligi yozilib qoladi. Kodni "Misol" bo'limidagi kabi jadval bilan qo'lda tekshirib chiqing.
-
-### Manfiy sonlarda o'zgaruvchan oyna
-
-$a=[-5,3,3]$, $S=6$ uchun asosiy kod $-1$ chiqaradi: oyna yig'indisi $-5$, $-2$, $1$ bo'lib, hech qachon 6 ga yetmaydi va qisqartirish boshlanmaydi. Holbuki $[2,3]$ oraliq yig'indisi $3+3=6$, javob 2. Manfiy elementni chiqarish yig'indini **oshiradi**, algoritm esa buni hisobga olmaydi.
-
-Manfiy sonlar bo'lsa, odatda $p_r-p_{l-1}$ formulasiga qaytiladi. Masalan, yig'indisi aynan $k$ ga teng oraliqlar soni "Prefiks yig'indi" darsidagi prefikslar chastotasi usuli bilan istalgan ishorali sonlarda topiladi. Eng qisqa yoki eng uzun oraliq izlash uchun esa prefikslar ustida qo'shimcha vositalar kerak bo'ladi.
-
-> [!WARNING]
-> O'zgaruvchan oynani yozishdan oldin cheklovlarga qarang: elementlar musbat (yoki hech bo'lmaganda manfiy emas) ekani kafolatlanganmi? $|a_i|\le10^9$ kabi cheklov — sirpanuvchi oyna emas, boshqa usul kerakligi haqidagi signal.
+Eng uzun oraliqda `best` ni `while` dan oldin yangilasak, yaroqsiz oyna ham yozilib qoladi. Qarshi misol: $a=[5]$, $S=3$ — 0 o'rniga 1 chiqadi. Tuzatish: `best` ni faqat oyna yaroqli paytda yangilang. Eng qisqasida bu — `while` ichida, eng uzunida — `while` dan keyin.
 
 ### Yig'indini `int` da saqlash
 
-Har bir element `int` ga sig'adi, lekin oyna yig'indisi $2\cdot10^{14}$ gacha yetadi va $S$ ning o'zi $10^{15}$ gacha. `sum` va `s` ni `long long` da saqlang, aks holda taqqoslash to'lib ketgan qiymat bilan bajariladi.
+Qarshi misol: $a=[10^9,10^9,10^9]$, $S=3\cdot10^9$. `sum` to'lib ketadi va odatda 3 o'rniga $-1$ chiqadi. Tuzatish: `long long sum`.
+
+### Manfiy sonlarda ishlatish
+
+> [!WARNING]
+> Manfiy son bo'lsa, dastur jimgina noto'g'ri javob beradi. Qarshi misol: $a=[-5,3,3]$, $S=6$. `sum` navbat bilan $-5,-2,1$ bo'ladi va dastur $-1$ chiqaradi. Holbuki $3+3=6$, javob 2. Tuzatish: avval cheklovni o'qing. $|a_i|\le10^9$ manfiy son bo'lishi mumkinligini bildiradi, unda boshqa usul kerak.
 
 ## Xulosa
 
-- Oyna — uzluksiz oraliq $[l,r]$. Surishda kirgan elementni qo'shamiz, chiqqanini ayiramiz: har bir surish $O(1)$.
-- Qat'iy uzunlikdagi oyna har qanday sonlar bilan ishlaydi; o'zgaruvchan oyna esa monotonlikka tayanadi.
-- Eng qisqa oyna ($sum\ge S$): kengaytiramiz, yaroqli ekan javobni yozib qisqartiramiz. Eng uzun oyna ($sum\le S$): yaroqsiz ekan qisqartiramiz, keyin javobni yozamiz.
-- $l$ va $r$ faqat o'ngga yuradi, jami surishlar $2n$ dan oshmaydi — vaqt $O(n)$.
-- Manfiy sonlarda o'zgaruvchan oyna noto'g'ri ishlaydi; prefiks yig'indiga asoslangan usullar kerak.
+- Oyna — ikki cheti faqat o'ngga suriladigan oraliq. Kirgan element qo'shiladi, chiqqani ayiriladi.
+- Eng qisqa oyna: yaroqli ekan, yozamiz va qisqartiramiz.
+- Eng uzun oyna: yaroqsiz ekan, qisqartiramiz, keyin yozamiz.
+- Har bir element bir marta kiradi va ko'pi bilan bir marta chiqadi: $O(n)$.
 
-**Qachon kerak?** Masala "eng qisqa yoki eng uzun uzluksiz oraliq", "ketma-ket $k$ ta element", "ko'pi bilan $k$ xil qiymat" haqida so'rasa va oynani kengaytirish shartni faqat bir tomonga o'zgartirsa. Keyingi bo'limda saralangan massivda tez qidirishning yana bir kuchli usuli — ikkilik qidiruvni o'rganamiz.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| musbat sonlar, "yig'indisi kamida $S$ bo'lgan eng qisqa oraliq" | yaroqli ekan qisqaradigan oyna |
+| "yig'indisi $S$ dan oshmaydigan eng uzun oraliq" yoki ularning soni | yaroqsiz ekan qisqaradigan oyna |
+| "ketma-ket $k$ ta element" | uzunligi o'zgarmas oyna |
+| "ko'pi bilan $k$ xil qiymatli oraliq" | oyna va chastota massivi |
+| $n\le2\cdot10^5$, sodda usul har bir boshlanishdan qayta qo'shadi | chap chet orqaga qaytmasligini tekshiring |
+
+**Ishlamaydi:** manfiy sonlar bor va oyna uzunligi berilmagan bo'lsa. Yig'indisi *aynan* $k$ ga teng oraliqlar soni uchun "Prefiks yig'indi" darsidagi prefikslar chastotasi mos keladi. Eng qisqa yoki eng uzun oraliq uchun esa kursning keyingi qismlaridagi usullar kerak.
+
+**Adashtirmang:** ikki alohida element, ya'ni juftlik so'ralsa — "Ikki ko'rsatkich" darsidagi usul. Orasidagi hamma element ham kerak bo'lsa — sirpanuvchi oyna.
+
+Keyingi bo'limda saralangan massivdan kerakli elementni juda tez topadigan ikkilik qidiruvni o'rganamiz.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
 | Qism massiv | Subarray | Massivning uzluksiz qismi, ya'ni oraliq. |
-| Oyna | Window | Chegaralari $l$ va $r$ bo'lgan, massiv bo'ylab suriladigan oraliq. |
-| Sirpanuvchi oyna | Sliding window | Oynani surib, uning yig'indisi yoki boshqa xossasini har qadamda $O(1)$ da yangilash usuli. |
-| Yaroqli oyna | Valid window | Masala shartini qanoatlantiradigan oyna. |
+| Oyna | Window | Massiv bo'ylab suriladigan, chetlari `l` va `r` bo'lgan oraliq. |
+| Sirpanuvchi oyna | Sliding window | Oynani surib, uning yig'indisi yoki boshqa xossasini har qadamda yangilab borish usuli. |
+| Yaroqli oyna | Valid window | Masala shartiga mos oyna. |
 
 ### O'zingizni tekshiring
 
-1. $a=[3,1,4,1,5,9]$, $S=10$ uchun asosiy algoritm qanday javob beradi? Qaysi oyna?
-2. $a=[4,2,1,3,5]$, $S=6$ uchun yig'indisi $S$ dan oshmaydigan eng uzun oraliq uzunligini va shunday oraliqlar sonini toping.
-3. Asosiy algoritmda nega chap ko'rsatkichni orqaga qaytarish hech qachon kerak bo'lmaydi?
-4. Qat'iy uzunlikdagi oyna manfiy sonlarda ishlaydi, o'zgaruvchan oyna esa yo'q. Farq nimada?
-5. $n=2\cdot10^5$ bo'lsa, asosiy kodda `l++` va `r++` jami necha martadan ko'p bajarilmaydi?
+1. Qo'lda hisoblang: $a=[3,1,4,1,5,9]$, $S=10$ uchun eng qisqa oraliq uzunligi nechaga teng?
+2. $a=[4,2,1,3,5]$, $S=6$. Yig'indisi $S$ dan oshmaydigan eng uzun oraliq uzunligini va bunday oraliqlar sonini toping.
+3. Xato qayerda? Asosiy kodda `best` avval emas, `sum -= a[l]; l++;` dan *keyin* yangilanadi. $a=[7]$, $S=7$ da nima chiqadi?
+4. Bu yerda shu usul ishlaydimi? $|a_i|\le10^9$. Birinchi masalada ketma-ket $k$ ta elementning eng katta yig'indisi so'raladi. Ikkinchisida — yig'indisi kamida $S$ bo'lgan eng qisqa oraliq.
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. 2: oyna $[5,6]$, ya'ni $5+9=14$. Bitta elementli oyna yetmaydi, chunki eng kattasi $9<10$.
-2. Eng uzuni 3: $[2,4]$, ya'ni $2+1+3=6$. Oraliqlar soni 9: $r=1,2,\dots,5$ uchun $r-l+1$ qiymatlari $1,2,2,3,1$. Masalan, $r=5$ da $l=5$, chunki $3+5=8>6$.
-3. Chap ko'rsatkich $l$ dan o'tishi uchun $l$ dan boshlanadigan yaroqli oyna topilgan bo'ladi, keyingi oynalar esa undan faqat uzunroq. $l$ dan boshlanadigan eng yaxshi oyna allaqachon yozilgan.
-4. Qat'iy oynada hech narsa tashlab ketilmaydi — barcha $n-k+1$ oyna ko'riladi. O'zgaruvchan oyna esa "kengaytirish yig'indini oshiradi" degan xossaga tayanib oynalarni tashlab ketadi; manfiy sonda bu xossa buziladi, masalan $[-5,3,3]$, $S=6$.
-5. Har biri $n$ martadan ko'p emas, jami $4\cdot10^5$.
+1. 2: $5+9=14$. Bitta element yetmaydi, chunki eng kattasi $9<10$.
+2. Eng uzuni 3: $2+1+3=6$. Soni 9: `r` bo'yicha $1+2+2+3+1$.
+3. `l` allaqachon surilgan, shuning uchun uzunlik bittaga kam chiqadi: 1 o'rniga 0.
+4. Birinchisida ishlaydi: uzunlik o'zgarmaydi va hamma oyna ko'riladi. Ikkinchisida ishlamaydi: manfiy son chiqsa yig'indi oshadi, ya'ni monotonlik yo'q.
 
 </details>

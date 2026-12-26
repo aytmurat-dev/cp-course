@@ -5,15 +5,17 @@ prerequisites: [binary-numbers]
 
 ## Kirish
 
-$12=1100_2$ va $10=1010_2$ yozuvlarini ustma-ust qo'yaylik. Ikkalasida ham 1 turgan joyni qoldirsak, `1000`, ya'ni 8 hosil bo'ladi. Har bir xonani alohida solishtirish sonlar ustida yangi amallarni bajarishga imkon beradi. Bu darsda siz shu amallarni qo'lda hisoblaysiz, alohida bitlarni o'zgartirasiz va takrorlangan sonlar orasidan yagona sonni topasiz.
+Garderobda har bir paypoqning jufti bor, faqat bittasi yolg'iz qolgan. Uni qanday topasiz? Har bir paypoqqa sherik qidirish mumkin, lekin paypoqlar million bo'lsa, bu juda uzoq.
+
+Sonlarda buning qulay vositasi bor: ikkita teng son bir-birini yo'qotadigan amal. Bu darsda bitlar ustidagi amallarni qo'lda va kodda bajarishni, ular bilan yolg'iz sonni topishni o'rganasiz.
 
 ## Muammo
 
 $n$ ta manfiy bo'lmagan butun son berilgan. Aynan bitta qiymat bir marta, qolgan har bir qiymat ikki marta uchraydi. Bir marta uchragan qiymatni toping.
 
 - **Kirish:** birinchi qatorda toq son $n$, ikkinchi qatorda $n$ ta qiymat.
-- **Cheklovlar:** $1\le n\le10^6$, $0\le a_i\le10^{18}$. Takrorlanish sharti bajarilishi kafolatlangan.
 - **Chiqish:** bir marta uchragan qiymat.
+- **Cheklovlar:** $1\le n\le10^6$, $0\le a_i\le10^{18}$. Takrorlanish sharti bajarilishi kafolatlangan.
 - Vaqt chegarasi: 2 soniya. Xotira chegarasi: 256 MB.
 
 Kirish:
@@ -29,64 +31,103 @@ Chiqish:
 9
 ```
 
-Siz biladigan `map` orqali har bir qiymatning takrorlanishini sanash mumkin. Bu $O(n\log n)$ vaqt va eng yomon holatda $O(n)$ xotira talab qiladi. Saralab, yonma-yon teng qiymatlarni tekshirish ham mumkin. Bu darsda esa takrorlanish shartidan foydalanib, sonlarni bir marta o'qish va bitta hisoblagichda javob olish usulini ko'ramiz.
+4, 7 va 2 ikki martadan bor, 9 esa yolg'iz.
+
+Eng sodda usul — har bir son uchun butun massivda uning nusxalarini sanash:
+
+```cpp
+for (int i = 0; i < n; i++) {
+    int count = 0;
+    for (int j = 0; j < n; j++)
+        if (a[j] == a[i]) count++;
+    if (count == 1) { /* javob: a[i] */ }
+}
+```
+
+Bu $n^2$ ta taqqoslash. $n=10^6$ da $10^{12}$ ta, 2 soniyaga sig'maydi. Sonlarni `map` da sanasak, tezroq bo'ladi, lekin yarim milliontagacha turli qiymatni xotirada saqlash kerak.
+
+Vaqt va xotira qayerga ketyapti? Ikkala usul ham har bir qiymatni alohida eslab qoladi. Qolgan sonlar *aynan ikki martadan* uchrashidan esa foydalanmaydi.
 
 ## G'oya
 
-### Har bir ustunni alohida hisoblash
+### Bitlarni ustun qilib yozamiz
 
-Quyidagi misollarda oldingi nollar xona qiymatlarini tenglashtirish uchun yozilgan:
-
-```text
-12: 1100
-10: 1010
-```
-
-**Bit amali (bitwise operation)** butun sonning bitlarini alohida qayta ishlaydi. Asosiy uch amalning bir bit uchun qoidasi:
-
-| Birinchi bit | Ikkinchi bit | AND: ikkalasi ham 1 | OR: kamida bittasi 1 | XOR: bitlar turlicha |
-|---|---|---|---|---|
-| 0 | 0 | 0 | 0 | 0 |
-| 0 | 1 | 0 | 1 | 1 |
-| 1 | 0 | 0 | 1 | 1 |
-| 1 | 1 | 1 | 1 | 0 |
-
-**AND** C++ da `&` bilan yoziladi: ikkala bit ham 1 bo'lgandagina 1 beradi. **OR** `|` bilan yoziladi: kamida bitta bit 1 bo'lsa, 1 beradi. **XOR (exclusive OR)** `^` bilan yoziladi: bitlar turlicha bo'lsa 1, bir xil bo'lsa 0 beradi.
-
-Shu qoidalarni har bir ustunga qo'llaymiz:
+Namunadagi sonlarni ikkilik yozuvda ustma-ust yozamiz. Xonalar tekis tursin deb, boshiga nollar qo'shamiz: bu sonni o'zgartirmaydi. Oxirgi qatorda har bir ustundagi 1 lar soni:
 
 ```text
-  1100      1100      1100
-& 1010    | 1010    ^ 1010
-------    ------    ------
-  1000      1110      0110
+son    8  4  2  1
+-----------------
+ 4     0  1  0  0
+ 7     0  1  1  1
+ 2     0  0  1  0
+ 7     0  1  1  1
+ 4     0  1  0  0
+ 9     1  0  0  1
+ 2     0  0  1  0
+-----------------
+1 lar  1  4  4  3
 ```
 
-Natijalar mos ravishda 8, 14 va 6. Oddiy qo'shishdan farqli ravishda bu amallarda bir xonadan keyingisiga ko'chadigan raqam yo'q: har bir ustun mustaqil hisoblanadi.
+4 qiymatli ustunga qaraymiz. Undagi 1 larni ikkita 4 va ikkita 7 bergan. Teng sonlar har bir ustunga 1 ni juft-juft qo'shadi, shuning uchun ularning o'zi doim juft sanoq beradi.
 
-### XOR juftlarni qanday yo'qotadi?
+1 qiymatli ustunda esa uchta 1 bor: ikkitasi 7 lardan, bittasi 9 dan. Sanoqni toq qilgan — yolg'iz son. Demak, javobda sanog'i toq ustunlarga 1, juftlariga 0 yozamiz: 1, 0, 0, 1. Bu $1001_2=9$.
 
-Masalan, $7\mathbin{\oplus}7=0$: ikki yozuvdagi barcha bitlar bir xil. Bu yerda $\oplus$ matematik yozuvda XOR ni bildiradi; C++ da uning o'rniga `^` ishlatiladi. Shuningdek, $7\mathbin{\oplus}0=7$.
+**Juft marta uchragan sonlar hech bir ustunning toq-juftligini o'zgartirmaydi. Toq ustunlar yolg'iz sonning bitlarini beradi.**
 
-XOR ni bitni almashtiradigan tugma deb tasavvur qilish mumkin. 1 bilan XOR qilish bitni almashtiradi, 0 bilan XOR qilish o'zgartirmaydi. Bir bitni ikki marta almashtirsak, u avvalgi holatiga qaytadi.
+### Bit amallari
 
-**Barcha qiymatlarni XOR qilsak, ikki marta uchragan qiymatlarning ta'siri bekor bo'ladi.** XOR da qiymatlar tartibi va qavslarni joylashtirish natijani o'zgartirmaydi. Shuning uchun misolni quyidagicha guruhlash mumkin:
+Ustundagi sanoqning o'zi kerak emas, faqat toq yoki juftligi kerak. Uni bitta bitda saqlasa bo'ladi: 0 — juft, 1 — toq. Yangi 1 kelsa, bit almashadi, 0 kelsa, o'zgarmaydi. Ikki bit ustidagi bu amal **XOR (exclusive OR)** deyiladi: bitlar har xil bo'lsa 1, bir xil bo'lsa 0.
 
-$$
-4\oplus7\oplus2\oplus7\oplus4\oplus9\oplus2
-=(4\oplus4)\oplus(7\oplus7)\oplus(2\oplus2)\oplus9=9.
-$$
+Sonning har bir ustuni bilan alohida ishlaydigan amal **bit amali (bitwise operation)** deyiladi. Yana ikkitasi ko'p kerak bo'ladi. **AND** faqat ikkala bit ham 1 bo'lsa, 1 beradi. **OR** kamida bittasi 1 bo'lsa, 1 beradi. C++ da AND `&`, OR `|`, XOR `^` deb yoziladi:
 
-Bu xossa har bir bitda ham ko'rinadi: shu ustundagi 1 lar soni toq bo'lsa, XOR natijasidagi bit 1 bo'ladi. Ikki bir xil qiymat har bir ustunga juft miqdorda bir qo'shadi. Natijani faqat bir marta uchragan qiymatning bitlari belgilaydi.
+```text
+   AND         OR          XOR
+  1100        1100        1100
+& 1010      | 1010      ^ 1010
+------      ------      ------
+  1000        1110        0110
+```
+
+Bu yerda $1100_2=12$, $1010_2=10$. Natijalar — 8, 14 va 6. Oddiy qo'shishdan farqi: qo'shni xonaga hech narsa ko'chmaydi.
+
+Formulada XOR $\oplus$ deb yoziladi. Uning uch xossasi bizga yetadi:
+
+- $x\oplus x=0$: bir xil bitlar 0 beradi;
+- $x\oplus0=x$;
+- sonlar tartibi va qavslar natijani o'zgartirmaydi.
+
+Usul:
+
+1. Javobni 0 dan boshlaymiz.
+2. Har bir sonni javob bilan XOR qilamiz.
+3. Oxirida juftlar yo'qoladi, yolg'iz son qoladi.
+
+Namunada $(4\oplus4)\oplus(7\oplus7)\oplus(2\oplus2)\oplus9=0\oplus9=9$.
 
 > [!NOTE]
-> To'xtang va o'ylang: qolgan qiymatlar ikki emas, to'rt martadan uchrasa-chi? Uch martadan uchrasa-chi?
+> To'xtang va o'ylang: qolgan sonlar ikki emas, to'rt martadan uchrasa, usul ishlaydimi? Uch martadan uchrasa-chi?
 
-To'rt martaliklar ham juft-juft bekor bo'ladi. Uch martalik qiymat esa $a\oplus a\oplus a=a$ bo'lib qoladi. Demak, qolgan qiymatlar juft marta uchrashi muhim. Masalada bir nechta toq marta uchragan qiymat bo'lsa, ularning XOR i chiqadi; bu yagona qiymatni aniqlash bilan bir xil emas.
+<details>
+<summary>Javobni ko'rish</summary>
+
+To'rt martada ishlaydi: 4 — juft son, hammasi yo'qoladi. Uch martada ishlamaydi: $x\oplus x\oplus x=x$, ya'ni bunday son ham natijada qoladi.
+
+</details>
+
+Muhimi ikki marta emas, juft marta uchrash.
+
+### Nega bu to'g'ri?
+
+Har qadamdan keyin javobning har bir biti o'sha ustundagi 1 lar soni toq yoki juftligini ko'rsatadi. 4, 7, 2 dan keyin sanoqlar $0,2,2,1$, javob esa $0001_2=1$.
+
+Hamma son o'qilgach, juft marta uchraganlari sanoqlarning toq-juftligiga ta'sir qilmaydi. Har bir ustunda faqat yolg'iz sonning biti qoladi. Shuning uchun natija aynan o'sha son.
 
 ## Amalga oshirish
 
-Bitlar bilan ishlashni aniq qilish uchun `uint64_t` dan foydalanamiz. Bu `<cstdint>` dagi ishorasiz, 64 bitli butun son turi; biz ishlatayotgan musobaqa muhitlarida mavjud. U $0$ dan $2^{64}-1$ gacha qiymatlarni saqlaydi. Manfiy qiymatlar bu darsga kirmaydi.
+Ustunlarning toq-juftligi kodda bitta songa sig'adi — `answer`.
+
+> [!NOTE] C++ eslatma: `uint64_t`
+> `uint64_t` — 64 bitli, faqat manfiy bo'lmagan sonlar uchun tur. U 0 dan $2^{64}-1$ gacha qiymat saqlaydi. Hamma 64 ta bit bir xil ma'noga ega, ishora uchun alohida bit yo'q. Shuning uchun bitlar bilan ishlashga qulay. `uint64_t{1}` — shu turdagi 1 soni.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -103,6 +144,7 @@ int main() {
     for (int i = 0; i < n; i++) {
         uint64_t x;
         cin >> x;
+        // Teng sonlar bir-birini yo'qotadi.
         answer ^= x;
     }
 
@@ -111,72 +153,89 @@ int main() {
 }
 ```
 
-- `answer` 0 dan boshlanadi, chunki 0 bilan XOR qiymatni o'zgartirmaydi.
-- `answer ^= x` yozuvi `answer = answer ^ x` degani.
-- Qiymatlarni keyin qayta ko'rmaymiz, shuning uchun massiv saqlash kerak emas.
-- Dastur takrorlanish kafolatiga tayanadi. U kirish shu shartga mosligini o'zi tekshirmaydi.
+- `answer ^= x` — `answer = answer ^ x` ning qisqa shakli.
+- Massiv kerak emas: har bir son o'qilgan zahoti ishlatiladi.
+- Dastur shartdagi kafolatga tayanadi. Kirish unga mos kelmasa, u xato haqida xabar bermaydi.
 
 ## Misol
 
-Misoldagi qiymatlar kichik, shuning uchun jadvalda faqat pastki to'rtta bit ko'rsatilgan. Yuqoridagi bitlar 0.
+$n=5$, sonlar $5,0,3,5,3$. Bu safar yolg'iz son — 0. Uning bitlarida birorta ham 1 yo'q.
 
-| Qadam | O'qilgan $x$ | $x$ ikkilikda | Yangilangan `answer` | O'nlik qiymat |
+| № | `x` | Bitlari | `answer` | Soni |
 |---|---|---|---|---|
-| Boshi | — | — | `0000` | 0 |
-| 1 | 4 | `0100` | `0100` | 4 |
-| 2 | 7 | `0111` | `0011` | 3 |
-| 3 | 2 | `0010` | `0001` | 1 |
-| 4 | 7 | `0111` | `0110` | 6 |
-| 5 | 4 | `0100` | `0010` | 2 |
-| 6 | 9 | `1001` | `1011` | 11 |
-| 7 | 2 | `0010` | `1001` | 9 |
+| 1 | $5$ | `101` | `101` | $5$ |
+| 2 | $0$ | `000` | `101` | $5$ |
+| 3 | $3$ | `011` | `110` | $6$ |
+| 4 | $5$ | `101` | ? | ? |
+| 5 | $3$ | `011` | ? | ? |
 
-Oraliq natija massivda umuman bo'lmagan son ham bo'lishi mumkin: masalan, 3 yoki 11. U hozirgacha o'qilgan qiymatlarning XOR i. Faqat barcha qiymatlar o'qilgach, kafolatlangan juftlar bekor bo'ladi va 9 qoladi.
+"Soni" ustuni — `answer` ning o'nlikdagi qiymati. 3-qadamda 6 chiqdi, kirishda esa 6 umuman yo'q. Bu xato emas: oraliq natija hali juftini topmagan sonlar aralashmasi.
+
+Oxirgi ikki qatorni o'zingiz to'ldiring. Bitlarni ustun qilib yozsangiz, adashmaysiz.
+
+<details>
+<summary>Tekshirish</summary>
+
+| № | `x` | Bitlari | `answer` | Soni |
+|---|---|---|---|---|
+| 4 | $5$ | `101` | `011` | $3$ |
+| 5 | $3$ | `011` | `000` | $0$ |
+
+Javob 0. U haqiqatan ham kirishda bir marta bor.
+
+</details>
 
 ## Murakkablik
 
-Har bir qiymatni o'qib, bitta XOR bajaramiz: vaqt $O(n)$, qo'shimcha xotira $O(1)$. $n=10^6$ bo'lsa, bir millionta XOR bor; o'qish xarajati ham umumiy vaqtga kiradi.
+Har bir son uchun bitta XOR bajaramiz: vaqt **$O(n)$**, $n=10^6$ da bir million amal. Sodda usulda $10^{12}$ ta taqqoslash kerak edi.
 
-Bu darsda son kengligi doim 64 bit bo'lgani uchun bitta bit amalini $O(1)$ deb baholaymiz. Bu har qanday ifoda aynan bitta protsessor buyrug'i yoki barcha kompyuterlarda bir xil vaqt degani emas.
+Qo'shimcha xotira $O(1)$: massiv ham, `map` ham yo'q, bitta `answer` yetadi.
+
+XOR 64 ta ustunni birdaniga hisoblaydi, lekin biz uni bitta amal deb sanaymiz. Son kengligi doim 64 bit, u $n$ ga bog'liq emas. Shuning uchun 64 bitli son ustidagi bitta bit amali $O(1)$.
 
 ## Variantlar
 
-### Bitlarni siljitish
-
-$5=101_2$ yozuvini ikki xona chapga sursak, $10100_2=20$ bo'ladi. **Chapga siljitish (left shift)** C++ da `x << k` orqali yoziladi; o'ngdan $k$ ta nol qo'shiladi.
-
-$13=1101_2$ ni bir xona o'ngga sursak, $110_2=6$. **O'ngga siljitish (right shift)** `x >> k` orqali yoziladi; pastki $k$ ta bit tashlab yuboriladi. Ishorasiz turda chapdan nollar kiradi.
-
-Quyida `x` turi `uint64_t`, siljish miqdori esa $0\le k<64$ bo'lsin. `x >> k` butun bo'lishdagi $\lfloor x/2^k\rfloor$ ga teng. `x << k` natijasi $x\cdot2^k$ ga faqat yuqoridan bitlar tushib qolmasa teng. 64 bitga sig'magan yuqori bitlar ishorasiz turda tashlab yuboriladi.
-
-Masalan, `uint64_t{1} << 3` faqat 3-biti yoqilgan 8 sonini beradi. `uint64_t{1}` yozuvi 1 qiymatini boshidanoq 64 bitli ishorasiz turda yaratadi.
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Ularda `x` turi `uint64_t`.
 
 ### Bitta bitni tekshirish va o'zgartirish
 
-$x=13=1101_2$ ning 1-bitini yoqmoqchimiz. Shu o'rinda 1 turgan son $2=0010_2$. OR qilsak, `1111`, ya'ni 15 chiqadi. Kerakli o'rinlarni ajratish uchun ishlatiladigan bunday bitlar naqshi **bit niqobi (bit mask)** deyiladi.
+"64 ta chiroqning holati bitta sonda saqlanadi. So'rovlar: $k$-chiroqni yoqing, o'chiring, almashtiring yoki holatini ayting."
 
-Quyidagi ifodalarda `uint64_t mask = uint64_t{1} << k;`, $0\le k<64$. Har bir misol asl $x=13$ qiymatiga alohida qo'llanadi:
+Avval faqat $k$-biti 1 bo'lgan son kerak. **Chapga siljitish (left shift)** `x << k` bitlarni $k$ xona chapga suradi, o'ngdan nollar kiradi: $101_2$ dan $k=2$ da $10100_2$. **O'ngga siljitish (right shift)** `x >> k` oxirgi $k$ ta bitni tashlab yuboradi: $1101_2$ dan $k=1$ da $110_2$.
 
-| Vazifa | C++ ifodasi | Misol |
+Kerakli o'rinlarni ajratib turadigan bunday son **bit niqobi (bit mask)** deyiladi: `uint64_t mask = uint64_t{1} << k;`. O'chirish uchun **NOT** ham kerak: `~mask` har bir bitni teskarisiga aylantiradi. $x=13=1101_2$ da:
+
+| Vazifa | Ifoda | Misol |
 |---|---|---|
-| $k$-bit 1 ekanini tekshirish | `(x & mask) != 0` | $k=1$: yolg'on |
-| $k$-bitni 0 yoki 1 sifatida olish | `(x >> k) & uint64_t{1}` | $k=2$: 1 |
-| $k$-bitni yoqish | `x \| mask` | $k=1$: 15 |
-| $k$-bitni o'chirish | `x & ~mask` | $k=2$: 9 |
-| $k$-bitni almashtirish | `x ^ mask` | $k=0$: 12 |
+| tekshirish | `(x >> k) & 1` | $k=2$: $1$ |
+| yoqish | `x \| mask` | $k=1$: $15$ |
+| o'chirish | `x & ~mask` | $k=2$: $9$ |
+| almashtirish | `x ^ mask` | $k=0$: $12$ |
 
-`~` — **NOT**, har bir bitni teskarisiga aylantiradi. `mask` ning faqat $k$-biti 1 bo'lsa, `~mask` ning shu biti 0, qolganlari 1 bo'ladi. Shuning uchun `x & ~mask` faqat kerakli bitni o'chiradi.
+NOT 64 ta bitning hammasini almashtiradi, faqat yozuvda ko'ringanlarini emas. Shuning uchun `~5` kichik son emas: undagi 62 ta bit 1 ga teng.
 
-> [!IMPORTANT]
-> NOT sonning qisqa ikkilik yozuvini emas, turdagi barcha bitlarni almashtiradi. `uint64_t` da 5 ning yozuvi 64 xonali deb qaraladi. `~x` natijasidagi yuqori nollar ham birga aylanadi.
-
-Faqat pastki uch bitni almashtirish uchun `x ^ uint64_t{7}` ishlatish mumkin, chunki $7=111_2$. $x=5$ bo'lsa, $101_2\oplus111_2=010_2=2$. Yuqoridagi bitlar o'zgarishsiz qoladi.
+`x & 1` — oxirgi bit, `x >>= 1` esa uni olib tashlaydi. Manfiy bo'lmagan sonda bular "Ikkilik sonlar" darsidagi `x % 2` va `x /= 2` bilan bir xil.
 
 ### Eng o'ngdagi birni o'chirish
 
-$12=1100_2$ dan 1 ayirsak, $11=1011_2$. AND natijasi $1000_2=8$: eng o'ngdagi bir o'chdi. Umuman, musbat `x` uchun `x & (x - 1)` eng o'ngdagi birni o'chiradi. Chunki ayirishda shu bir 0 ga, uning o'ngidagi nollar 1 ga aylanadi; AND ularni o'chiradi.
+"Son ikkining darajasimi? Unda nechta 1 bor?"
 
-Bundan ikkining darajasini tekshirish kelib chiqadi. Musbat ikkining darajasida faqat bitta bir bor:
+$12=1100_2$ dan 1 ayirsak, $11=1011_2$. Eng o'ngdagi 1 nolga, undan keyingi nollar birga aylandi. Endi shu ikki sonni AND qilamiz: $1000_2$ chiqadi, eng o'ngdagi 1 o'chdi. Buni takrorlab, 1 larni sanaymiz:
+
+```cpp
+int countOnes(uint64_t x) {
+    int count = 0;
+    while (x != 0) {
+        x &= x - 1;  // eng o'ngdagi 1 o'chadi
+        count++;
+    }
+    return count;
+}
+```
+
+C++ da buning tayyor vositasi ham bor: `__builtin_popcount(x)` sondagi 1 larni sanaydi. U `int` uchun, `long long` va `uint64_t` da `__builtin_popcountll(x)` yoziladi. Masalan, `__builtin_popcount(12)` — 2.
+
+Ikkining darajasida aynan bitta 1 bor. Demak, bitta o'chirish yetadi:
 
 ```cpp
 bool isPowerOfTwo(uint64_t x) {
@@ -184,76 +243,85 @@ bool isPowerOfTwo(uint64_t x) {
 }
 ```
 
-Birlarni sanash uchun esa shu amalni 0 qolguncha takrorlaymiz:
+### Yo'qolgan son
+
+"1 dan $n$ gacha sonlardan bittasi yo'qolgan, qolgan $n-1$ tasi aralash tartibda berilgan. Yo'qolganini toping."
+
+Kirishda juftlar yo'q, ularni o'zimiz yasaymiz. Berilgan sonlarga 1 dan $n$ gacha hamma sonni ham qo'shib XOR qilamiz. Bor sonlar ikki martadan uchraydi, yo'qolgani bir marta:
 
 ```cpp
-int countOnes(uint64_t x) {
-    int count = 0;
-    while (x != 0) {
-        x &= x - 1;
-        count++;
-    }
-    return count;
-}
+uint64_t answer = 0;
+for (int i = 1; i <= n; i++) answer ^= i;
+for (int i = 0; i < n - 1; i++) answer ^= a[i];
 ```
-
-Sikl birlar sonicha ishlaydi: 64 bitli qiymat uchun ko'pi bilan 64 marta. 0 uchun bir marta ham ishlamaydi va 0 qaytaradi.
 
 ## Ko'p uchraydigan xatolar
 
-### Kichik turdagi 1 ni siljitish
-
-Odatdagi 32 bitli `int` muhitida `uint64_t mask = 1 << 40;` noto'g'ri: siljitish chapdagi `1` ning turida bajariladi. Natijani katta turga yozish oldingi hisobni tuzatmaydi. `uint64_t{1} << 40` deb yozing.
-
-Siljish miqdori ham tekshirilsin: 64 bitli turda $k=64$ yoki manfiy $k$ bilan siljitish mumkin emas. 64 ta bitning indekslari 0–63.
-
 ### Qavslarni tashlab ketish
 
-`x & 1 == 0` ifodasida avval `1 == 0` hisoblanadi. Juftlikni tekshirish uchun `(x & uint64_t{1}) == 0` yozing. `&` va `&&` ham boshqa amallar: birinchisi bitlarni, ikkinchisi mantiqiy shartlarni birlashtiradi.
+`if (x & 1 == 0)` yozilsa, avval `1 == 0` hisoblanadi. Shart doim yolg'on bo'ladi: $x=6$ ham toq deb topiladi. Tuzatish: `(x & 1) == 0`.
 
 ### XOR ni daraja deb o'ylash
 
-`2 ^ 3` natijasi 8 emas, 1: $10_2\oplus11_2=01_2$. Ikkining uchinchi darajasi uchun `uint64_t{1} << 3` yozish mumkin.
+`2 ^ 3` natijasi 8 emas, 1: $10_2\oplus11_2=01_2$. Ikkining darajasi uchun siljiting: `uint64_t{1} << 3` — 8.
 
-### Niqobni tekshirib, natijani 1 bilan solishtirish
+### Niqob natijasini 1 bilan solishtirish
 
-`x & mask` natijasi 0 yoki niqobning o'zi bo'ladi. Masalan, $x=13$, $k=2$ da natija 4. Shuning uchun `(x & mask) == 1` o'rniga `(x & mask) != 0` kerak.
+`(x & mask) == 1` yozilsa, $x=13$, $k=2$ da shart yolg'on chiqadi, holbuki 2-bit yoqilgan. `x & mask` bu yerda 4 ga teng. Tuzatish: `(x & mask) != 0`.
+
+### `int` dagi 1 ni siljitish
+
+> [!WARNING]
+> `uint64_t mask = 1 << k;` kichik $k$ da to'g'ri ishlaydi. Lekin chapdagi 1 — `int`, unda atigi 32 ta bit bor. $k=40$ da $2^{40}$ o'rniga odatda 256 chiqadi. Tuzatish: `uint64_t{1} << k`. $k$ esa 0 dan 63 gacha bo'lsin: 64 xonaga siljitish mumkin emas.
 
 ## Xulosa
 
-- AND umumiy birlarni, OR kamida bittasida bor birlarni, XOR farq qiladigan bitlarni qoldiradi.
-- Juft marta uchragan qiymatlar XOR da bekor bo'ladi; undan foydalanish uchun masala kafolatini tekshiring.
-- Alohida bit uchun 64 bitli 1 dan niqob yarating va indeksni 0–63 oralig'ida tuting.
-- NOT hamda siljitishni tushunishda son turi kengligini hisobga oling.
+- AND umumiy 1 larni, OR kamida bittasida bor 1 larni, XOR farq qiladigan bitlarni beradi.
+- $x\oplus x=0$, shuning uchun juft marta uchragan sonlar XOR da yo'qoladi.
+- $k$-bit bilan ishlash uchun `uint64_t{1} << k` niqobi kerak.
+- `x & (x - 1)` eng o'ngdagi 1 ni o'chiradi.
+- Bit amallarini doim qavsga oling.
 
-**Qachon kerak?** Masala bitlar holati, ikkining darajalari yoki XOR orqali juft ta'sirlarni bekor qilish haqida bo'lsa. Keyingi darsda bitlar orqali qaysi elementlar tanlanganini bitta sonda saqlaymiz.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "hamma ikki marta, bittasi bir marta" | hammasini XOR qiling |
+| "1 dan $n$ gacha sonlardan bittasi yo'q" | 1 dan $n$ gacha sonlarni qo'shib XOR qiling |
+| "yoqish", "o'chirish", "almashtirish", belgilar 64 tagacha | bitta son va bit niqobi |
+| "ikkining darajasimi", "nechta 1 bor" | `x & (x - 1)` |
+| $n\le10^6$, har bir songa butun massivdan jufti qidiriladi | juftlar bir-birini yo'qotadigan amalni qidiring |
+
+**Ishlamaydi:** yolg'iz son bittadan ko'p bo'lsa. $[5,5,7,9]$ da XOR 14 chiqadi: bu 7 ham, 9 ham emas, ularning aralashmasi. Uch martadan uchragan sonlar ham yo'qolmaydi. Bunday hollarda sonlarni `map` da sanash ishonchliroq.
+
+Keyingi darsda bitlar yangi vazifa oladi: bitta son qaysi elementlar tanlanganini eslab qoladi.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
-| Bit amali | Bitwise operation | Butun sonning bitlarini alohida qayta ishlash amali. |
+| Bit amali | Bitwise operation | Sonning har bir biti bilan alohida ishlaydigan amal. |
 | AND | Bitwise AND | Ikkala bit ham 1 bo'lgandagina 1 beradi. |
 | OR | Bitwise OR | Kamida bitta bit 1 bo'lsa, 1 beradi. |
-| XOR | Exclusive OR | Ikki bit turlicha bo'lsa, 1 beradi. |
+| XOR | Exclusive OR | Ikki bit har xil bo'lsa, 1 beradi. |
 | NOT | Bitwise NOT | Turdagi har bir bitni teskarisiga aylantiradi. |
-| Chapga siljitish | Left shift | Bitlarni chapga surib, o'ngdan nollar kiritish. |
-| O'ngga siljitish | Right shift | Bitlarni o'ngga surib, pastki bitlarni tashlab yuborish. |
-| Bit niqobi | Bit mask | Kerakli bit o'rinlarini ajratish uchun ishlatiladigan bitlar naqshi. |
+| Chapga siljitish | Left shift | Bitlarni chapga surish; o'ngdan nollar kiradi. |
+| O'ngga siljitish | Right shift | Bitlarni o'ngga surish; oxirgi bitlar tashlanadi. |
+| Bit niqobi | Bit mask | Kerakli bit o'rinlarini ajratib turadigan son. |
 
 ### O'zingizni tekshiring
 
-1. `6 & 3`, `6 | 3`, `6 ^ 3` natijalari qanday?
-2. $x=20$ ning 2-bitini o'chirsak, qanday son qoladi?
-3. 0 ni nega ikkining darajasi tekshiruvida alohida chiqarib tashlaymiz?
-4. Massiv `[5,5,7,9]` bo'lsa, XOR natijasi nimani bildiradi?
+1. Qo'lda hisoblang: `6 & 3`, `6 | 3`, `6 ^ 3`.
+2. $x=20$ ning 2-bitini o'chirsak, qaysi son qoladi?
+3. Xato qayerda? `isPowerOfTwo` ichida faqat `(x & (x - 1)) == 0` tekshiriladi.
+4. Bu yerda shu usul ishlaydimi? Bitta qiymat uch marta, qolgan hammasi ikki martadan uchraydi. Uch marta uchraganini toping.
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. $110_2$ va $011_2$ uchun mos ravishda 2, 7 va 5.
-2. $20=10100_2$, 2-bit o'chsa $10000_2=16$ qoladi.
-3. 0 da birorta bir bit yo'q, lekin `(x & (x - 1)) == 0` ifodasining o'zi ishorasiz 0 uchun ham rost bo'ladi. $2^k$ esa manfiy bo'lmagan butun $k$ uchun doim musbat.
-4. $7\oplus9=14$ chiqadi. Bu kirishda ikkita qiymat bir martadan uchragan, shuning uchun yagona qiymatni topish kafolati bajarilmagan.
+1. $110_2$ va $011_2$ dan: 2, 7 va 5.
+2. $20=10100_2$. 2-bit o'chsa, $10000_2=16$ qoladi.
+3. $x=0$ da ham shart rost chiqadi, 0 esa ikkining darajasi emas. `x != 0` ni qo'shish kerak.
+4. Ha. 3 — toq son: ikki nusxa yo'qoladi, bittasi qoladi. Qolgan sonlar juft marta uchragani uchun butunlay yo'qoladi.
 
 </details>

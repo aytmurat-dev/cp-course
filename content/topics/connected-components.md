@@ -5,11 +5,13 @@ prerequisites: [dfs]
 
 ## Kirish
 
-Kuchli bo'rondan keyin viloyatdagi ba'zi yo'llarni suv yuvib ketdi. Qolgan yo'llar bo'yicha qishloqlar bir necha guruhga bo'linib qoldi: guruh ichida istalgan qishloqdan istalganiga borsa bo'ladi, guruhlar orasida esa yo'l yo'q. Qutqaruv shtabi bilmoqchi: qishloqlar nechta guruhga ajraldi, berilgan ikki qishloq bir guruhdami va hammasini qayta bog'lash uchun kamida nechta yo'l qurish kerak? "Chuqurlik bo'yicha qidiruv (DFS)" darsidagi DFS bitta uchdan yetib boriladigan uchlarni topardi. Bu darsda uni butun grafga qo'llab, uchlarni shunday guruhlarga ajratishni va har bir so'rovga bir zumda javob berishni o'rganasiz.
+Kuchli bo'rondan keyin viloyatdagi ba'zi yo'llarni suv yuvib ketdi. Qishloqlar bir necha guruhga bo'linib qoldi: guruh ichida borib-kelsa bo'ladi, guruhlar orasida esa yo'l yo'q. Qutqaruv shtabi so'raydi: guruhlar nechta, berilgan ikki qishloq bitta guruhdami?
+
+Bu darsda grafni shunday guruhlarga ajratishni va har bir so'rovga bitta taqqoslash bilan javob berishni o'rganasiz.
 
 ## Muammo
 
-$n$ ta qishloq va $m$ ta ikki tomonlama yo'l — yo'naltirilmagan graf berilgan. Avval qishloqlar nechta guruhga bo'linganini chiqaring. Keyin $q$ ta so'rovga javob bering: $u$ qishloqdan $v$ qishloqqa yo'llar bo'ylab borish mumkinmi?
+$n$ ta qishloq va $m$ ta ikki tomonlama yo'l, ya'ni yo'naltirilmagan graf berilgan. Avval qishloqlar nechta guruhga bo'linganini chiqaring. Keyin $q$ ta so'rovga javob bering: $u$ qishloqdan $v$ qishloqqa yo'llar bo'ylab borish mumkinmi?
 
 - **Kirish:** birinchi qatorda $n$ va $m$; keyingi $m$ ta qatorda $u$ va $v$ — qirra tutashtirgan uchlar; keyin $q$ soni; keyingi $q$ ta qatorda so'rovdagi $u$ va $v$.
 - **Chiqish:** birinchi qatorda guruhlar soni; keyin har bir so'rovga alohida qatorda `YES` yoki `NO`.
@@ -45,49 +47,78 @@ YES
 NO
 ```
 
-Guruhlar: $\{1,4,6\}$, $\{2,7\}$, $\{3\}$, $\{5,8,9\}$. 3-qishloqqa birorta yo'l kelmaydi, lekin u ham alohida guruh. `3 3` so'roviga javob `YES`: qishloqdan o'ziga borish uchun yo'l kerak emas.
+3-qishloqqa birorta yo'l kelmaydi, lekin u ham alohida guruh. `3 3` so'roviga javob `YES`: qishloqdan o'ziga borish uchun yo'l kerak emas.
 
-Sodda usul — har bir so'rovda $u$ dan DFS boshlab, $v$ ko'rilganini tekshirish. Bitta DFS $n+2m$ gacha, ya'ni $5\cdot10^5$ ga yaqin qadam qiladi; $2\cdot10^5$ ta so'rovda bu $10^{11}$. Bir guruh haqidagi so'rovlarda esa aynan bir xil DFS qayta-qayta takrorlanadi.
+Sodda usul — har bir so'rovda $u$ dan "Chuqurlik bo'yicha qidiruv (DFS)" darsidagi DFS ni boshlab, `visited[v]` ni tekshirish. Bitta DFS $n+2m=5\cdot10^5$ gacha qadam qiladi. $2\cdot10^5$ ta so'rovda bu $10^{11}$ qadam — 2 soniyaga sig'maydi.
+
+Vaqt qayerga ketyapti? `4 6` va `1 4` so'rovlarida DFS aynan bir xil uchlarni aylanadi. Bir guruh har safar qaytadan topiladi.
 
 ## G'oya
 
-### Bog'langanlik uchlarni guruhlarga bo'ladi
+### Guruhlarga raqam yozamiz
 
-$u$ dan $v$ ga yo'l bo'lsa, $u$ va $v$ **bog'langan (connected)** deymiz. Bu munosabatning uchta xossasi bor:
+Namunadagi uchlarni 1 dan 9 gacha ko'rib chiqamiz. Raqam olmagan uch uchrasa, undan DFS boshlaymiz va yetib borilgan hamma uchlarga bir xil raqam yozamiz.
 
-- har bir uch o'zi bilan bog'langan — uzunligi 0 bo'lgan yo'l;
-- $u$ va $v$ bog'langan bo'lsa, $v$ va $u$ ham bog'langan: graf yo'naltirilmagan, yo'lni teskari yurish mumkin;
-- $u$–$v$ va $v$–$w$ bog'langan bo'lsa, $u$–$w$ ham bog'langan: ikki yo'lni ulaymiz.
+![Namuna graf: 9 ta uch to'rt guruhga ajralgan — 1, 4, 6; 2, 7; 3; 5, 8, 9. Har bir guruh o'z rangida, ostida raqami yozilgan.](/topics/connected-components/connected-components-guruhlar.svg)
 
-Shu xossalar tufayli uchlar kesishmaydigan guruhlarga bo'linadi: guruh ichida har ikki uch bog'langan, turli guruhlardagi uchlar orasida yo'l yo'q. Bunday guruh **bog'liqlik komponentasi (connected component)** deyiladi. Bitta komponentadan iborat graf **bog'liq graf (connected graph)** deyiladi. Qo'shnisi yo'q uch — bitta uchli komponenta.
+Rasmda har bir guruh o'z rangida, ostida guruh raqami turibdi. Raqamlar shunday paydo bo'ldi:
 
-Endi har bir uchga uning komponentasi raqamini yozib qo'ysak, so'rov bitta taqqoslashga aylanadi: $u$ va $v$ bog'langan $\Leftrightarrow$ `comp[u] == comp[v]`.
+| Uch | DFS yetgan uchlar | Raqam |
+|---|---|---|
+| 1 | 1, 4, 6 | $1$ |
+| 2 | 2, 7 | $2$ |
+| 3 | 3 | $3$ |
+| 5 | 5, 8, 9 | $4$ |
 
-### Har bir komponentaga bitta DFS
+1. 1 da raqam yo'q. DFS 1, 4, 6 ga yetadi, uchalasiga 1 yozamiz.
+2. 2 da raqam yo'q. DFS 2 va 7 ga yetadi, ularga 2 yozamiz.
+3. 3 ning qo'shnisi yo'q. U yolg'iz o'zi 3 raqamini oladi.
+4. 4 da raqam bor, o'tkazib yuboramiz.
+5. 5 dan DFS 8 va 9 ga yetadi, raqam 4. Keyingi 6, 7, 8, 9 da raqam bor.
 
-Raqamlarni DFS bilan qo'yamiz. Uchlarni 1 dan $n$ gacha ko'rib chiqamiz. Joriy $v$ hali raqamlanmagan bo'lsa, u yangi komponentaga tegishli: hisoblagich $k$ ni bittaga oshiramiz va `dfs(v, k)` ni chaqiramiz. U $v$ dan yetib boriladigan barcha uchlarga, ya'ni $v$ ning butun komponentasiga $k$ raqamini yozadi. Raqamlangan uchlar tashqi siklda o'tkazib yuboriladi.
+DFS to'rt marta boshlandi, demak guruhlar 4 ta. `1 7` so'rovida 1 ning raqami 1, 7 niki 2 — `NO`. `9 5` da ikkalasiniki 4 — `YES`.
 
-`comp` massivi DFS darsidagi `visited` vazifasini ham bajaradi: `comp[v] == 0` — "hali ko'rilmagan", musbat qiymat — "ko'rilgan va shu raqamli komponentada". Komponentalar 1 dan $k$ gacha raqamlanadi.
+**Ikki uch orasida yo'l bor-yo'qligini bilish uchun ularning guruh raqamini solishtirish yetadi.**
+
+### Bog'liqlik komponentasi
+
+$u$ dan $v$ ga yo'l bo'lsa, ular **bog'langan (connected)** uchlar deyiladi. Biz topgan guruh — **bog'liqlik komponentasi (connected component)**. Uning ichida har ikki uch bog'langan, tashqaridagi uchlarga esa yo'l yo'q. Bitta komponentadan iborat graf **bog'liq graf (connected graph)** deyiladi.
+
+$v$ ning **komponenta raqamini** `comp[v]` da, komponentalar sonini `k` da saqlaymiz. `comp[v] = 0` — raqam hali yozilmagan.
+
+1. Hamma `comp[v]` ga 0 yozamiz, `k = 0`.
+2. $v$ ni 1 dan $n$ gacha ko'rib chiqamiz. Bu — tashqi sikl.
+3. `comp[v]` hali 0 bo'lsa, `k` ni bittaga oshiramiz va $v$ dan DFS boshlaymiz. U yetgan hamma uchlarga `k` ni yozadi.
+4. $(u,v)$ so'rovida `comp[u]` va `comp[v]` ni solishtiramiz.
 
 > [!NOTE]
-> To'xtang va o'ylang: tashqi siklda DFS $k$ marta ishga tushadi. Demak, vaqt $O(k(n+m))$ bo'ladimi?
+> To'xtang va o'ylang: DFS `k` marta boshlanadi. Demak, ish miqdori bitta DFS dagidan `k` baravar ko'pmi?
 
-Yo'q. Har bir DFS faqat o'z komponentasini aylanadi: undagi uchlarni bir martadan raqamlaydi va ularning ro'yxatlarini bir martadan ko'radi. Barcha DFS'lar birgalikda har bir uchni va har bir ro'yxatni bir marta ko'radi — jami $O(n+m)$, xuddi bitta DFS kabi. Tashqi sikl bunga yana $n$ ta tekshiruv qo'shadi.
+<details>
+<summary>Javobni ko'rish</summary>
+
+Yo'q. Har bir DFS faqat o'z komponentasini aylanadi. Namunada ular 3, 2, 1 va 3 ta uchni ko'rdi, jami 9 ta. Hamma DFS lar birgalikda har bir uchni va uning ro'yxatini bir martadan ko'radi.
+
+</details>
+
+Shuning uchun DFS lar soni qancha bo'lmasin, umumiy ish $O(n+m)$ bo'lib qoladi.
 
 ### Nega bu to'g'ri?
 
-`dfs(v, k)` boshlanganda $v$ raqamlanmagan. U holda $v$ ning komponentasidagi birorta uch ham raqamlanmagan: agar $w$ oldinroq `dfs(r, c)` da raqamlangan bo'lsa, $r$ dan $w$ ga, $w$ dan $v$ ga yo'l bor, demak $v$ ham o'sha DFS da raqamlanardi. DFS darsidagi isbotga ko'ra `dfs(v, k)` aynan $v$ dan yetib boriladigan uchlarni, ya'ni $v$ ning komponentasini raqamlaydi; boshqa komponentalardagi raqamlar unga xalaqit bermaydi, chunki ularga yo'l yo'q.
+DFS $v$ dan yetib boriladigan hamma uchlarni ko'radi. Demak, u $v$ ning butun komponentasiga bitta raqam yozadi. Boshqa komponentaga o'tib ketmaydi, chunki u yerga yo'l yo'q.
 
-Natijada har bir komponenta bitta raqam oladi, turli komponentalar turli raqamlar oladi, $k$ esa komponentalar soniga teng. Demak, `comp[u] == comp[v]` aynan $u$ va $v$ bog'langanda bajariladi.
+Tashqi siklda doim bitta narsa to'g'ri: **har bir komponenta yo to'liq raqamlangan, yo unda birorta ham raqam yo'q.** 4 ga kelganimizda 1, 4, 6 ning hammasida raqam bor edi. Shuning uchun bitta komponenta ikki marta sanalmaydi.
 
 ## Amalga oshirish
+
+`dfs` — oldingi darsdagi funksiyaning o'zi. Faqat bo'r belgisi o'rniga raqam yozamiz: `comp` massivi `visited` ishini ham bajaradi.
 
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
 
 vector<vector<int>> adj;
-vector<int> comp;  // comp[v] — v ning komponenta raqami, 0 — hali belgilanmagan
+vector<int> comp;  // comp[v] — v ning komponenta raqami, 0 — hali yo'q
 
 void dfs(int v, int c) {
     comp[v] = c;
@@ -131,95 +162,98 @@ int main() {
 }
 ```
 
-- Uchlar 1-indeksli, `comp` uzunligi $n+1$. 0 — "raqamlanmagan" belgisi; komponentalar 1 dan raqamlangani uchun u hech qachon haqiqiy raqam bo'lmaydi.
-- `dfs` — DFS darsidagi funksiyaning o'zi, faqat `visited[v] = 1` o'rniga `comp[v] = c` yoziladi. Chuqurlik $n\le10^5$ da o'sha darsdagi o'lchov bo'yicha 5 MB stek yetadi.
-- Komponentalar eng kichik uchi bo'yicha tartiblanadi: 1-komponentada 1-uch bor, keyingisi birinchi raqamlanmagan uchdan boshlanadi va hokazo.
-- Barcha so'rovlarga graf to'liq raqamlangandan keyin javob beriladi; har biri $O(1)$.
+- Komponentalar 1 dan raqamlanadi, shuning uchun 0 hech qachon haqiqiy raqam bo'lmaydi.
+- `k++` `dfs` dan **oldin** turadi: birinchi komponenta 1 raqamini oladi.
+- So'rovlarga faqat hamma uchlar raqamlangandan keyin javob beramiz.
+- Rekursiya chuqurligi $n\le10^5$ gacha: DFS darsidagi o'lchov bo'yicha 5 MB stek yetadi.
 
 ## Misol
 
-Ro'yxatlar: `adj[1] = {4, 6}`, `adj[4] = {1, 6}`, `adj[6] = {4, 1}`, `adj[2] = {7}`, `adj[5] = {8}`, `adj[8] = {5, 9}`; 3-uchning ro'yxati bo'sh. Tashqi siklni kuzatamiz:
+$n=5$, $m=3$, qirralar `4 2`, `5 5`, `2 3`. 1-uchga qirra kelmaydi, `5 5` esa sirtmoq. Tashqi siklni kuzatamiz. "Oldin" — $v$ ga kelgan paytdagi `comp[v]`:
 
-| $v$ | Siklga kelgandagi `comp[v]` | Amal | Raqamlangan uchlar (DFS tartibida) | $k$ |
-|---|---|---|---|---|
-| 1 | 0 | `dfs(1, 1)` | 1, 4, 6 | 1 |
-| 2 | 0 | `dfs(2, 2)` | 2, 7 | 2 |
-| 3 | 0 | `dfs(3, 3)` | 3 | 3 |
-| 4 | 1 | o'tkazib yuboriladi | — | 3 |
-| 5 | 0 | `dfs(5, 4)` | 5, 8, 9 | 4 |
-| 6, 7, 8, 9 | 1, 2, 4, 4 | o'tkazib yuboriladi | — | 4 |
-
-1–4–6 uchburchagida DFS 6 ga yetganda 1 allaqachon raqamlangan bo'ladi: yopiq yo'l DFS ni chalg'itmaydi. Yakuniy massiv:
-
-| $v$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
-|---|---|---|---|---|---|---|---|---|---|
-| `comp[v]` | 1 | 2 | 3 | 1 | 4 | 1 | 2 | 4 | 4 |
-
-So'rovlar faqat shu jadvaldan o'qiladi:
-
-| So'rov | `comp[u]` | `comp[v]` | Javob |
+| `v` | Oldin | `k` | Harakat |
 |---|---|---|---|
-| `4 6` | 1 | 1 | `YES` |
-| `1 7` | 1 | 2 | `NO` |
-| `9 5` | 4 | 4 | `YES` |
-| `3 3` | 3 | 3 | `YES` |
-| `2 8` | 2 | 4 | `NO` |
+| 1 | 0 | 1 | `dfs(1, 1)` |
+| 2 | 0 | 2 | `dfs(2, 2)` |
+| 3 | 2 | 2 | o'tamiz |
+| 4 | ? | ? | ? |
+| 5 | ? | ? | ? |
+
+`dfs(1, 1)` faqat 1 ni raqamlaydi. `dfs(2, 2)` 2 dan 4 ga va 3 ga yetadi, uchalasiga 2 yozadi.
+
+Oxirgi ikki qatorni o'zingiz to'ldiring. Sirtmoq `dfs` ga xalaqit beradimi? `3 4` va `5 1` so'rovlariga javob qanday?
+
+<details>
+<summary>Tekshirish</summary>
+
+| `v` | Oldin | `k` | Harakat |
+|---|---|---|---|
+| 4 | 2 | 2 | o'tamiz |
+| 5 | 0 | 3 | `dfs(5, 3)` |
+
+`dfs(5, 3)` qo'shni sifatida 5 ning o'zini ko'radi, lekin `comp[5]` endi 3, shuning uchun qayta kirmaydi. Komponentalar 3 ta. `3 4`: $2=2$ — `YES`. `5 1`: $3\ne1$ — `NO`.
+
+</details>
 
 ## Murakkablik
 
-Raqamlash $O(n+m)$, har bir so'rov $O(1)$. Umumiy vaqt **$O(n+m+q)$**: eng katta chegarada taxminan $10^5+4\cdot10^5+2\cdot10^5=7\cdot10^5$ qadam — sodda usuldagi $10^{11}$ o'rniga. Bu "Prefiks yig'indi" darsidagi oldindan hisoblash g'oyasining o'zi: bir marta ishlab, keyin har bir so'rovga tayyor jadvaldan javob beramiz.
+Tashqi sikl $n$ ta tekshiruv qiladi, hamma DFS lar birgalikda $n+2m$ qadamdan oshmaydi. Har bir so'rov — bitta taqqoslash. Umumiy vaqt **$O(n+m+q)$**. Eng katta cheklovda bu $8\cdot10^5$ ga yaqin qadam, sodda usulda $10^{11}$ edi.
 
-Xotira **$O(n+m)$**: ro'yxatlarda $4\cdot10^5$ ta `int` (1,6 MB), `comp` 0,4 MB, bunga rekursiya steki qo'shiladi.
+Bu "Prefiks yig'indi" darsidagi oldindan hisoblash g'oyasi: bir marta tayyorlaymiz, keyin har bir so'rov arzon.
+
+Xotira **$O(n+m)$**: `adj`, `comp` va rekursiya steki.
 
 ## Variantlar
 
-Bu bo'limdagi kodlar to'liq dastur emas, parchalar. `n`, `adj`, `comp`, `dfs` asosiy dasturdagidek, panjarada esa `h`, `w`, `grid`, `dx`, `dy` va `h x w` o'lchamli, nollar bilan to'ldirilgan `seen` tayyor deb hisoblaymiz.
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. `n`, `adj`, `comp`, `k`, `dfs` asosiy dasturdagidek. Panjarada `h`, `w`, `grid`, `dx`, `dy` va nollar bilan to'ldirilgan `seen` tayyor.
 
 ### Komponentalar o'lchami
 
-Raqamlash tugagach, har bir komponentadagi uchlar sonini chastota massivi bilan sanaymiz. Masalan, $u\ne v$ bo'lgan nechta $\{u,v\}$ juftlik bog'langan? $a$ ta uchli komponenta $a(a-1)/2$ ta juftlik beradi:
+"Nechta $\{u,v\}$ juftlik ($u\ne v$) orasida yo'l bor?"
+
+Raqamlash — bu yerda birinchi qadam. Keyin har bir raqam necha marta uchrashini chastota massivi bilan sanaymiz. $a$ ta uchli komponenta $a(a-1)/2$ ta juftlik beradi:
 
 ```cpp
-vector<int> sz(k + 1, 0);
+vector<int> sz(k + 1, 0);  // sz[c] — c-komponentadagi uchlar soni
 for (int v = 1; v <= n; v++) sz[comp[v]]++;
-long long pairs = 0;  // bog'langan juftliklar {u, v}, u != v
+long long pairs = 0;
 for (int c = 1; c <= k; c++) pairs += (long long)sz[c] * (sz[c] - 1) / 2;
 ```
 
-Namunada o'lchamlar 3, 2, 1, 3, juftliklar $3+1+0+3=7$. Graf bitta zanjir bo'lsa, $n=10^5$ da javob $4\,999\,950\,000$ — `int` ga sig'maydi, shuning uchun `long long` va ko'paytirishdan oldin `(long long)`. Eng katta komponentani topish uchun `sz` ning maksimumini olish yetarli.
+Namunada o'lchamlar 3, 2, 1, 3, javob $3+1+0+3=7$. Eng katta guruh so'ralsa, `sz` ning maksimumi olinadi.
 
 ### Grafni bog'liq qilish: kamida $k-1$ ta yangi qirra
 
-Bitta yangi qirra ko'pi bilan ikkita komponentani birlashtiradi, ya'ni komponentalar sonini ko'pi bilan bittaga kamaytiradi. $k$ tadan bittaga tushish uchun kamida $k-1$ ta qirra kerak. Shuncha qirra yetadi ham: har bir komponentadan bitta **vakil (representative)** uch olib, qo'shni vakillarni tutashtiramiz.
+"Hamma qishloqlar bog'lanishi uchun kamida nechta yo'l qurish kerak? Ularni chiqaring."
+
+Bitta yangi qirra ko'pi bilan ikkita komponentani birlashtiradi. Demak, $k$ tadan bittaga tushish uchun kamida $k-1$ ta qirra kerak. Shunchasi yetadi ham: har bir komponentadan bitta uch — **vakil (representative)** olamiz va vakillarni ketma-ket tutashtiramiz.
 
 ```cpp
-vector<int> rep;  // rep[i] — (i+1)-komponentadan bitta uch
-for (int v = 1; v <= n; v++) {
+vector<int> rep;  // har bir komponentaning vakili
+for (int v = 1; v <= n; v++)
     if (comp[v] == 0) {
         k++;
-        rep.push_back(v);  // DFS boshlangan uch — komponenta vakili
+        rep.push_back(v);  // DFS boshlangan uch
         dfs(v, k);
     }
-}
 cout << k - 1 << '\n';
 for (int i = 0; i + 1 < k; i++) cout << rep[i] << ' ' << rep[i + 1] << '\n';
 ```
 
-Bu asosiy koddagi tashqi siklning o'rnini egallaydi (`k = 0` dan boshlanadi). Namunada vakillar 1, 2, 3, 5 bo'lib, `1 2`, `2 3`, `3 5` qirralari chiqadi. Yangi qirralar faqat turli komponentalarni tutashtiradi, $k-1$ ta birlashtirishdan keyin esa bitta komponenta qoladi.
+Bu parcha asosiy dasturdagi tashqi sikl o'rniga turadi. Namunada vakillar 1, 2, 3, 5, yangi qirralar `1 2`, `2 3`, `3 5`.
 
 ### Panjaradagi orollar
 
-`h` ta qator va `w` ta ustunli xaritada `#` — quruqlik, `.` — suv. Yon tomoni (yuqori, past, chap, o'ng) bilan tutashgan quruqlik kataklari bitta orolni tashkil qiladi. Orollar sonini va eng katta orol yuzini toping. Bu — panjaradagi bog'liqlik komponentalari. $1000\times1000$ panjarada rekursiya chuqurligi $10^6$ ga yetishi mumkinligini DFS darsida ko'rdik, shuning uchun o'z stekimizdan foydalanamiz.
+"Xaritada `#` — quruqlik, `.` — suv. Yon tomoni bilan tutashgan quruqliklar bitta orol. Orollar soni va eng katta orol yuzini toping."
 
-> [!TIP]
-> Komponentani raqamlashda kataklarni qaysi tartibda aylanish muhim emas: muhimi — har bir katak bir marta belgilanib, qo'shnilari ko'rib chiqilsin. Shuning uchun stekdan olingan katakning barcha yangi qo'shnilarini darhol belgilab, stekka qo'yadigan sodda kod ham to'g'ri ishlaydi.
+Orol — panjaradagi komponenta. $1000\times1000$ panjarada rekursiya juda chuqur ketishi mumkin, shuning uchun o'z stekimizni olamiz. Aylanish tartibi muhim emas, shu sabab `idx` ham kerak emas: katakning hamma yangi qo'shnilarini birdaniga stekka qo'yamiz.
 
 ```cpp
 int islands = 0, best = 0;
-for (int i = 0; i < h; i++) {
+for (int i = 0; i < h; i++)
     for (int j = 0; j < w; j++) {
         if (grid[i][j] != '#' || seen[i][j]) continue;
-        islands++;  // yangi orol topildi
+        islands++;  // yangi orol
         int size = 0;
         vector<pair<int, int>> st = {{i, j}};
         seen[i][j] = 1;
@@ -237,67 +271,74 @@ for (int i = 0; i < h; i++) {
         }
         best = max(best, size);
     }
-}
 ```
 
-`##..#`, `#..##`, `..#.#`, `##.##` xaritasida 4 ta orol bor, eng kattasining yuzi 6 (o'ng tomondagi orol). Markazdagi yolg'iz `#` qo'shni orollarga faqat burchagi bilan tegib turadi, shuning uchun alohida orol. Har bir katak stekka bir marta tushadi: vaqt $O(hw)$, $1000\times1000$ to'liq quruqlikda ham bir zumda ishlaydi.
+> [!TIP]
+> Ba'zi masalalarda burchagi bilan tekkan kataklar ham qo'shni hisoblanadi. Unda `dx` va `dy` da 8 ta yo'nalish bo'ladi. `#.` va `.#` qatorli xaritada 4 yo'nalishda 2 ta, 8 yo'nalishda 1 ta orol bor.
 
 ## Ko'p uchraydigan xatolar
 
-### Faqat qirralardagi uchlardan boshlash
+### Faqat 1-uchdan DFS boshlash
 
-Ba'zan DFS faqat `1` dan yoki faqat qirralarda uchragan uchlardan boshlanadi. Shunda qo'shnisi yo'q uchlar komponenta sifatida sanalmaydi: namunada 3-uch tushib qolib, 4 o'rniga 3 chiqadi. Tashqi sikl barcha $n$ ta uchni ko'rishi shart; $m=0$ bo'lsa, javob $n$.
+Tashqi sikl o'rniga faqat `dfs(1, 1)` yozilsa, qolgan komponentalar 0 bo'lib qoladi. Qarshi misol: $n=3$, qirralar yo'q, so'rov `2 3`. $0=0$ bo'lgani uchun `NO` o'rniga `YES` chiqadi. Tuzatish: hamma uchlarni ko'radigan tashqi sikl.
 
 ### Komponentalarni 0 dan raqamlash
 
-`dfs(v, k)` ni `k++` dan oldin chaqirsangiz, birinchi komponenta 0 raqamini oladi — bu "raqamlanmagan" belgisining o'zi. Namunada `dfs(1, 0)` 1-uchni "belgilamaydi", keyin 4 dan yana 1 ga kiradi va rekursiya cheksiz davom etib, stek to'lib ketadi. Belgi qiymat haqiqiy raqamlardan farq qilishi kerak.
+`dfs(v, k)` ni `k++` dan oldin chaqirsangiz, birinchi komponenta 0 raqamini oladi. Bu esa "raqam yo'q" belgisi. Qarshi misol: $n=2$, qirra `1 2`. DFS 1 va 2 orasida cheksiz yuradi va stek to'lib, dastur yiqiladi. Tuzatish: avval `k++`.
 
 ### Yo'naltirilgan grafga qo'llash
 
-Bog'langanlikning ikkinchi xossasi — simmetriya — faqat yo'naltirilmagan grafda bajariladi. $1\to2$ qirrasida 1 dan 2 ga borsa bo'ladi, 2 dan 1 ga esa yo'q, shuning uchun bir tomonlama yo'llarda `comp[u] == comp[v]` "u dan v ga borsa bo'ladi" degani emas. Shartda yo'llar yo'nalishini doim tekshiring.
-
-### Diagonal qo'shnilarni aralashtirish
-
-Ba'zi masalalarda kataklar burchagi bilan tegsa ham bitta orol hisoblanadi (8 ta qo'shni). Unda `dx`, `dy` massivlari 8 ta yo'nalishdan iborat bo'ladi va yuqoridagi xaritada orollar soni 4 emas, 2 ga teng chiqadi. Shartdagi "qo'shni" ta'rifini kod yozishdan oldin aniqlang.
-
 > [!WARNING]
-> Qirralar so'rovlar orasida qo'shilib boradigan masalalarda `comp` eskiradi: yangi qirra ikki komponentani birlashtirsa, raqamlarni qayta yozish kerak. Har safar DFS ni qaytadan yurgizish $O(q(n+m))$ oladi. Bunday masalalar uchun kursning keyingi qismida maxsus ma'lumot tuzilmasini o'rganamiz.
+> Bir tomonlama yo'llarda $u$ dan $v$ ga borish mumkin bo'lib, qaytish mumkin bo'lmasligi mumkin. Shuning uchun `comp` noto'g'ri javob beradi. Qarshi misol: $n=2$, yagona yo'l $2\to1$, so'rov `2 1`. DFS avval 1 ni yolg'iz raqamlaydi, keyin 2 yangi raqam oladi. `YES` o'rniga `NO` chiqadi. Tuzatish: kod yozishdan oldin shartda yo'llar ikki tomonlama ekanini tekshiring.
 
 ## Xulosa
 
-- Bog'langanlik uchlarni kesishmaydigan guruhlarga — bog'liqlik komponentalariga — ajratadi; qo'shnisi yo'q uch ham komponenta.
-- Tashqi sikl $v=1..n$: `comp[v] == 0` bo'lsa, `k++` va `dfs(v, k)`. Natijada $k$ — komponentalar soni.
-- $u$ va $v$ bog'langan $\Leftrightarrow$ `comp[u] == comp[v]`; har bir so'rov $O(1)$, umumiy vaqt $O(n+m+q)$.
-- Grafni bog'liq qilish uchun kamida va aynan $k-1$ ta yangi qirra kerak: vakillarni zanjir qilib tutashtiramiz.
-- Panjarada komponenta — orol; katta panjarada o'z stekimiz bilan aylanamiz.
+- Bog'liqlik komponentasi — o'zaro bog'langan uchlar guruhi, qo'shnisi yo'q uch ham komponenta.
+- Tashqi sikl raqamsiz har bir uchdan DFS boshlaydi, DFS lar soni `k` — komponentalar soni.
+- $u$ va $v$ orasida yo'l bor-yo'qligini `comp[u] == comp[v]` aytadi, har bir so'rov $O(1)$.
+- Grafni bog'liq qilish uchun kamida $k-1$ ta yangi qirra kerak.
 
-**Qachon kerak?** "Nechta guruh?", "bog'langanmi?", "eng katta guruh", "kamida nechta yo'l qurish kerak?", "nechta orol?" kabi savollarda. Keyingi darsda grafni boshqacha tartibda — qatlamma-qatlam aylanib chiqib, eng qisqa yo'llarni topamiz.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "nechta guruh?", "ikkisi bir guruhdami?" | raqamlab chiqish, `comp` |
+| "eng katta guruh", "nechta juftlik bog'langan" | raqamlash, keyin o'lchamlar `sz` |
+| "hammasini bog'lash uchun kamida nechta yo'l" | $k-1$ |
+| xarita, orollar, ko'llar, xonalar | panjaradagi komponentalar |
+| $n,q\le2\cdot10^5$, sodda usul har bir so'rovda DFS qiladi | bitta raqamlash, keyin taqqoslash |
+
+**Ishlamaydi:** so'rovlar orasida yangi yo'llar qurilsa. Bitta qirra ikki komponentani birlashtiradi va `comp` eskiradi. Buning uchun "Kesishmaydigan to'plamlar (DSU)" darsidagi tuzilma kerak.
+
+**Adashtirmang:** savol bitta $s$ uch haqida bo'lsa, oldingi darsdagi bitta DFS yetadi. Tashqi sikl hamma guruhlar kerak bo'lganda yoziladi.
+
+Keyingi darsda grafni qatlamma-qatlam aylanib, eng qisqa yo'llarni topamiz.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
-| Bog'langan uchlar | Connected vertices | Orasida yo'l mavjud bo'lgan ikki uch. |
-| Bog'liqlik komponentasi | Connected component | O'zaro bog'langan uchlarning maksimal guruhi. |
+| Bog'langan uchlar | Connected vertices | Orasida yo'l bor ikki uch. |
+| Bog'liqlik komponentasi | Connected component | O'zaro bog'langan uchlar guruhi, undan tashqariga yo'l yo'q. |
 | Bog'liq graf | Connected graph | Bitta komponentadan iborat graf. |
-| Komponenta raqami | Component id | `comp[v]` — $v$ tegishli komponentaning 1 dan $k$ gacha raqami. |
+| Komponenta raqami | Component id | `comp[v]` — $v$ turgan komponentaning 1 dan $k$ gacha raqami. |
 | Vakil | Representative | Komponentadan tanlab olingan bitta uch. |
 
 ### O'zingizni tekshiring
 
-1. Namunaga `3 9` qirrasi qo'shilsa, nechta komponenta bo'ladi? `comp[5]` nechaga teng bo'ladi?
-2. $n=10^5$, $m=0$. Komponentalar soni nechta? Grafni bog'liq qilish uchun kamida nechta qirra kerak?
-3. Namunadagi graf uchun bog'langan $\{u,v\}$ juftliklar ($u\ne v$) soni 7 ekanini tekshiring. Barcha 9 ta uch bitta komponentada bo'lsa-chi?
-4. Orollar misolidagi xaritada kataklar 8 ta yo'nalishda qo'shni hisoblansa, nechta orol bo'ladi va eng kattasining yuzi qancha?
-5. Asosiy kodda tashqi sikl o'rniga faqat `k = 1; dfs(1, 1);` yozilsa, namunada nima chiqadi? Qaysi javob noto'g'ri bo'ladi?
+1. Qo'lda bajaring: namunaga `3 9` qirrasi qo'shilsa, nechta komponenta bo'ladi? `comp[5]` nechaga teng?
+2. $n=10^5$, $m=0$. Komponentalar nechta va grafni bog'liq qilish uchun kamida nechta qirra kerak?
+3. Bu yerda shu usul ishlaydimi? "Har kuni yangi yo'l quriladi, kechqurun $u$ va $v$ bog'langanmi deb so'raladi." Yo'llar umuman o'zgarmasa-chi?
+4. Xato qayerda? `for (int v = 1; v <= n; v++) { k++; if (comp[v] == 0) dfs(v, k); }`
+5. Namunadagi 9 ta uch bitta komponentada bo'lsa, nechta juftlik bog'langan bo'lardi?
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. 3 ta: $\{1,4,6\}$, $\{2,7\}$, $\{3,5,8,9\}$. `dfs(3, 3)` 3, 9, 8, 5 ni raqamlaydi, shuning uchun `comp[5] = 3`.
-2. $10^5$ ta komponenta — har bir uch alohida. Kamida $10^5-1=99\,999$ ta qirra.
-3. $\{1,4,6\}$: 3 ta, $\{2,7\}$: 1 ta, $\{3\}$: 0 ta, $\{5,8,9\}$: 3 ta — jami 7. Bitta komponentada $9\cdot8/2=36$ ta.
-4. 2 ta orol. Markazdagi katak diagonal bo'yicha o'ng tomondagi orolga ham, pastki chapdagi ikki katakka ham tegadi va ularni bitta orolga birlashtiradi: $6+1+2=9$. Chap yuqoridagi 3 katakli orol alohida qoladi.
-5. `1`, `YES`, `NO`, `YES`, `YES`, `YES`. Faqat 1, 4, 6 raqamlanadi, qolganlarida `comp` 0. Komponentalar soni 4 o'rniga 1, oxirgi `2 8` so'rovida esa $0=0$ bo'lgani uchun noto'g'ri `YES` chiqadi; `9 5` ga `YES` tasodifan to'g'ri.
+1. 3 ta: 1, 4, 6; 2, 7; 3, 5, 8, 9. Oxirgisiga DFS 3 dan boshlanadi, shuning uchun `comp[5] = 3`.
+2. $10^5$ ta komponenta, kamida $99\,999$ ta qirra.
+3. Birinchisiga yo'q: har bir yangi yo'ldan keyin `comp` eskirishi mumkin. Ikkinchisiga ha.
+4. `k` har bir uchda oshadi va doim $n$ ga teng chiqadi. Namunada 4 o'rniga 9. `k++` `if` ichida bo'lishi kerak.
+5. $9\cdot8/2=36$ ta.
 
 </details>

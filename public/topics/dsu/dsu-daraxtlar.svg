@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" width="480" height="280" font-family="ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17">
+  <style>
+    .fon { fill: #0e0e14; stroke: #262632; }
+    .qirra { stroke: #6b6b7c; stroke-width: 2; }
+    .uch circle { fill: #1b1b24; stroke: #9a9aab; stroke-width: 2; }
+    .uch text { fill: #ececf1; font-weight: 700; text-anchor: middle; }
+    .qirra { marker-end: url(#s); }
+    .qirra.yol { stroke: #60a5fa; stroke-width: 3.5; marker-end: url(#k); }
+    .uch.ildiz circle { stroke: #34d399; stroke-width: 3; }
+    .yorliq { fill: #9a9aab; font-size: 15px; text-anchor: middle; }
+    .bol { stroke: #262632; stroke-width: 2; }
+  </style>
+  <defs><marker id="s" markerUnits="userSpaceOnUse" markerWidth="32" markerHeight="12" viewBox="0 0 32 12" refX="32" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 z" fill="#6b6b7c"/></marker><marker id="k" markerUnits="userSpaceOnUse" markerWidth="32" markerHeight="12" viewBox="0 0 32 12" refX="32" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 z" fill="#60a5fa"/></marker></defs>
+  <rect class="fon" x="0.5" y="0.5" width="479" height="279" rx="10"/>
+  <line class="qirra" x1="70" y1="150" x2="130" y2="60"/>
+  <line class="qirra" x1="190" y1="150" x2="130" y2="60"/>
+  <line class="qirra" x1="190" y1="240" x2="190" y2="150"/>
+  <line class="qirra" x1="310" y1="150" x2="310" y2="60"/>
+  <g class="uch ildiz"><circle cx="130" cy="60" r="20"/><text x="130" y="60" dy=".35em">1</text></g>
+  <g class="uch"><circle cx="70" cy="150" r="20"/><text x="70" y="150" dy=".35em">2</text></g>
+  <g class="uch"><circle cx="190" cy="150" r="20"/><text x="190" y="150" dy=".35em">3</text></g>
+  <g class="uch"><circle cx="190" cy="240" r="20"/><text x="190" y="240" dy=".35em">4</text></g>
+  <g class="uch ildiz"><circle cx="310" cy="60" r="20"/><text x="310" y="60" dy=".35em">5</text></g>
+  <g class="uch"><circle cx="310" cy="150" r="20"/><text x="310" y="150" dy=".35em">6</text></g>
+  <g class="uch ildiz"><circle cx="410" cy="60" r="20"/><text x="410" y="60" dy=".35em">7</text></g>
+</svg>

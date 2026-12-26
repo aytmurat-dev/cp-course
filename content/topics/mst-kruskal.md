@@ -5,14 +5,16 @@ prerequisites: [dsu, greedy]
 
 ## Kirish
 
-Tuman hokimligi 6 ta qishloqni optik tolali internet bilan ulamoqchi. Muhandislar qaysi qishloqlar orasida kabel tortish mumkinligini va har birining narxini hisoblab chiqdi. Signal istalgan qishloq orqali o'tadi, shuning uchun har bir juftlikni to'g'ridan-to'g'ri ulash shart emas — hamma qishloq bitta tarmoqqa birlashsa yetarli. Qaysi kabellarni tortsak, umumiy narx eng kam bo'ladi? Bu darsda shunday masalalarni ochko'z (greedy) algoritm va oldingi darsdagi DSU yordamida $O(m\log m)$ da yechishni hamda bu greedy nega to'g'ri ekanini isbotlashni o'rganasiz.
+Tuman 6 ta qishloqqa internet kabeli tortmoqchi. Muhandislar qaysi qishloqlar orasida kabel tortish mumkinligini va har birining narxini hisoblab chiqdi. Signal qishloqdan qishloqqa o'tib boraveradi, shuning uchun hamma juftlikni ulash shart emas.
+
+Bu darsda eng arzon narxda hamma uchlarni bitta tarmoqqa bog'laydigan qirralarni tanlashni o'rganasiz.
 
 ## Muammo
 
-$n$ ta qishloq va kabel tortish mumkin bo'lgan $m$ ta juftlik — yo'naltirilmagan vaznli graf berilgan: har bir qirra $u$ va $v$ ni tutashtiradi, uning narxi (vazni) $w$. Shunday qirralarni tanlangki, ular bo'ylab istalgan qishloqdan istalganiga borish mumkin bo'lsin va tanlangan vaznlar yig'indisi eng kichik bo'lsin. Buning iloji bo'lmasa, `IMPOSSIBLE` chiqaring.
+$n$ ta qishloq va kabel tortish mumkin bo'lgan $m$ ta juftlik berilgan. Bu — yo'naltirilmagan vaznli graf: $u$–$v$ qirrasining narxi $w$. Shunday qirralarni tanlangki, ular bo'ylab istalgan qishloqdan istalganiga borsa bo'lsin va narxlar yig'indisi eng kichik bo'lsin.
 
 - **Kirish:** birinchi qatorda $n$ va $m$; keyingi $m$ ta qatorda $u$, $v$, $w$.
-- **Chiqish:** eng kichik umumiy narx yoki `IMPOSSIBLE`.
+- **Chiqish:** eng kichik umumiy narx. Hamma qishloqni bog'lab bo'lmasa, `IMPOSSIBLE`.
 - **Cheklovlar:** $1\le n\le2\cdot10^5$, $0\le m\le2\cdot10^5$, $1\le u,v\le n$, $1\le w\le10^9$. Sirtmoq va karrali qirralar bo'lishi mumkin.
 - Vaqt chegarasi: 1 soniya. Xotira chegarasi: 256 MB.
 
@@ -37,51 +39,91 @@ Chiqish:
 13
 ```
 
-1–3, 2–3, 4–5, 5–6 va 2–4 qirralari tanlanadi: $1+2+2+3+5=13$. Masalan, 1–2 qirrasi (narxi 4) kerak emas: 1 va 2 allaqachon 3 orqali ulangan.
+1–3, 2–3, 4–5, 5–6 va 2–4 qirralari tanlanadi: $1+2+2+3+5=13$.
 
-Tanlangan qirralar ichida sikl ("Ikki bo'lakli graf tekshiruvi" darsidagi yopiq yo'l) bo'lsa, undagi istalgan qirrani olib tashlash mumkin: uning uchlari siklning qolgan qismi orqali baribir bog'langan, narx esa kamayadi ($w\ge1$). Demak, eng arzon javob siklsiz. Bog'liq va siklsiz graf **daraxt (tree)** deyiladi. Grafning barcha uchlarini bog'laydigan daraxt **ostov daraxt (spanning tree)**, vaznlar yig'indisi eng kichigi esa **minimal ostov daraxt (minimum spanning tree, MST)** deyiladi. Masala — aynan MST ni topish.
+Nechta qirra kerak? "Kesishmaydigan to'plamlar (DSU)" darsida ko'rdik: bitta qirra guruhlar sonini ko'pi bilan 1 ga kamaytiradi. $n$ ta guruhdan bittaga tushish uchun kamida $n-1$ ta qirra kerak.
 
-$n$ ta uchli daraxtda doim $n-1$ ta qirra bor. "Kesishmaydigan to'plamlar (DSU)" darsida ko'rganimizdek, sikl yopmaydigan har bir qirra guruhlar sonini 1 ga kamaytiradi, $n$ ta guruhdan bittaga tushish uchun esa aynan $n-1$ ta shunday qirra kerak. Sodda usul — $m$ ta qirradan $n-1$ tasini barcha usullarda tanlab, bog'liqlikni tekshirish. Atigi $n=10$, $m=30$ da ham bu $C_{30}^{9}=14\,307\,150$ ta to'plam, $n=20$, $m=40$ da esa $C_{40}^{19}\approx1{,}3\cdot10^{11}$ — "Brute force va Big-O" darsidagi baho bo'yicha bu umuman vaqtga sig'maydi.
+Sodda usul — $m$ ta qirradan $n-1$ tasini barcha usullarda tanlab, graf bog'liqligini tekshirish. $n=10$, $m=30$ dayoq bu $C_{30}^{9}=14\,307\,150$ ta to'plam. $n=20$, $m=40$ da esa taxminan $1{,}3\cdot10^{11}$ ta — vaqtga sig'maydi.
+
+Vaqt qayerga ketyapti? Sodda usul narxlarga qaramaydi: 1 so'mlik kabelni ham, 10 so'mlikni ham bir xil sinaydi.
 
 ## G'oya
 
-### Eng arzon qirradan boshlaymiz
+### Eng arzon kabeldan boshlaymiz
 
-Namunada eng arzon kabel 1–3 (narxi 1) — uni olmaslik uchun hech qanday sabab yo'q. Keyingilari 2–3 (2), 4–5 (2) va 5–6 (3): har biri hali bog'lanmagan qishloqlarni ulaydi. Navbatdagi 1–2 (4) esa 1 va 2 allaqachon bog'langani uchun faqat sikl yopadi — uni tashlaymiz. 2–4 (5) ikki guruhni birlashtiradi va endi hamma qishloq bog'langan.
+Qirralarni narxi bo'yicha saralaymiz va arzonidan boshlab ko'ramiz. Qirra foydali bo'lsa, olamiz, foydasiz bo'lsa, tashlaymiz.
 
-Bu **Kruskal algoritmi (Kruskal's algorithm)**:
+| № | Qirra | $w$ | Qaror |
+|---|---|---|---|
+| 1 | $1$–$3$ | $1$ | olamiz |
+| 2 | $2$–$3$ | $2$ | olamiz |
+| 3 | $4$–$5$ | $2$ | olamiz |
+| 4 | $5$–$6$ | $3$ | olamiz |
+| 5 | $1$–$2$ | $4$ | tashlaymiz |
+| 6 | $2$–$4$ | $5$ | olamiz |
 
-1. Qirralarni vazn bo'yicha o'sish tartibida saralaymiz.
-2. Qirralarni shu tartibda ko'ramiz: uchlari turli guruhda bo'lsa, qirrani olamiz va guruhlarni birlashtiramiz; aks holda tashlaymiz.
-3. Oxirida $n-1$ ta qirra olingan bo'lsa, ular — MST. Kamroq bo'lsa, graf bog'liq emas.
+1. 1 va 3 bog'landi.
+2. 2 ham qo'shildi: guruh $\{1,2,3\}$.
+3. 4 va 5 alohida guruh bo'ldi.
+4. 6 unga qo'shildi: guruh $\{4,5,6\}$.
+5. 1 va 2 allaqachon 3 orqali bog'langan. Bu kabelga pul to'lash behuda.
+6. 2–4 ikki guruhni birlashtiradi. Endi hamma qishloq bog'langan.
 
-"Turli guruhdami?" va "birlashtir" — oldingi darsdagi DSU ning o'zi: `unite(u, v)` `true` qaytarsa, qirrani olamiz. Bu greedy algoritm: har qadamda hozir eng arzon bo'lgan foydali qirrani oladi va qaroriga qaytmaydi. "Greedy algoritmlar" darsida ko'rganimizdek, bunday algoritmga isbotsiz ishonib bo'lmaydi — isbotni hozir quramiz.
+Qolgan 4–6, 3–4 va 3–5 qirralari ham bitta guruh ichida, ularni tashlaymiz.
 
-### Kesim xossasi
+![Namuna graf: 6 ta uch, 9 ta vaznli qirra. 1–3, 2–3, 4–5, 5–6 va 2–4 tanlangan, qolgan to'rttasi tashlangan.](/topics/mst-kruskal/mst-kruskal-graf.svg)
 
-Uchlarni ikki bo'sh bo'lmagan qismga — $S$ va qolgan uchlarga ajratish **kesim (cut)** deyiladi. Uchlari turli qismlarda yotgan qirra kesimni **kesib o'tadi (crosses the cut)**. Masalan, $S=\{1,2,3\}$ kesimini 2–4 (5), 3–4 (8) va 3–5 (10) qirralari kesib o'tadi.
+Yashil qalin chiziqlar — olingan qirralar, qizil uzuq chiziqlar — tashlanganlari, sariq sonlar — narxlar. Yig'indi $1+2+2+3+5=13$.
 
-**Kesim xossasi (cut property).** $F$ qirralar to'plami biror MST ning qismi bo'lsin va $F$ ning hech bir qirrasi kesimni kesib o'tmasin. Kesimni kesib o'tuvchi qirralar ichida vazni eng kichigi $e=u$–$v$ bo'lsa ($u\in S$, $v\notin S$), $F\cup\{e\}$ ham biror MST ning qismi.
+**Qirrani olish kerakmi — bitta savol hal qiladi: uning uchlari hozir turli guruhdami?**
 
-Isbot "Greedy algoritmlar" darsidagi almashtirish usuli bilan. $F\subseteq T$, $T$ — MST. $e\in T$ bo'lsa, gap yo'q. Aks holda $T$ da $u$ dan $v$ ga yagona yo'l bor, unga $e$ ni qo'shsak, sikl hosil bo'ladi. Yo'l $S$ ichidan boshlanib, tashqarida tugaydi, demak u kesimni qandaydir $f\ne e$ qirrada kesib o'tadi. $f\notin F$, chunki $F$ kesimni kesib o'tmaydi, va $w_e\le w_f$, chunki $e$ — eng yengil kesib o'tuvchi qirra. $T'=T-f+e$ ham bog'liq ($f$ orqali o'tgan har bir yo'l siklning qolgan qismi bo'ylab aylanib o'tadi) va $n-1$ ta qirradan iborat, ya'ni ostov daraxt. Uning vazni $w(T)-w_f+w_e\le w(T)$, demak $T'$ ham MST va $F\cup\{e\}\subseteq T'$.
+### Minimal ostov daraxt
 
-Namunada $T=\{$1–3, 2–3, 4–5, 5–6, 3–4$\}$ ostov daraxtini oling, vazni 16. $S=\{1,2,3\}$ kesimining eng yengil qirrasi 2–4 (5) $T$ da yo'q. Uni qo'shsak, 2–4–3–2 sikli chiqadi, undagi 3–4 (8) ham kesimni kesib o'tadi. Almashtirsak, vazn $16-8+5=13$ ga tushadi.
+Olingan qirralarda sikl yo'q. Bog'liq va siklsiz graf — **daraxt (tree)**. Bu DFS darsidagi ta'rifning boshqa ko'rinishi: $n$ ta uch, $n-1$ ta qirra, hammasi bog'langan. Grafning hamma uchlarini bog'laydigan daraxt — **ostov daraxt (spanning tree)**. Vaznlari yig'indisi eng kichigi esa **minimal ostov daraxt (minimum spanning tree, MST)**. Eng arzon tarmoqda sikl bo'lmaydi: sikldagi istalgan qirrani olib tashlasak, bog'liqlik saqlanadi, narx kamayadi.
+
+Biz bajargan usul **Kruskal algoritmi (Kruskal's algorithm)** deyiladi. Bu — "Greedy algoritmlar" darsidagi kabi greedy algoritm: har safar eng arzon foydali qirrani olamiz va qarordan qaytmaymiz.
+
+1. Qirralarni vazni bo'yicha saralaymiz.
+2. Har bir $u$–$v$ qirrasida `unite(u, v)` ni chaqiramiz. Bu — oldingi darsdagi DSU.
+3. `true` qaytsa, guruhlar turli edi: qirrani olamiz. `false` qaytsa, tashlaymiz.
+4. Oxirida $n-1$ ta qirra olingan bo'lsa, javob — ularning yig'indisi. Aks holda graf bog'liq emas.
 
 > [!NOTE]
-> To'xtang va o'ylang: vaznlar manfiy ham bo'lishi mumkin bo'lsa, Kruskal baribir MST ni topadimi? Masaladagi "eng arzon bog'lash" javobi-chi?
+> To'xtang va o'ylang: 6-qadamda 2 ham, 4 ham tarmoqqa allaqachon ulangan edi. Nega 2–4 ni baribir oldik, 1–2 ni esa yo'q?
 
-MST ni topadi: kesim xossasi isbotida faqat vaznlar taqqoslandi, ularning ishorasi ishlatilmadi. Lekin "eng arzon bog'lash" endi daraxt bo'lmasligi mumkin: manfiy qirra bizga pul to'laydi va uni sikl yopsa ham olish foydali. Sikldan qirra tashlash narxni kamaytiradi degan mulohaza faqat $w\ge0$ da ishlaydi.
+<details>
+<summary>Javobni ko'rish</summary>
+
+2 va 4 turli guruhda edi: 2 dan 4 ga borib bo'lmasdi. 1 va 2 esa bitta guruhda edi. "Uch biror qirraga tegdi" degani "hamma bilan bog'landi" degani emas.
+
+</details>
+
+Demak, uchlarni emas, guruhlarni solishtirish kerak.
 
 ### Nega bu to'g'ri?
 
-Graf bog'liq bo'lsin (unda ostov daraxt, demak MST ham mavjud). O'zgarmas shart: Kruskal tanlagan qirralar to'plami $F$ har doim biror MST ning qismi. Boshida $F$ bo'sh — shart bajariladi. Navbatdagi $e=u$–$v$ qirrasini ko'raylik.
+6-qadam oldidagi holatni ko'ramiz. Uchlarni ikki qismga ajratamiz: $\{1,2,3\}$ va qolganlari. Bunday ajratish **kesim (cut)** deyiladi.
 
-- $u$ va $v$ bitta guruhda: $e$ tashlanadi, $F$ o'zgarmaydi.
-- Turli guruhda: $S$ — $u$ ning guruhi ($F$ qirralari bo'ylab $u$ bilan bog'langan uchlar). $S$ butun guruh bo'lgani uchun $F$ ning hech bir qirrasi kesimni kesib o'tmaydi, $e$ esa kesib o'tadi. Keyin ko'riladigan qirralar $e$ dan yengil emas. Oldin ko'rilgan $g$ qirra esa yo olingan ($g\in F$, kesib o'tmaydi), yo tashlangan — o'sha paytda uning uchlari bitta guruhda edi va hozir ham bitta guruhda, chunki guruhlar faqat birlashadi. Demak, kesib o'tuvchi qirralar ichida $e$ eng yengili va kesim xossasi bo'yicha $F\cup\{e\}$ biror MST ning qismi.
+![Kesim: 1, 2, 3 uchlar chapda, 4, 5, 6 o'ngda. Chegaradan 2–4, 3–4 va 3–5 qirralari o'tadi, eng yengili 2–4.](/topics/mst-kruskal/mst-kruskal-kesim.svg)
 
-Oxirida $F$ bog'liq. Bir nechta guruh qolsa, graf bog'liq bo'lgani uchun qandaydir qirra ikki turli guruhni tutashtiradi; u ko'rilgan paytda ham uchlari turli guruhda edi va olinishi kerak edi — ziddiyat. Har bir olingan qirra ikki guruhni ulagani uchun $F$ da sikl yo'q. Demak, $F$ — ostov daraxt va $n-1$ ta qirradan iborat MST ning qismi, ya'ni o'sha MST ning o'zi. Graf $k\ge2$ ta komponentadan iborat bo'lsa, ostov daraxt yo'q. Har bir olingan qirra guruhlar sonini 1 ga kamaytiradi, guruhlar esa $k$ tadan kam bo'la olmaydi, shuning uchun `taken` $\le n-k<n-1$. Demak, `taken < n - 1` aynan `IMPOSSIBLE` holatida bajariladi.
+Nuqtali chiziq — kesim. Uni uchta qirra kesib o'tadi, vaznlari 5, 8 va 10. Ikki tomonni bog'lash uchun ulardan kamida bittasi kerak. Eng yengili, ko'k 2–4, yetadi. Bu qoida **kesim xossasi (cut property)** deyiladi: kesimni kesib o'tuvchi eng yengil qirra biror MST ga kiradi.
+
+Kruskal olgan har bir qirra shunday. U $u$ ning guruhini qolganlardan ajratgan kesimni kesib o'tadi. Undan yengil qirralar allaqachon ko'rilgan va ularning uchlari bitta guruhda.
+
+<details>
+<summary>To'liq isbot</summary>
+
+O'zgarmas shart: olingan qirralar to'plami $F$ biror MST ning qismi. Boshida $F$ bo'sh. Navbatdagi olinadigan qirra $e=u$–$v$, $S$ — $u$ ning guruhi, $T$ — $F$ ning hamma qirralari kirgan MST bo'lsin. $e\in T$ bo'lsa, shart saqlanadi.
+
+Aks holda $T$ da $u$ dan $v$ ga yo'l bor. U $S$ ichida boshlanib, tashqarida tugaydi, demak biror $f$ qirrada kesimni kesib o'tadi. $f\notin F$, chunki $F$ kesimdan o'tmaydi, va $w_f\ge w_e$. $T$ da $f$ ni $e$ ga almashtiramiz: graf bog'liq qoladi, qirralar soni $n-1$, vazn oshmaydi. Bu ham MST, unda $F$ ham, $e$ ham bor.
+
+Oxirida bog'liq grafda $F$ hamma uchlarni bog'laydi, demak $F$ — MST ning o'zi.
+
+</details>
 
 ## Amalga oshirish
+
+Jadvaldagi "olamiz" qarorini `unite` qabul qiladi. Olinganlar soni — `taken`, yig'indisi — `total`. Qirrani "Skanlayn va hodisalarni qayta ishlash" darsidagi `array<int, 3>` da saqlaymiz. `sort` uni birinchi element bo'yicha tartiblaydi, shuning uchun vazn birinchi turadi.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -110,19 +152,22 @@ int main() {
 
     int n, m;
     cin >> n >> m;
-    // edges[i] = {w, u, v}: vazn birinchi, shuning uchun sort qirralarni vazn bo'yicha tartiblaydi
-    vector<array<int, 3>> edges(m);
-    for (auto& [w, u, v] : edges) cin >> u >> v >> w;
+    vector<array<int, 3>> edges(m);  // {w, u, v}: vazn birinchi
+    for (int i = 0; i < m; i++) {
+        int u, v, w;
+        cin >> u >> v >> w;
+        edges[i] = {w, u, v};
+    }
     sort(edges.begin(), edges.end());
 
     parent.resize(n + 1);
     sz.assign(n + 1, 1);
     for (int v = 1; v <= n; v++) parent[v] = v;
 
-    long long total = 0;  // tanlangan qirralar vaznlari yig'indisi
-    int taken = 0;        // tanlangan qirralar soni
+    long long total = 0;  // olingan qirralar yig'indisi
+    int taken = 0;        // olingan qirralar soni
     for (auto [w, u, v] : edges) {
-        if (unite(u, v)) {  // u va v turli guruhda: qirra sikl yopmaydi
+        if (unite(u, v)) {  // turli guruhda edi
             total += w;
             taken++;
         }
@@ -135,85 +180,93 @@ int main() {
 }
 ```
 
-- DSU "Kesishmaydigan to'plamlar (DSU)" darsidan o'zgarishsiz olingan, uchlar 1-indeksli. `unite` ning `true` qaytarishi — "qirra ikki guruhni ulaydi" degani.
-- Qirra `{w, u, v}` tartibida saqlanadi: "Greedy algoritmlar" darsidagi `{r, l}` kabi, `sort` birinchi element — vazn bo'yicha tartiblaydi. `array` ning elementlarini `auto [w, u, v]` bilan nomlab olamiz.
-- `total` — `long long`: javob $(n-1)\cdot10^9\approx2\cdot10^{14}$ gacha yetadi, `int` esa $2{,}1\cdot10^9$ gacha sig'adi.
-- Sirtmoq `u u w` uchun `unite` darhol `false` qaytaradi, karrali qirralardan esa faqat eng arzoni olinishi mumkin. $n=1$ da hech qanday qirra kerak emas va javob 0.
+- `find` va `unite` — DSU darsidagining o'zi.
+- `total` — `long long`: javob $2\cdot10^{14}$ ga yaqin bo'lishi mumkin.
+- Sirtmoqda `unite(u, u)` `false` qaytaradi, u hech qachon olinmaydi.
+- $n=1$ da qirra kerak emas: `taken = 0`, javob 0.
 
 ## Misol
 
-Saralangan qirralar ustida algoritmni kuzatamiz. Teng vaznli 2–3 va 4–5 qirralari `{w, u, v}` tartibi bo'yicha joylashgan.
+$n=4$, qirralar `1 2 5`, `2 2 1`, `2 3 2`, `1 3 4`, `3 1 7`. Bu yerda sirtmoq ham, karrali qirra ham bor. Saralangandan keyin:
 
-| Qadam | Qirra | $w$ | Qaror | Guruhlar (keyin) | `taken` | `total` |
-|---|---|---|---|---|---|---|
-| 1 | 1–3 | 1 | olamiz | $\{1,3\}$ $\{2\}$ $\{4\}$ $\{5\}$ $\{6\}$ | 1 | 1 |
-| 2 | 2–3 | 2 | olamiz | $\{1,2,3\}$ $\{4\}$ $\{5\}$ $\{6\}$ | 2 | 3 |
-| 3 | 4–5 | 2 | olamiz | $\{1,2,3\}$ $\{4,5\}$ $\{6\}$ | 3 | 5 |
-| 4 | 5–6 | 3 | olamiz | $\{1,2,3\}$ $\{4,5,6\}$ | 4 | 8 |
-| 5 | 1–2 | 4 | tashlaymiz: bitta guruhda | o'zgarmadi | 4 | 8 |
-| 6 | 2–4 | 5 | olamiz | $\{1,2,3,4,5,6\}$ | 5 | 13 |
-| 7 | 4–6 | 6 | tashlaymiz | o'zgarmadi | 5 | 13 |
-| 8 | 3–4 | 8 | tashlaymiz | o'zgarmadi | 5 | 13 |
-| 9 | 3–5 | 10 | tashlaymiz | o'zgarmadi | 5 | 13 |
+| № | `w` | `u` | `v` | $\mathtt{taken}$ | $\mathtt{total}$ |
+|---|---|---|---|---|---|
+| 1 | 1 | 2 | 2 | $0$ | $0$ |
+| 2 | 2 | 2 | 3 | $1$ | $2$ |
+| 3 | 4 | 1 | 3 | $2$ | $6$ |
+| 4 | 5 | 1 | 2 | ? | ? |
+| 5 | 7 | 3 | 1 | ? | ? |
 
-Oxirida `taken` $=5=n-1$, dastur 13 chiqaradi. 6-qadamdan keyin hamma uch bitta guruhda va qolgan qirralar faqat sikl yopadi: `taken == n - 1` bo'lganda sikldan `break` bilan chiqish mumkin. Tanlangan beshta qirra — Kirishdagi kabel tarmog'ining eng arzon rejasi.
+1-qadamdagi sirtmoq eng arzon, lekin u hech narsani bog'lamaydi: `taken` 0 bo'lib qoldi. 2- va 3-qadamlarda guruh $\{1,2,3\}$ yig'ildi.
+
+Oxirgi ikki qatorni o'zingiz to'ldiring. Dastur nima chiqaradi?
+
+<details>
+<summary>Tekshirish</summary>
+
+| № | $\mathtt{taken}$ | $\mathtt{total}$ |
+|---|---|---|
+| 4 | $2$ | $6$ |
+| 5 | $2$ | $6$ |
+
+Ikkala qirraning uchlari bitta guruhda, ular tashlanadi. 4-uchga birorta qirra kelmaydi: `taken = 2`, $n-1=3$. Dastur `IMPOSSIBLE` chiqaradi.
+
+</details>
 
 ## Murakkablik
 
-Saralash $O(m\log m)$, DSU amallari jami $O(n+m\,\alpha(n))$. Umumiy vaqt **$O(m\log m)$** (bunga DSU ni tayyorlash uchun $O(n)$ qo'shiladi). $m=2\cdot10^5$ da $\log_2 m\approx17{,}6$, saralash taxminan $2\cdot10^5\cdot18=3{,}6\cdot10^6$ ta taqqoslash. Biz o'lchaganimizda eng katta testlar 0,1 soniyadan kam ishladi.
+Saralash $O(m\log m)$: $m=2\cdot10^5$ da taxminan $3{,}6\cdot10^6$ ta taqqoslash. Keyin har bir qirraga bitta `unite`, u deyarli $O(1)$. DSU ni tayyorlash $O(n)$. Umumiy vaqt **$O(n+m\log m)$**, eng qimmat qismi — saralash. Sodda usul esa $n=20$ dayoq $10^{11}$ dan ko'p to'plamni sinar edi.
 
-Xotira **$O(n+m)$**: qirralar $2\cdot10^5\cdot12$ bayt $=2{,}4$ MB, DSU massivlari 1,6 MB.
+Xotira **$O(n+m)$**: qirralar va ikkita DSU massivi.
 
 ## Variantlar
 
-Bu bo'limdagi kodlar to'liq dastur emas, parchalar. `n`, `edges` (`{w, u, v}` ko'rinishida), `parent`, `sz`, `find`, `unite` asosiy dasturdagidek, DSU boshlang'ich holatda deb hisoblaymiz.
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. `n`, `edges` va DSU asosiy dasturdagidek tayyor.
 
 ### Maksimal ostov daraxt
 
-Ba'zan vaznlar yig'indisi eng katta ostov daraxt kerak: masalan, qirra vazni — foyda. Isbot o'sha, faqat barcha taqqoslashlar teskari, shuning uchun qirralarni kamayish tartibida saralash yetarli:
+"Har bir yo'lning foydasi ma'lum. Hamma shaharni siklsiz bog'lab, eng ko'p foyda oling."
+
+Qirralarni og'iridan boshlab ko'ramiz, qolgani o'zgarmaydi:
 
 ```cpp
-sort(edges.begin(), edges.end(), greater<array<int, 3>>());  // vazn bo'yicha kamayish
-// qolgani asosiy dasturdagidek
+sort(edges.begin(), edges.end());
+reverse(edges.begin(), edges.end());  // eng og'iri birinchi
 ```
 
-Namunada 3–5 (10), 3–4 (8), 4–6 (6), 2–4 (5) va 1–2 (4) tanlanadi: $10+8+6+5+4=33$. Vaqt yana $O(m\log m)$.
+Namunada $10+8+6+5+4=33$ chiqadi.
 
-### Ba'zi yo'llar allaqachon bor
+### Quduq yoki quvur
 
-Ba'zi kabellar allaqachon tortilgan va ular bepul. Ularni oldindan `unite` qilamiz, keyin odatdagi Kruskal ishlaydi. Guruhlar sonini kuzatsak, `taken` kerak emas:
+"Har bir qishloqqa suv kerak. $v$ qishloqda quduq qazish `c[v]` so'm, ikki qishloq orasiga quvur tortish $w$ so'm. Eng arzon rejani toping."
+
+Bu yerda MST — yechimning ikkinchi qadami, avval graf tuzamiz. Xayoliy 0-uch — yer osti suvi. $v$ da quduq qazish — 0–$v$ qirrasi. Endi 0 dan $n$ gacha hamma uchlarni bog'lash kerak:
 
 ```cpp
-// built — tayyor yo'llar {u, v}; edges — saralangan, {w, u, v}
-int comps = n;
-long long total = 0;
-for (auto [u, v] : built)
-    if (unite(u, v)) comps--;  // tayyor yo'llar bepul
-for (auto [w, u, v] : edges) {
-    if (unite(u, v)) {
-        total += w;
-        comps--;
-    }
-}
-// comps == 1 bo'lsa, javob total, aks holda IMPOSSIBLE
+for (int v = 1; v <= n; v++) edges.push_back({c[v], 0, v});
+// parent[0] = 0; keyin asosiy dastur, lekin uchlar n + 1 ta:
+// hammasi bog'langanda taken == n
 ```
 
-Namunada 3–4 yo'li tayyor bo'lsa, 1–3, 2–3, 4–5 va 5–6 yetadi: javob $1+2+2+3=8$. Bu tayyor yo'llarga 0 vazn berib, oddiy Kruskal yurgizish bilan bir xil. Vaqt $O(m\log m)$.
+Quduqlar 3, 8, 8, quvurlar 1–2 (2) va 2–3 (4) bo'lsa, javob $3+2+4=9$: 1 da quduq, qolganiga quvur.
 
 ### Prim algoritmi
 
-MST ni boshqa tartibda ham qurish mumkin. **Prim algoritmi (Prim's algorithm)** bitta uchdan boshlab bitta daraxtni o'stiradi: har qadamda daraxtdan tashqariga chiqadigan eng arzon qirrani qo'shadi. Bu kesim xossasining o'zi: $S$ — hozirgi daraxt. Eng arzon qirrani "Deykstra algoritmi" darsidagidek `priority_queue` bilan topamiz va eskirgan yozuvlarni o'tkazib yuboramiz. `adj` — "Graflar va ularni saqlash" darsidagi `{qo'shni, vazn}` ro'yxatlari.
+"Shu masalaning o'zi, lekin graf qo'shnilik ro'yxati bilan berilgan."
+
+**Prim algoritmi (Prim's algorithm)** 1-uchdan boshlab bitta daraxtni o'stiradi. Har qadamda daraxtdan tashqariga chiqadigan eng yengil qirrani qo'shadi — bu yana kesim xossasi. Eng yengilini "Deykstra algoritmi" darsidagi kabi ustuvor navbat topadi:
 
 ```cpp
-vector<char> used(n + 1, 0);  // used[v] = 1 — v daraxtga qo'shilgan
-priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;  // {vazn, uch}
+vector<char> used(n + 1, 0);  // used[v] = 1 — v daraxtda
+priority_queue<pair<int, int>, vector<pair<int, int>>,
+               greater<pair<int, int>>> pq;  // {vazn, uch}
 pq.push({0, 1});
 long long total = 0;
 int cnt = 0;  // daraxtdagi uchlar soni
 while (!pq.empty()) {
     auto [w, v] = pq.top();
     pq.pop();
-    if (used[v]) continue;  // eskirgan yozuv: v allaqachon daraxtda
+    if (used[v]) continue;  // eskirgan yozuv
     used[v] = 1;
     total += w;
     cnt++;
@@ -223,66 +276,77 @@ while (!pq.empty()) {
 // cnt < n bo'lsa, graf bog'liq emas
 ```
 
-Namunada uchlar 1, 3, 2, 4, 5, 6 tartibida qo'shiladi va yana 13 chiqadi. Vaqt $O(m\log m)$. Graf qo'shnilik ro'yxati ko'rinishida berilsa, Prim qulay; qirralar ro'yxati bilan esa Kruskal soddaroq.
+Namunada uchlar 1, 3, 2, 4, 5, 6 tartibida qo'shiladi, javob yana 13. Vaqt $O(m\log m)$.
 
 ## Ko'p uchraydigan xatolar
 
-### Yig'indini `int` da saqlash
-
-$n=2\cdot10^5$ ta uchli zanjirda har bir qirra $10^9$ bo'lsa, javob $199\,999\cdot10^9\approx2\cdot10^{14}$. `int` da u to'lib ketadi va manfiy yoki tasodifiy son chiqadi. `total` doim `long long` bo'lsin.
-
 ### Bog'liqlikni tekshirmaslik
 
-Graf bog'liq bo'lmasa, Kruskal har bir komponenta uchun alohida daraxt quradi va xato ko'rsatmaydi. Namunadan 2–4, 3–4 va 3–5 qirralarini olib tashlasak, `taken` $=4$, `total` $=8$ bo'ladi va tekshiruvsiz dastur 8 ni chiqaradi. `taken == n - 1` shartini unutmang.
+`taken == n - 1` sharti yozilmasa, dastur bog'lanmagan grafda ham son chiqaradi. Qarshi misol: $n=3$, bitta qirra `1 2 5`. `IMPOSSIBLE` o'rniga 5 chiqadi. Tuzatish: oxirida `taken` ni tekshiring.
 
-### Qirralarni noto'g'ri element bo'yicha saralash
+### Vaznni birinchi qo'ymaslik
 
-Qirrani `{u, v, w}` ko'rinishida saqlab `sort` qilsangiz, qirralar vazn emas, $u$ bo'yicha tartiblanadi. Kod ishlaydi va ostov daraxt ham chiqadi, lekin minimal emas: namunada 13 o'rniga 26. Vazn birinchi tursin yoki `sort` ga vaznlarni solishtiradigan funksiya bering.
+Qirra `{u, v, w}` ko'rinishida saqlansa, `sort` uni $u$ bo'yicha tartiblaydi. Ostov daraxt baribir chiqadi, lekin eng arzoni emas: namunada 13 o'rniga 26. Tuzatish: `{w, u, v}`.
 
-### Guruhlar o'rniga "ko'rilgan uchlar"ni tekshirish
+### Yig'indini `int` da saqlash
 
-"Ikkala uchi allaqachon tanlangan qirrani tashlaymiz" degan qoida xato. Namunada 4-qadamdan keyin 1 dan 6 gacha barcha uchlar tanlangan, lekin ular ikki guruhda: 2–4 qirrasi tashlanib, 4 ta qirra va 8 yig'indi qoladi, graf esa bog'lanmaydi. Qirraning uchlari bitta guruhdami — faqat `find` aniqlaydi.
+Vaznlar `int` ga sig'adi, yig'indi esa sig'masligi mumkin. Qarshi misol: $n=4$, 1–2, 2–3, 3–4 qirralari $10^9$ dan. Javob $3\cdot10^9$, `int` da odatda $-1294967296$ chiqadi. Tuzatish: `long long total`.
+
+### MST ni eng qisqa yo'l deb o'ylash
 
 > [!WARNING]
-> MST eng qisqa yo'llarni bermaydi. 1–2 (2), 2–3 (2), 1–3 (3) uchburchagida MST $\{$1–2, 2–3$\}$, undagi 1 dan 3 gacha yo'l 4 ga teng, to'g'ridan-to'g'ri qirra esa 3. "Barchasini eng arzon bog'lash" — MST, "ikki uch orasidagi eng qisqa yo'l" — "Deykstra algoritmi".
+> MST *jami* narxni kamaytiradi, ikki uch orasidagi yo'lni emas. Qarshi misol: 1–2 (2), 2–3 (2), 1–3 (3). MST ga 1–2 va 2–3 kiradi, undagi 1 dan 3 gacha yo'l 4 ga teng. To'g'ridan-to'g'ri qirra esa 3. Tuzatish: eng qisqa yo'l so'ralsa, "Deykstra algoritmi" darsidagi usul.
 
 ## Xulosa
 
-- Ostov daraxt — barcha uchlarni bog'laydigan, $n-1$ ta qirrali, siklsiz to'plam; musbat vaznlarda eng arzon bog'lash har doim daraxt.
-- Kruskal: qirralarni vazn bo'yicha saralab, `unite(u, v)` `true` qaytarganlarini olamiz.
-- To'g'rilik kesim xossasiga tayanadi: kesimni kesib o'tuvchi eng yengil qirra biror MST da bor (almashtirish usuli).
-- `taken < n - 1` — graf bog'liq emas; yig'indi `long long` da.
-- Vaqt $O(m\log m)$, xotira $O(n+m)$; maksimal ostov daraxt uchun kamayish tartibida saralash yetarli.
+- Kruskal: qirralarni vazni bo'yicha saralaymiz va `unite` `true` qaytarganlarini olamiz.
+- Ostov daraxtda $n-1$ ta qirra bor. `taken` kam chiqsa, graf bog'liq emas.
+- To'g'rilik kesim xossasidan kelib chiqadi: kesimdan o'tuvchi eng yengil qirrani olish hech qachon zarar qilmaydi.
+- Yig'indi — `long long`, vaqt — $O(n+m\log m)$.
 
-**Qachon kerak?** "Hamma shaharni eng arzon narxda bog'lang", "tarmoq qurishning minimal narxi", "barcha nuqtalarni minimal umumiy uzunlik bilan tutashtiring" kabi shartlarda. Keyingi bo'limda graflardan o'yinlarga o'tamiz: ikki o'yinchi optimal o'ynaganda kim yutishini aniqlaymiz.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "hammasini eng arzon narxda bog'lang" | MST, Kruskal |
+| "siklsiz bog'lab, eng ko'p foyda oling" | kamayish tartibida saralangan Kruskal |
+| "har birida o'z manbasi yoki qo'shnidan quvur" | xayoliy uch, keyin MST |
+| graf qo'shnilik ro'yxati bilan berilgan | Prim algoritmi |
+| "ba'zi yo'llar allaqachon qurilgan" | avval ularni tekinga `unite` qilamiz, keyin Kruskal |
+
+**Ishlamaydi:** qirralar bir tomonlama bo'lsa. Kruskal yo'nalishni ko'rmaydi: $1\to2$ va $3\to2$ ni olib, "hammasi bog'landi" deydi, holbuki 1 dan 3 ga borib bo'lmaydi.
+
+**Adashtirmang:** "bitta uchdan qolganlariga eng qisqa yo'llar" — "Deykstra algoritmi", "hammasini jami eng arzon bog'lash" — MST.
+
+Keyingi darsda graflardan o'yinlarga o'tamiz: ikki o'yinchi eng yaxshi o'ynasa, kim yutishini aniqlaymiz.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
-| Daraxt | Tree | Bog'liq va siklsiz graf; $n$ ta uchli daraxtda $n-1$ ta qirra. |
-| Ostov daraxt | Spanning tree | Grafning barcha uchlarini bog'laydigan daraxt. |
-| Minimal ostov daraxt | Minimum spanning tree (MST) | Vaznlar yig'indisi eng kichik ostov daraxt. |
-| Kesim | Cut | Uchlarni ikki bo'sh bo'lmagan qismga ajratish. |
+| Daraxt | Tree | Bog'liq va siklsiz graf; $n$ ta uchda $n-1$ ta qirra. |
+| Ostov daraxt | Spanning tree | Grafning hamma uchlarini bog'laydigan daraxt. |
+| Minimal ostov daraxt | Minimum spanning tree (MST) | Vaznlari yig'indisi eng kichik ostov daraxt. |
+| Kesim | Cut | Uchlarni bo'sh bo'lmagan ikki qismga ajratish. |
 | Kesim xossasi | Cut property | Kesimni kesib o'tuvchi eng yengil qirra biror MST ga kiradi. |
-| Kruskal algoritmi | Kruskal's algorithm | Qirralarni vazn bo'yicha saralab, sikl yopmaydiganlarini oladigan greedy. |
-| Prim algoritmi | Prim's algorithm | Bitta uchdan boshlab, daraxtdan chiquvchi eng arzon qirrani qo'shib boradigan algoritm. |
+| Kruskal algoritmi | Kruskal's algorithm | Qirralarni yengilidan boshlab ko'rib, sikl yopmaydiganlarini olish. |
+| Prim algoritmi | Prim's algorithm | Bitta daraxtni har safar eng yengil qirra bilan o'stirish. |
 
 ### O'zingizni tekshiring
 
-1. Namunada 2–4 qirrasining narxi 5 emas, 9 bo'lsa, javob qancha bo'ladi? Qaysi qirra uning o'rnini egallaydi?
-2. Namunaga `2 2 1` sirtmog'i qo'shilsa, javob o'zgaradimi? Kruskal uni qaysi qadamda va nega tashlaydi?
-3. $n=10^5$, barcha $w=10^9$, graf bog'liq. Javob qancha bo'ladi va u `int` ga sig'adimi?
-4. 1–2 (2), 2–3 (2), 1–3 (3) uchburchagida $S=\{1\}$ kesimini qaysi qirralar kesib o'tadi? Kesim xossasi qaysi qirrani MST ga kiritadi?
-5. Asosiy dasturda `taken == n - 1` o'rniga `taken > 0` tekshirilsa, qaysi kirishlarda dastur xato javob beradi?
+1. Qo'lda bajaring: namunada 2–4 qirrasining narxi 9 bo'lsa, qaysi qirralar olinadi va javob qancha?
+2. Bu yerda shu usul ishlaydimi? "1-shahardan 6-shaharga eng arzon yo'lni toping." "Hamma shaharlar bog'langan qoladigan eng arzon yo'llar to'plamini toping."
+3. Xato qayerda? Dastur `unite` o'rniga `used[u]` va `used[v]` ni tekshiradi: ikkala uch ham oldin olingan bo'lsa, qirrani tashlaydi.
+4. $n=10^5$, hamma $w=10^9$, graf bog'liq. Javob qancha?
+5. Namunada $\{6\}$ va qolganlar orasidagi kesimni qaysi qirralar kesib o'tadi? Kesim xossasi qaysi birini MST ga kiritadi?
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. 16. 1–3, 2–3, 4–5, 5–6 olinadi, 1–2 va 4–6 sikl yopadi, keyin 3–4 (8) ikki guruhni ulaydi: $1+2+2+3+8=16$. 2–4 (9) va 3–5 (10) tashlanadi.
-2. O'zgarmaydi, javob 13. Saralangach sirtmoq `{1, 2, 2}` 1–3 dan keyin, ikkinchi qadamda ko'riladi va `find(2) == find(2)` bo'lgani uchun tashlanadi: sirtmoq har doim sikl.
-3. MST da $n-1=99\,999$ ta qirra, javob $99\,999\cdot10^9\approx10^{14}$ — `int` ga sig'maydi, `long long` kerak.
-4. 1–2 (2) va 1–3 (3). Eng yengili 1–2, u MST ga kiradi. Kesim $\{1,2\}$ ni esa 1–3 (3) va 2–3 (2) kesib o'tadi va 2–3 kiradi; MST $=\{$1–2, 2–3$\}$, vazni 4.
-5. Graf bog'liq bo'lmagan, lekin kamida bitta qirra olinadigan kirishlarda: masalan, "Bog'liqlikni tekshirmaslik" bandidagi kirishda 8 chiqadi. Bundan tashqari, $n=1$ da `taken = 0` va 0 o'rniga `IMPOSSIBLE` chiqadi.
+1. 1–3, 2–3, 4–5, 5–6 va 3–4: $1+2+2+3+8=16$.
+2. Birinchisiga yo'q, u — eng qisqa yo'l masalasi. Ikkinchisiga ha.
+3. Uchlar turli guruhda bo'lishi mumkin. Namunada 2–4 tashlanadi va graf ikki qismga bo'linib qoladi.
+4. $(10^5-1)\cdot10^9=99\,999\cdot10^9$, taxminan $10^{14}$ — `long long` kerak.
+5. 4–6 (6) va 5–6 (3). Yengili 5–6 kiradi.
 
 </details>

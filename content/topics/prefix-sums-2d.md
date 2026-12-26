@@ -1,15 +1,17 @@
 ---
-summary: "Jadvalning istalgan to'g'ri to'rtburchagidagi yig'indini ikki o'lchamli prefiks yig'indi va kiritish-chiqarish formulasi bilan O(1) da topish."
+summary: "Jadvalning istalgan to'g'ri to'rtburchagidagi yig'indini oldindan tayyorlangan to'rtta sondan O(1) da topish."
 prerequisites: [prefix-sums, difference-array]
 ---
 
 ## Kirish
 
-Fermer yerini $n\times m$ katakli jadvalga bo'lgan: har bir katakda shu yerdan olingan hosil yozilgan. Xaridor so'raydi: "3–5-qatorlar va 2–7-ustunlar kesishgan to'rtburchakdan qancha hosil olinadi?" Keyin boshqa to'rtburchak, keyin yana boshqasi. "Prefiks yig'indi" darsida qatordagi oraliq yig'indisini bitta ayirish bilan topgan edik. Bu darsda xuddi shu g'oyani jadvalga olib o'tamiz: istalgan to'rtburchak yig'indisi to'rtta tayyor sondan hisoblanadi.
+Fermer yerini kataklarga bo'lib, har bir katakdan olingan hosilni jadvalga yozdi. Xaridor so'raydi: "2–3-qatorlar va 2–3-ustunlardagi yerdan jami qancha hosil olindi?" Keyin boshqa bo'lakni so'raydi, keyin yana boshqasini. "Prefiks yig'indi" darsida bir qatordagi bunday savollarga bitta ayirish bilan javob bergan edik.
+
+Bu darsda shu usulni jadvalga olib o'tib, istalgan to'rtburchak yig'indisini to'rtta tayyor sondan topishni o'rganasiz.
 
 ## Muammo
 
-$n$ qator va $m$ ustundan iborat $a$ jadval berilgan, $a_{i,j}$ — $i$-qator, $j$-ustundagi son. Keyin $q$ ta so'rov keladi: har birida $x_1,y_1,x_2,y_2$ beriladi. $x_1$-qatordan $x_2$-qatorgacha va $y_1$-ustundan $y_2$-ustungacha bo'lgan **to'g'ri to'rtburchak (rectangle)** ichidagi barcha sonlar yig'indisini chiqarish kerak. Jadval so'rovlar davomida o'zgarmaydi.
+$n$ qator va $m$ ustundan iborat $a$ jadval berilgan. $a_{i,j}$ — $i$-qator va $j$-ustundagi son. Keyin $q$ ta so'rov keladi, har birida $x_1,y_1,x_2,y_2$ beriladi. $x_1$-qatordan $x_2$-qatorgacha va $y_1$-ustundan $y_2$-ustungacha bo'lgan to'g'ri to'rtburchak ichidagi sonlar yig'indisini chiqarish kerak. Bunday so'rov **to'g'ri to'rtburchak so'rovi (rectangle query)** deyiladi. So'rovlar davomida jadval o'zgarmaydi.
 
 - **Kirish:** birinchi qatorda $n$, $m$, $q$; keyingi $n$ ta qatorda $m$ tadan son; keyingi $q$ ta qatorda $x_1,y_1,x_2,y_2$.
 - **Chiqish:** har bir so'rovga alohida qatorda to'rtburchak yig'indisi.
@@ -38,69 +40,109 @@ Chiqish:
 
 Birinchi so'rov: $6+7+10+11=34$. Ikkinchisi — butun jadval. Uchinchisi — oxirgi ustunning pastki ikki katagi: $8+12=20$.
 
-Eng sodda usul — har bir so'rovda to'rtburchakning barcha kataklarini qo'shish. Bitta so'rov eng yomon holatda $nm=10^6$ ta qo'shish, jami $2\cdot10^{11}$ ta. Har bir qatorga alohida 1D prefiks yig'indi qursak ham, bitta so'rov $x_2-x_1+1$ ta, ya'ni $10^3$ gacha ayirish oladi — jami $2\cdot10^8$. Biz har bir so'rovni o'zgarmas sondagi amal bilan bajarmoqchimiz.
+Eng sodda usul — to'rtburchakdagi hamma katakni qo'shib chiqish:
+
+```cpp
+long long sum = 0;
+for (int i = x1; i <= x2; i++)
+    for (int j = y1; j <= y2; j++) sum += a[i][j];
+```
+
+Bitta so'rov $nm=10^6$ tagacha katakni ko'radi. Jami $2\cdot10^5\cdot10^6=2\cdot10^{11}$ ta qo'shish — 2 soniyaga sig'maydi.
+
+Vaqt qayerga ketyapti? So'ralgan to'rtburchaklar ustma-ust tushadi. Sodda usul esa umumiy kataklarni har safar qaytadan qo'shadi.
 
 ## G'oya
 
-### Burchakdan boshlanadigan to'rtburchaklar
+### Burchakdan boshlangan jami
 
-1D da $p_i$ — boshidan $i$-elementgacha yig'indi edi. 2D da $P_{i,j}$ — **chap yuqori burchakdan $(i,j)$ katakkacha** bo'lgan to'rtburchak yig'indisi:
+Bir qatorda "boshidan shu yergacha jami"ni yozgan edik. Jadvalda "boshi" — chap yuqori burchak. Har bir katakka **chap yuqori burchakdan shu katakkacha** bo'lgan to'rtburchak yig'indisini yozamiz. Masalan, 2-qator, 3-ustunga $1+2+3+5+6+7=24$ yoziladi.
 
-$$
-P_{i,j}=\sum_{r=1}^{i}\sum_{c=1}^{j}a_{r,c},\qquad P_{0,j}=P_{i,0}=0.
-$$
+Namuna uchun hamma "jami"lar shunday. 0-qator va 0-ustunda hali hech narsa yo'q, shuning uchun u yerda nollar turibdi:
 
-$P$ jadvali **ikki o'lchamli prefiks yig'indi (2D prefix sum)** deyiladi. 0-qator va 0-ustundagi nollar 1D dagi $p_0=0$ ning vazifasini bajaradi.
+| Jami | $0$ | $1$ | $2$ | $3$ | $4$ |
+|---|---|---|---|---|---|
+| $0$ | $0$ | $0$ | $0$ | $0$ | $0$ |
+| $1$ | $0$ | $1$ | $3$ | $6$ | $10$ |
+| $2$ | $0$ | $6$ | $14$ | $24$ | $36$ |
+| $3$ | $0$ | $15$ | $33$ | $54$ | $78$ |
 
-### $P$ ni qanday to'ldiramiz?
+Endi birinchi so'rovga javob beramiz: 2–3-qatorlar, 2–3-ustunlar.
 
-$P_{i,j}$ to'rtburchagini uch qismdan yig'amiz: yuqoridagi $P_{i-1,j}$, chapdagi $P_{i,j-1}$ va $a_{i,j}$ katagining o'zi. Lekin yuqori va chap to'rtburchaklar $P_{i-1,j-1}$ qismida ustma-ust tushadi — u ikki marta qo'shiladi. Shuning uchun uni bir marta ayiramiz:
+![Namuna jadvali to'rt marta: 54 qo'shiladi, 6 va 15 ayiriladi, 1 qo'shiladi; so'ralgan to'rtburchak yashil ramkada.](/topics/prefix-sums-2d/prefix-sums-2d-tortburchaklar.svg)
 
-```text
-        j-1  j
-     ┌──────┬───┐
-     │  A   │ B │   A = P[i-1][j-1]
- i-1 │      │   │   A + B = P[i-1][j]
-     ├──────┼───┤   A + C = P[i][j-1]
-  i  │  C   │ a │   a = a[i][j]
-     └──────┴───┘
-```
+Yashil ramka — so'ralgan to'rtburchak. Ko'k kataklar qo'shiladi, qizil kataklar ayiriladi:
 
-$$
-P_{i,j}=a_{i,j}+P_{i-1,j}+P_{i,j-1}-P_{i-1,j-1}.
-$$
+1. Burchakdan (3, 3) katakkacha jami — 54. Ichida keraksiz 1-qator va 1-ustun ham bor.
+2. 1-qatorning keraksiz qismini ayiramiz: $54-6=48$.
+3. 1-ustunning keraksiz qismini ayiramiz: $48-15=33$.
+4. Burchakdagi 1 ikkala qizil bo'lakda ham bor edi, ya'ni ikki marta ayirildi. Uni bir marta qaytaramiz: $33+1=34$.
 
-Rasmda: $(A+B)+(A+C)+a-A=A+B+C+a$ — aynan kerakli to'rtburchak. Bu "ikki marta sanalganini bir marta ayir" qoidasi **kiritish-chiqarish (inclusion–exclusion)** deyiladi.
+Javob 34 — namunadagidek. Qo'shilgan va ayirilgan sonlarning hammasi "Jami" jadvalidan olindi.
 
-### To'rtburchak yig'indisi — to'rtta son
+**To'rtburchak yig'indisi — to'rtta "jami"dan: kattasidan yuqorisini va chapini ayiramiz, ikki marta ayirilgan burchakni qaytaramiz.**
 
-Endi $(x_1,y_1)$–$(x_2,y_2)$ to'rtburchagini topamiz. $P_{x_2,y_2}$ dan keraksiz qismlarni olib tashlaymiz:
+### "Jami" jadvalini to'ldirish
+
+Har bir "jami"ni noldan hisoblash shart emas. 2-qator, 3-ustunni qo'shnilaridan topamiz. Bir xil harfli kataklar — bitta bo'lak, `d` — katakning o'zi:
 
 ```text
-              y1-1 │ y1 ... y2
-           ┌───────┼──────────┐
-    x1-1   │   D   │    U     │   D = P[x1-1][y1-1]
-           ├───────┼──────────┤   D + U = P[x1-1][y2]
- x1 ... x2 │   L   │  KERAK   │   D + L = P[x2][y1-1]
-           └───────┴──────────┘
+1  2  3        A  A  B
+5  6  7        C  C  d
 ```
 
-- Yuqoridagi qatorlar ($D+U$) ni ayiramiz: $-P_{x_1-1,y_2}$.
-- Chapdagi ustunlar ($D+L$) ni ayiramiz: $-P_{x_2,y_1-1}$.
-- Burchakdagi $D$ ikki marta ayirildi — bir marta qaytaramiz: $+P_{x_1-1,y_1-1}$.
+- Yuqoridagi jami — A va B: $1+2+3=6$.
+- Chapdagi jami — A va C: $1+2+5+6=14$.
+- A ikki marta kirdi, bir marta ayiramiz: $1+2=3$.
+- Katakning o'zi — 7.
+
+Natija: $7+6+14-3=24$, jadvaldagi sonning o'zi.
+
+### Nomlar va qadamlar
+
+Bu "jami" **2D prefiks yig'indi (2D prefix sum)** deyiladi. Uni $P_{i,j}$ deb belgilaymiz: masalan, $P_{2,3}=24$. "Ikki marta hisoblanganini bir marta tuzatish" qoidasi esa **kiritish–chiqarish (inclusion–exclusion)** deyiladi.
+
+1. 0-qator va 0-ustunni nol qilamiz.
+2. Kataklarni yuqoridan pastga, chapdan o'ngga to'ldiramiz:
 
 $$
-S=P_{x_2,y_2}-P_{x_1-1,y_2}-P_{x_2,y_1-1}+P_{x_1-1,y_1-1}.
+P_{i,j}=a_{i,j}+P_{i-1,j}+P_{i,j-1}-P_{i-1,j-1}
 $$
 
-**Katta burchakdan yuqori va chap bo'laklarni ayir, ikki marta ayirilgan burchakni qaytar.**
+3. Har bir so'rovda $S$ ni hisoblaymiz:
+
+$$
+\begin{aligned}
+S={}&P_{x_2,y_2}-P_{x_1-1,y_2}\\
+&-P_{x_2,y_1-1}+P_{x_1-1,y_1-1}
+\end{aligned}
+$$
+
+Birinchi so'rovda $S=P_{3,3}-P_{1,3}-P_{3,1}+P_{1,1}=54-6-15+1=34$.
 
 > [!NOTE]
-> To'xtang va o'ylang: $x_1=1$ va $y_1=1$ bo'lsa, formulaning qaysi hadlari nolga aylanadi?
+> To'xtang va o'ylang: uchinchi so'rov — $(2,4)$ dan $(3,4)$ gacha. Unda qaysi to'rtta "jami" kerak va javob nima?
 
-Uchala ayiriladigan va qo'shiladigan had ham 0-qator yoki 0-ustunga tushadi, ular esa nol. Natija $P_{x_2,y_2}$ — burchakdan boshlangan to'rtburchakning o'zi. 0-qator va 0-ustun aynan shu uchun kerak.
+<details>
+<summary>Javobni ko'rish</summary>
+
+$x_1-1=1$, $y_1-1=3$. Kerakli sonlar: $P_{3,4}=78$, $P_{1,4}=10$, $P_{3,3}=54$, $P_{1,3}=6$. Javob: $78-10-54+6=20$.
+
+</details>
+
+### Nega bu to'g'ri?
+
+$P_{x_2,y_2}$ ichidagi har bir katak necha marta hisobga kirganini sanaymiz:
+
+- so'ralgan katak: bir marta qo'shildi, ayirilmadi — hisobda 1 marta;
+- faqat yuqorida yoki faqat chapda turgan katak: $1-1=0$ marta;
+- ham yuqorida, ham chapda turgan katak: $1-1-1+1=0$ marta.
+
+Demak, yig'indida faqat so'ralgan kataklar qoladi va har biri aynan bir marta. Namunada 1 — uchinchi turdagi katak, 2 va 5 — ikkinchi turdagi.
 
 ## Amalga oshirish
+
+"Jami" jadvali kodda — `P`. U `vector<vector<long long>>`: bunday jadvalni "Prefiks yig'indi" darsida ishlatgan edik.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -113,7 +155,7 @@ int main() {
     int n, m, q;
     cin >> n >> m >> q;
 
-    // P[i][j] — (1,1) dan (i,j) gacha to'rtburchak yig'indisi; 0-qator va 0-ustun nol.
+    // P[i][j] — (1,1) dan (i,j) gacha yig'indi; 0-qator va 0-ustun nol.
     vector<vector<long long>> P(n + 1, vector<long long>(m + 1, 0));
     for (int i = 1; i <= n; i++) {
         for (int j = 1; j <= m; j++) {
@@ -126,7 +168,8 @@ int main() {
     for (int k = 0; k < q; k++) {
         int x1, y1, x2, y2;
         cin >> x1 >> y1 >> x2 >> y2;
-        long long sum = P[x2][y2] - P[x1 - 1][y2] - P[x2][y1 - 1] + P[x1 - 1][y1 - 1];
+        long long sum = P[x2][y2] - P[x1 - 1][y2]
+                      - P[x2][y1 - 1] + P[x1 - 1][y1 - 1];
         cout << sum << '\n';
     }
 
@@ -134,143 +177,173 @@ int main() {
 }
 ```
 
-- `P` jadvali $(n+1)\times(m+1)$ o'lchamda: 0-qator va 0-ustun nollardan iborat.
-- Jadvalning o'zini alohida saqlamaymiz — `P` ni o'qish bilan bir vaqtda to'ldiramiz. Bu ishlaydi, chunki $(i,j)$ uchun kerakli $(i-1,j)$, $(i,j-1)$, $(i-1,j-1)$ kataklar undan oldin hisoblangan.
-- `long long` kerak: butun jadval yig'indisi $10^6\cdot10^9=10^{15}$ gacha yetishi mumkin.
+- `P` ning o'lchami $(n+1)\times(m+1)$. 0-qator va 0-ustun tufayli $x_1=1$ yoki $y_1=1$ uchun alohida `if` kerak emas.
+- `P[i][j]` uchun kerakli uchta katak undan oldin to'ldirilgan. Shuning uchun `a` ni alohida saqlamaymiz.
+- `long long` shart: butun jadval yig'indisi $10^6\cdot10^9=10^{15}$ gacha yetadi.
 
 ## Misol
 
-Kirishdagi jadval uchun $P$ ni hisoblaymiz:
+Endi $n=2$, $m=3$ va jadvalda manfiy sonlar ham bor:
 
-| $a$ | 1 | 2 | 3 | 4 |
-|---|---|---|---|---|
-| **1** | 1 | 2 | 3 | 4 |
-| **2** | 5 | 6 | 7 | 8 |
-| **3** | 9 | 10 | 11 | 12 |
+```text
+2 -1  0
+3  4 -5
+```
 
-| $P$ | 0 | 1 | 2 | 3 | 4 |
-|---|---|---|---|---|---|
-| **0** | 0 | 0 | 0 | 0 | 0 |
-| **1** | 0 | 1 | 3 | 6 | 10 |
-| **2** | 0 | 6 | 14 | 24 | 36 |
-| **3** | 0 | 15 | 33 | 54 | 78 |
+"Harakat" ustunida hisob formuladagi tartibda yozilgan: katakning o'zi, yuqori, chap, burchak.
 
-Bitta katakni tekshiramiz: $P_{2,3}=a_{2,3}+P_{1,3}+P_{2,2}-P_{1,2}=7+6+14-3=24$. Haqiqatan, birinchi ikki qatorning birinchi uch ustuni: $1+2+3+5+6+7=24$.
+| `i` | `j` | `P[i][j]` | Harakat |
+|---|---|---|---|
+| 1 | 1 | $2$ | $2+0+0-0$ |
+| 1 | 2 | $1$ | $-1+0+2-0$ |
+| 1 | 3 | $1$ | $0+0+1-0$ |
+| 2 | 1 | $5$ | $3+2+0-0$ |
+| 2 | 2 | $8$ | $4+1+5-2$ |
+| 2 | 3 | ? | ? |
 
-Endi so'rovlar:
+Keyin ikkita so'rov keladi. Birinchisi — bitta katak, $(1,3)$ dan $(1,3)$ gacha: $P_{1,3}-P_{0,3}-P_{1,2}+P_{0,2}=1-0-1+0=0$. Haqiqatan ham, u yerda 0 turibdi.
 
-- $(2,2)$–$(3,3)$: $P_{3,3}-P_{1,3}-P_{3,1}+P_{1,1}=54-6-15+1=34$.
-- $(1,1)$–$(3,4)$: $P_{3,4}-0-0+0=78$.
-- $(2,4)$–$(3,4)$: $P_{3,4}-P_{1,4}-P_{3,3}+P_{1,3}=78-10-54+6=20$.
+Ikkinchisi — $(2,2)$ dan $(2,3)$ gacha. Jadvalning oxirgi qatorini va shu so'rov javobini o'zingiz toping.
 
-Uchala javob ham qo'lda qo'shganimiz bilan mos keldi.
+<details>
+<summary>Tekshirish</summary>
+
+`P[2][3]` $=-5+1+8-1=3$. So'rov: $P_{2,3}-P_{1,3}-P_{2,1}+P_{1,1}=3-1-5+2=-1$. Qo'lda ham shunday: $4+(-5)=-1$.
+
+</details>
 
 ## Murakkablik
 
-$P$ ni to'ldirish $O(nm)$, har bir so'rov $O(1)$. Umumiy vaqt **$O(nm+q)$**, xotira $O(nm)$.
+`P` ni to'ldirishda har bir katakka 3 ta amal ketadi, har bir so'rovga ham 3 ta. Umumiy vaqt **$O(nm+q)$**.
 
-Bizning chegaralarda bu taxminan $10^6$ ta katak va $2\cdot10^5$ ta so'rov — oddiy usuldagi $2\cdot10^{11}$ amaldan beqiyos kam. Xotira: $1001\cdot1001$ ta `long long`, taxminan 8 MB.
+Eng katta cheklovda bu $3\cdot10^6+6\cdot10^5=3{,}6\cdot10^6$ ta amal. Sodda usulda $2\cdot10^{11}$ ta edi.
+
+Har bir qatorga alohida oddiy prefiks yig'indi tuzsak-chi? Unda bitta so'rov $1000$ tagacha qatorni ko'radi, jami $2\cdot10^8$ ta ayirish. Bu ham ikki o'lchamli usuldan ancha sekin.
+
+Xotira $O(nm)$: $1001\cdot1001$ ta `long long`, taxminan 8 MB.
 
 ## Variantlar
 
-Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Ularda `n`, `m` va kerakli jadvallar allaqachon o'qib olingan deb hisoblaymiz.
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Ularda `n`, `m` va boshqa sonlar o'qilgan, `P` esa $(n+1)\times(m+1)$ o'lchamli.
 
 ### Belgilangan kataklarni sanash
 
-Ko'p masalalarda jadval sonlardan emas, belgilardan iborat: `#` — devor, `.` — bo'sh. "To'rtburchakda nechta `#` bor?" Har bir katakni 1 (`#`) yoki 0 ga almashtirib, xuddi shu $P$ ni tuzamiz:
+"Xaritada `#` — devor, `.` — bo'sh katak. Har bir so'rovda to'rtburchakdagi devorlar sonini ayting."
+
+`#` ni 1 ga, `.` ni 0 ga almashtiramiz. Shunda yig'indi — devorlar soni:
 
 ```cpp
-// g[i][j] — i-qator, j-ustundagi belgi (0 dan boshlangan satrlar)
-P[i][j] = (g[i - 1][j - 1] == '#' ? 1 : 0) + P[i - 1][j] + P[i][j - 1] - P[i - 1][j - 1];
-```
-
-Bu "Prefiks yig'indi" darsidagi 0/1 sanoqning ikki o'lchamli ko'rinishi. Sanoq $nm$ dan oshmagani uchun `int` yetadi.
-
-### Eng katta yig'indili $k\times k$ kvadrat
-
-Barcha $k\times k$ kvadratlarni ko'rib chiqamiz: chap yuqori burchagi $(i,j)$ bo'lsa, o'ng pastkisi $(i+k-1,j+k-1)$. Har birining yig'indisi formula bilan $O(1)$ da topiladi:
-
-```cpp
-long long best = LLONG_MIN;
-for (int i = 1; i + k - 1 <= n; i++) {
-    for (int j = 1; j + k - 1 <= m; j++) {
-        int x2 = i + k - 1, y2 = j + k - 1;
-        best = max(best, P[x2][y2] - P[i - 1][y2] - P[x2][j - 1] + P[i - 1][j - 1]);
+for (int i = 1; i <= n; i++) {
+    string row;
+    cin >> row;  // belgilar 0 dan indekslangan
+    for (int j = 1; j <= m; j++) {
+        int value = 0;
+        if (row[j - 1] == '#') value = 1;
+        P[i][j] = value + P[i - 1][j] + P[i][j - 1] - P[i - 1][j - 1];
     }
 }
 ```
 
-Hammasi $O(nm)$. Har bir kvadratni qo'lda qo'shsak, $O(nmk^2)$ bo'lardi.
+### Eng katta yig'indili $k\times k$ kvadrat
+
+"Jadvaldan yig'indisi eng katta $k\times k$ kvadratni toping."
+
+So'rovlar berilmagan, ularni o'zimiz tuzamiz: har bir $k\times k$ kvadrat — bitta so'rov. O'ng pastki burchagi $(i,j)$ bo'lsa, yuqorisida $i-k$ ta qator, chapida $j-k$ ta ustun qoladi:
+
+```cpp
+long long best = P[k][k];  // birinchi kvadrat
+for (int i = k; i <= n; i++) {
+    for (int j = k; j <= m; j++) {
+        long long sum = P[i][j] - P[i - k][j]
+                      - P[i][j - k] + P[i - k][j - k];
+        best = max(best, sum);
+    }
+}
+```
+
+Vaqt $O(nm)$. Bu yerda 2D prefiks yig'indi — to'liq tanlashni tezlashtiradigan qadam.
 
 ### Ikki o'lchamli farqlar massivi
 
-"Farqlar massivi" darsida oraliqqa qo'shish ikki katak bilan bajarilgan edi. To'g'ri to'rtburchakning barcha kataklariga $x$ qo'shish uchun esa to'rtta burchakka yozamiz:
+"$q$ ta amalning har biri to'rtburchakdagi hamma katakka $x$ qo'shadi. Oxirida jadvalni chiqaring."
+
+"Farqlar massivi" darsida oraliqqa qo'shish uchun ikki katakka yozgan edik. Jadvalda esa to'rtta katakka yozamiz. Bunday `D` jadvali **2D farqlar massivi (2D difference array)** deyiladi, o'lchami $(n+2)\times(m+2)$:
 
 ```cpp
-// D jadvali (n+2) x (m+2) o'lchamda; (x1,y1)-(x2,y2) ga x qo'shamiz:
 D[x1][y1] += x;
 D[x1][y2 + 1] -= x;
 D[x2 + 1][y1] -= x;
-D[x2 + 1][y2 + 1] += x;
+D[x2 + 1][y2 + 1] += x;  // burchakni qaytaramiz
 ```
 
-Barcha amallardan keyin $D$ ning **2D prefiks yig'indisi** yakuniy qo'shimchalarni beradi. Belgilar xuddi so'rov formulasidagidek: bir burchakda $+$, ikki qo'shnisida $-$, qarama-qarshi burchakda yana $+$. Bu prefiks yig'indi va farqlar massivi bir-birining teskarisi ekanini ikki o'lchamda ham ko'rsatadi.
+Hamma amaldan keyin `D` ning 2D prefiks yig'indisini olamiz. U har bir katakka jami qancha qo'shilganini beradi.
 
 ## Ko'p uchraydigan xatolar
 
-### Ishoralarni chalkashtirish
+### Burchakni qaytarmaslik
 
-Eng ko'p xato — $+P_{x_1-1,y_1-1}$ o'rniga $-$ yozish yoki uni umuman unutish. Formulani tekshirishning oson yo'li: bitta katakli to'rtburchak $(x,y)$–$(x,y)$ so'rang. Javob aynan $a_{x,y}$ chiqishi kerak.
+So'rovda oxirgi `+ P[x1 - 1][y1 - 1]` tushib qoladi. Qarshi misol: $2\times2$ jadval, hamma katakda 1. $(2,2)$ katak so'ralsa, $4-2-2=0$ chiqadi, to'g'risi — 1. Tuzatish: formulani doim bitta katakli so'rovda tekshiring.
 
-### $x_1-1$ o'rniga $x_1$ ni ayirish
+### $x_1-1$ o'rniga $x_1$
 
-1D dagidek: $P_{x_1,y_2}$ ni ayirsangiz, $x_1$-qator ham yo'qoladi. To'rtburchakning ichida qoladigan qator va ustunlar ayirilmasligi kerak.
+`P[x1][y2]` ayirilsa, so'ralgan birinchi qator ham yo'qoladi. $y_1$ da ham shunday. Qarshi misol: jadvalda bitta 7, so'rov $(1,1)$ dan $(1,1)$ gacha — $7-7-7+7=0$ chiqadi. Tuzatish: `x1 - 1` va `y1 - 1`.
 
-### Qator va ustunni almashtirib yuborish
+### Xotirani hisoblamaslik
 
-Ba'zi masalalarda koordinata $(x,y)$ "ustun, qator" tartibida beriladi, ba'zilarida "qator, ustun". Kirish formatini diqqat bilan o'qing va `P[qator][ustun]` tartibiga bir marta keltirib oling.
+$n=m=10^4$ bo'lsa, `long long` jadval taxminan 800 MB oladi va xotira chegarasidan oshadi. Tuzatish: kod yozishdan oldin $nm\cdot8$ baytni hisoblang.
 
-### Jadvalni noto'g'ri o'lchamda yaratish
-
-0-qator va 0-ustun bo'lmasa, `P[x1 - 1][...]` uchun $x_1=1$ da $-1$ indeksga murojaat qilinadi. Jadval $(n+1)\times(m+1)$ bo'lsin. 2D farqlar massivida esa $(n+2)\times(m+2)$ kerak.
+### Qator va ustunni almashtirish
 
 > [!WARNING]
-> $n=m=10^4$ bo'lsa, `long long` jadval $10^8\cdot8$ bayt, ya'ni 800 MB oladi. Kodni yozishdan oldin $(n+1)(m+1)$ ni katak hajmiga ko'paytirib, xotira chegarasiga sig'ishini tekshiring.
+> Ba'zi masalalarda koordinata "ustun, qator" tartibida beriladi. Kvadrat jadvalda dastur to'xtamaydi, faqat noto'g'ri javob chiqaradi. Qarshi misol: qatorlari $1,2$ va $3,4$ bo'lgan jadvalda 1-qator, 2-ustun so'ralgan — 2 o'rniga 3 chiqadi. Tuzatish: o'qish paytida `P[qator][ustun]` tartibiga keltiring.
 
 ## Xulosa
 
-- $P_{i,j}$ — chap yuqori burchakdan $(i,j)$ gacha to'rtburchak yig'indisi; 0-qator va 0-ustun nol.
-- To'ldirish: $P_{i,j}=a_{i,j}+P_{i-1,j}+P_{i,j-1}-P_{i-1,j-1}$.
-- So'rov: $P_{x_2,y_2}-P_{x_1-1,y_2}-P_{x_2,y_1-1}+P_{x_1-1,y_1-1}$ — har biri $O(1)$.
-- Belgilarni 0/1 ga almashtirib, to'rtburchakdagi kataklar sonini sanaymiz.
-- To'rtburchakka qo'shish uchun 2D farqlar massivi — to'rtta burchak va oxirida 2D prefiks yig'indi.
+- $P_{i,j}$ — chap yuqori burchakdan $(i,j)$ gacha yig'indi, 0-qator va 0-ustun nol.
+- To'ldirish: katakning o'zi, qo'shuv yuqori, qo'shuv chap, ayiruv burchak.
+- So'rov: katta to'rtburchakdan yuqori va chap ayiriladi, burchak qaytariladi — $O(1)$.
+- To'rtburchakka qo'shish uchun `D` ning to'rtta katagiga yozamiz va oxirida 2D prefiks yig'indi olamiz.
 
-**Qachon kerak?** Jadval o'zgarmaydi va ko'p marta "to'rtburchakdagi yig'indi" yoki "to'rtburchakda nechta …" degan savol beriladi. Keyingi bo'limda massiv bo'ylab ikki ko'rsatkich bilan harakatlanishni o'rganamiz.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| jadval o'zgarmaydi, ko'p marta "to'rtburchakdagi yig'indi" so'raladi | 2D prefiks yig'indi |
+| `#` va `.` li xarita, "to'rtburchakda nechta …" | 0 va 1 lardan 2D prefiks yig'indi |
+| "eng yaxshi $k\times k$ kvadrat" | hamma kvadratni ko'ring, yig'indini $O(1)$ da oling |
+| "to'rtburchakdagi hamma katakka $x$ qo'shing", natija oxirida | 2D farqlar massivi |
+| $n,m\le1000$, so'rovlar $10^5$ atrofida, sodda usulda har so'rovga ikki ichma-ich sikl | ikkala siklni to'rtta tayyor songa almashtiring |
+
+**Ishlamaydi:** so'rovlar orasida katak qiymati o'zgarsa. Bitta $a_{1,1}$ o'zgarsa, `P` ning $nm$ ta katagi eskiradi. Bunday masalalar uchun kursning keyingi qismlaridagi ma'lumot tuzilmalari kerak.
+
+**Adashtirmang:** har bir so'rovda faqat bitta qator qatnashsa, 2D shart emas. Har bir qatorga "Prefiks yig'indi" darsidagi oddiy `p` yetadi.
+
+Keyingi bo'limda massiv bo'ylab ikkita indeks bilan yurib, juftliklarni tez topishni o'rganamiz.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
-| To'g'ri to'rtburchak so'rovi | Rectangle query | $(x_1,y_1)$–$(x_2,y_2)$ to'rtburchagidagi yig'indini so'rash. |
+| To'g'ri to'rtburchak so'rovi | Rectangle query | Jadvalning to'rtburchak qismidagi yig'indini so'rash. |
 | 2D prefiks yig'indi | 2D prefix sum | Chap yuqori burchakdan $(i,j)$ gacha to'rtburchak yig'indisi $P_{i,j}$. |
-| Kiritish-chiqarish | Inclusion–exclusion | Ikki marta sanalgan qismni bir marta ayirib, to'g'ri jami olish. |
-| 2D farqlar massivi | 2D difference array | To'rtburchakka qo'shishni to'rt burchakka yozish orqali bajaradigan jadval. |
+| Kiritish–chiqarish | Inclusion–exclusion | Ikki marta hisoblangan qismni bir marta tuzatish qoidasi. |
+| 2D farqlar massivi | 2D difference array | To'rtburchakka qo'shishni to'rtta katakka yozib boradigan jadval. |
 
 ### O'zingizni tekshiring
 
-1. $a=\begin{pmatrix}2&0\\1&3\end{pmatrix}$ uchun $P_{1,1},P_{1,2},P_{2,1},P_{2,2}$ ni toping.
-2. Misoldagi $3\times4$ jadvalda $(1,2)$–$(2,4)$ to'rtburchak yig'indisini $P$ orqali hisoblang.
-3. Nega so'rov formulasida $P_{x_1-1,y_1-1}$ qo'shiladi, ayirilmaydi?
-4. $n=m=1000$, $q=2\cdot10^5$. Har bir qator uchun alohida 1D prefiks yig'indi ishlatilsa, eng yomon holatda nechta ayirish bajariladi? 2D usulda-chi?
-5. $5\times5$ nolli jadvalda $(2,2)$–$(3,4)$ to'rtburchakka 7 qo'shish uchun 2D farqlar massivining qaysi kataklari o'zgaradi?
+1. Qo'lda hisoblang: qatorlari $2,0$ va $1,3$ bo'lgan jadval uchun $P_{1,1},P_{1,2},P_{2,1},P_{2,2}$ ni toping.
+2. Namunadagi $3\times4$ jadvalda $(1,2)$ dan $(2,4)$ gacha yig'indini `P` orqali toping.
+3. Xato qayerda? To'ldirishda `P[i][j] = value + P[i - 1][j] + P[i][j - 1]` yozilgan. Hamma katagi 1 bo'lgan $2\times2$ jadvalda `P[2][2]` nechaga teng bo'ladi?
+4. Bu yerda shu usul ishlaydimi? $1000\times1000$ jadval o'zgarmaydi, $10^5$ ta so'rovda to'rtburchakdagi *eng katta* son so'raladi.
+5. $5\times5$ nolli jadvalda $(2,2)$ dan $(3,4)$ gacha 7 qo'shildi. `D` ning qaysi kataklari o'zgaradi?
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
 1. $P_{1,1}=2$, $P_{1,2}=2$, $P_{2,1}=3$, $P_{2,2}=6$.
 2. $P_{2,4}-P_{0,4}-P_{2,1}+P_{0,1}=36-0-6+0=30$. Tekshiruv: $2+3+4+6+7+8=30$.
-3. Burchakdagi qism ham yuqori, ham chap bo'lak bilan birga — ikki marta ayirildi. To'g'ri natija uchun uni bir marta qaytarish kerak.
-4. 1D usulda har so'rovga 1000 tagacha, jami $2\cdot10^8$ tagacha. 2D usulda har so'rovga 3 ta, jami $6\cdot10^5$ ta.
-5. $D_{2,2}\mathrel{+}=7$, $D_{2,5}\mathrel{-}=7$, $D_{4,2}\mathrel{-}=7$, $D_{4,5}\mathrel{+}=7$.
+3. Burchak ikki marta qo'shiladi: $1+2+2=5$. To'g'risi — 4, buning uchun `P[i - 1][j - 1]` ni ayirish kerak.
+4. Yo'q. Yig'indidan keraksiz bo'lakni ayirish mumkin, eng katta sondan esa ayirib bo'lmaydi.
+5. `D[2][2]` ga 7 qo'shiladi, `D[2][5]` va `D[4][2]` dan 7 ayiriladi, `D[4][5]` ga 7 qo'shiladi.
 
 </details>

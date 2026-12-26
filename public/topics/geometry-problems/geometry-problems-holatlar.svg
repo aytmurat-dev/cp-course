@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 308" width="480" height="308" font-family="ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17">
+  <style>
+    .fon { fill: #0e0e14; stroke: #262632; }
+    .tor { stroke: #1f1f2a; stroke-width: 1; }
+    .oq { stroke: #5b5b6b; stroke-width: 1.5; marker-end: url(#oq-uchi); }
+    .yuz { fill: #60a5fa; opacity: 0.14; }
+    .yuz.qizil { fill: #f87171; }
+    .tomon { stroke: #6b6b7c; stroke-width: 2; }
+    .vektor { stroke: #60a5fa; stroke-width: 3; marker-end: url(#v1); }
+    .vektor.ikkinchi { stroke: #a78bfa; marker-end: url(#v2); }
+    .vektor.erkin { marker-end: url(#v3); }
+    .vektor.ikkinchi.erkin { marker-end: url(#v4); }
+    .burilish { fill: none; stroke: #34d399; stroke-width: 2.5; }
+    .burilish.uch-bor { marker-end: url(#b1); }
+    .burilish.qizil { stroke: #f87171; }
+    .burilish.qizil.uch-bor { marker-end: url(#b2); }
+    .nuqta { fill: #ececf1; }
+    .yorliq { fill: #ececf1; font-weight: 700; }
+    .son { fill: #9a9aab; font-size: 15px; text-anchor: middle; }
+    .orta { text-anchor: middle; }
+    .yashil { fill: #34d399; } .qizil-y { fill: #f87171; } .kok { fill: #60a5fa; } .binafsha { fill: #a78bfa; }
+    .ab { stroke: #60a5fa; stroke-width: 4; stroke-linecap: round; }
+    .cd { stroke: #a78bfa; stroke-width: 4; stroke-linecap: round; }
+    .n1 { fill: #60a5fa; } .n2 { fill: #a78bfa; }
+    .nur { stroke: #fbbf24; stroke-width: 2.5; stroke-dasharray: 7 5; }
+    .kesik { fill: #fbbf24; }
+    .qobiq { fill: none; stroke: #34d399; stroke-width: 3.5; }
+    .chet { fill: #34d399; }
+  </style>
+  <defs>
+    <marker id="oq-uchi" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M0 1 L9 5 L0 9 z" fill="#5b5b6b"/></marker>
+    <marker id="v1" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="12" viewBox="0 0 20 12" refX="20" refY="6" orient="auto"><path d="M0 0 L14 6 L0 12 z" fill="#60a5fa"/></marker>
+    <marker id="v2" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="12" viewBox="0 0 20 12" refX="20" refY="6" orient="auto"><path d="M0 0 L14 6 L0 12 z" fill="#a78bfa"/></marker>
+    <marker id="v3" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" viewBox="0 0 14 12" refX="13" refY="6" orient="auto"><path d="M0 0 L14 6 L0 12 z" fill="#60a5fa"/></marker>
+    <marker id="v4" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" viewBox="0 0 14 12" refX="13" refY="6" orient="auto"><path d="M0 0 L14 6 L0 12 z" fill="#a78bfa"/></marker>
+    <marker id="b1" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto"><path d="M0 1 L10 6 L0 11 z" fill="#34d399"/></marker>
+    <marker id="b2" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto"><path d="M0 1 L10 6 L0 11 z" fill="#f87171"/></marker>
+  </defs>
+  <rect class="fon" x="0.5" y="0.5" width="479" height="307" rx="10"/>
+  <!-- ekran_x = 42.0 + 20x, ekran_y = 122.0 - 20y -->
+  <line class="ab" x1="42.0" y1="122.0" x2="122.0" y2="42.0"/>
+  <line class="cd" x1="42.0" y1="42.0" x2="122.0" y2="122.0"/>
+  <circle class="n2" cx="42" cy="42" r="5"/>
+  <circle class="n2" cx="122" cy="122" r="5"/>
+  <circle class="n1" cx="42" cy="122" r="5"/>
+  <circle class="n1" cx="122" cy="42" r="5"/>
+  <text class="son" x="16" y="22" dy=".35em">1</text>
+  <text class="yorliq orta yashil" x="82" y="142" dy=".35em">YES</text>
+  <!-- ekran_x = 188.0 + 26x, ekran_y = 82.0 - 26y -->
+  <line class="ab" x1="188.0" y1="82.0" x2="240.0" y2="82.0"/>
+  <line class="cd" x1="266.0" y1="56.0" x2="292.0" y2="108.0"/>
+  <circle class="n2" cx="266" cy="56" r="5"/>
+  <circle class="n2" cx="292" cy="108" r="5"/>
+  <circle class="n1" cx="188" cy="82" r="5"/>
+  <circle class="n1" cx="240" cy="82" r="5"/>
+  <text class="son" x="174" y="22" dy=".35em">2</text>
+  <text class="yorliq orta qizil-y" x="240" y="142" dy=".35em">NO</text>
+  <!-- ekran_x = 350.0 + 24x, ekran_y = 106.0 - 24y -->
+  <line class="ab" x1="350.0" y1="106.0" x2="398.0" y2="58.0"/>
+  <line class="cd" x1="398.0" y1="58.0" x2="446.0" y2="106.0"/>
+  <circle class="n2" cx="398" cy="58" r="5"/>
+  <circle class="n2" cx="446" cy="106" r="5"/>
+  <circle class="n1" cx="350" cy="106" r="5"/>
+  <circle class="n1" cx="398" cy="58" r="8"/>
+  <circle class="n2" cx="398" cy="58" r="4"/>
+  <text class="son" x="332" y="22" dy=".35em">3</text>
+  <text class="yorliq orta yashil" x="398" y="142" dy=".35em">YES</text>
+  <!-- ekran_x = 34.0 + 24x, ekran_y = 264.0 - 24y -->
+  <line class="ab" x1="34.0" y1="264.0" x2="130.0" y2="264.0"/>
+  <line class="cd" x1="82.0" y1="264.0" x2="82.0" y2="192.0"/>
+  <circle class="n2" cx="82" cy="264" r="5"/>
+  <circle class="n2" cx="82" cy="192" r="5"/>
+  <circle class="n1" cx="34" cy="264" r="5"/>
+  <circle class="n1" cx="130" cy="264" r="5"/>
+  <text class="son" x="16" y="168" dy=".35em">4</text>
+  <text class="yorliq orta yashil" x="82" y="288" dy=".35em">YES</text>
+  <!-- ekran_x = 185.0 + 22x, ekran_y = 228.0 - 22y -->
+  <line class="ab" x1="185.0" y1="228.0" x2="229.0" y2="228.0"/>
+  <line class="cd" x1="207.0" y1="237.0" x2="295.0" y2="237.0"/>
+  <circle class="n2" cx="207" cy="237" r="5"/>
+  <circle class="n2" cx="295" cy="237" r="5"/>
+  <circle class="n1" cx="185" cy="228" r="5"/>
+  <circle class="n1" cx="229" cy="228" r="5"/>
+  <text class="son" x="174" y="168" dy=".35em">5</text>
+  <text class="yorliq orta yashil" x="240" y="288" dy=".35em">YES</text>
+  <!-- ekran_x = 358.0 + 16x, ekran_y = 268.0 - 16y -->
+  <line class="ab" x1="358.0" y1="268.0" x2="390.0" y2="236.0"/>
+  <line class="cd" x1="406.0" y1="220.0" x2="438.0" y2="188.0"/>
+  <circle class="n2" cx="406" cy="220" r="5"/>
+  <circle class="n2" cx="438" cy="188" r="5"/>
+  <circle class="n1" cx="358" cy="268" r="5"/>
+  <circle class="n1" cx="390" cy="236" r="5"/>
+  <text class="son" x="332" y="168" dy=".35em">6</text>
+  <text class="yorliq orta qizil-y" x="398" y="288" dy=".35em">NO</text>
+  <line class="tor" x1="161" y1="12" x2="161" y2="296"/>
+  <line class="tor" x1="319" y1="12" x2="319" y2="296"/>
+  <line class="tor" x1="12" y1="154" x2="468" y2="154"/>
+</svg>

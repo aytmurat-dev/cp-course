@@ -5,15 +5,17 @@ prerequisites: [signed-area, gcd-lcm]
 
 ## Kirish
 
-Shahar xaritasiga yangi velosiped yo'lagi chizilmoqda. Muhandis bilishi kerak: yo'lak eski quvur bilan kesishadimi? Ikkalasi ham kesma. Ular bir nuqtada kesishishi, faqat uchlari bilan tegishishi, bitta chiziq ustida qisman ustma-ust tushishi yoki umuman uchrashmasligi mumkin. Bu darsda oldingi darsdagi orientatsiya testi yordamida ikki kesma kesishishini barcha chegaraviy holatlari bilan aniq hal qilishni o'rganasiz. Keyin shu g'oyalardan ko'pburchak ichidagi nuqta, kesmadagi butun nuqtalar, Pik teoremasi va qavariq qobiq masalalarida foydalanamiz.
+Shahar xaritasiga yangi velosiped yo'lagi chizilmoqda. Yo'lak eski quvur bilan kesishadimi? Ular bir nuqtada kesishishi, faqat uchlari bilan tegishishi, qisman ustma-ust tushishi yoki umuman uchrashmasligi mumkin.
+
+Bu darsda oldingi darsdagi burilish ishorasi yordamida ikki kesma kesishishini hamma chegaraviy holatlari bilan aniqlashni o'rganasiz.
 
 ## Muammo
 
-Ikki uchi bilan berilgan to'g'ri chiziq bo'lagi **kesma (segment)** deyiladi; uchlari ham kesmaga tegishli. Uchlari ustma-ust tushgan kesma bitta nuqtadan iborat bo'ladi.
+Ikki uchi bilan berilgan to'g'ri chiziq bo'lagi **kesma (segment)** deyiladi, uchlari ham unga kiradi. Uchlari ustma-ust tushsa, kesma bitta nuqta bo'lib qoladi.
 
 $t$ ta test berilgan. Har birida $AB$ va $CD$ kesmalari bor. Ularning kamida bitta umumiy nuqtasi bormi?
 
-- **Kirish:** birinchi qatorda $t$, keyingi $t$ ta qatorning har birida sakkizta butun son $x_A\ y_A\ x_B\ y_B\ x_C\ y_C\ x_D\ y_D$.
+- **Kirish:** birinchi qatorda $t$, keyingi $t$ ta qatorda sakkizta butun son: $x_A\ y_A\ x_B\ y_B\ x_C\ y_C\ x_D\ y_D$.
 - **Chiqish:** har bir test uchun alohida qatorda `YES` yoki `NO`.
 - **Cheklovlar:** $1\le t\le10^5$, $|x|,|y|\le10^9$. Kesmalar bitta chiziqda yotishi, uchlari bilan tegishishi va nol uzunlikda bo'lishi mumkin.
 - Vaqt chegarasi: 1 soniya. Xotira chegarasi: 256 MB.
@@ -43,42 +45,83 @@ NO
 YES
 ```
 
-1-testda kesmalar "X" shaklida $(2,2)$ da kesishadi. 3-testda ular umumiy uchga ega, 4-testda $C$ uchi $AB$ ning o'rtasiga tegadi. 5- va 6-testlarda kesmalar bitta chiziqda: birinchisida ustma-ust tushadi, ikkinchisida yo'q. 7-testda $AB$ — nuqta, u $CD$ ustida yotadi.
+7-testda $AB$ — bitta nuqta, u $CD$ ustida yotadi. Qolganlarini G'oya bo'limida rasmda ko'ramiz.
 
-Odatiy birinchi fikr — to'g'ri chiziqlarni $y=kx+m$ ko'rinishida yozib, kesishish nuqtasini topish va u ikkala kesmada yotishini tekshirish. Amallar soni kam, lekin tarmoqlar ko'p: vertikal kesmada $k$ mavjud emas, parallel chiziqlarda nolga bo'linadi, ustma-ust chiziqlarda nuqta cheksiz ko'p, nol uzunlikdagi kesmada chiziqning o'zi yo'q. Kesishish nuqtasi kasr son bo'lib, `double` da taqqoslanadi. Quyidagi usul bo'lishni umuman ishlatmaydi: faqat vektor ko'paytmalarning ishoralari kerak.
+Sodda usul — ikkala to'g'ri chiziq tenglamasini $y=kx+m$ ko'rinishida yozib, kesishish nuqtasini topish. Keyin u ikkala kesmada yotishini tekshirish. Amallar soni kam: $10^5$ ta testga bir necha million.
+
+Lekin alohida holatlar ko'p. Vertikal kesmada $k$ yo'q, parallel chiziqlarda nolga bo'linadi, nuqta-kesmada chiziqning o'zi yo'q. Kesishish nuqtasi esa kasr son, u yaxlitlanadi.
+
+Xato qayerdan kelyapti? Bizdan nuqtaning o'zi so'ralmagan, biz esa uni hisoblayapmiz. "Ha" yoki "yo'q" uchun ishoralar yetadi.
 
 ## G'oya
 
-### Ikki tomonda yotish
+### Kim qaysi tomonda?
 
-$CD$ kesmasi $AB$ to'g'ri chizig'ini kesib o'tsa, $C$ va $D$ bu chiziqning turli tomonlarida yotadi. "Uchburchakning ishorali yuzi" darsiga ko'ra, bu $\vec{AB}\times\vec{AC}$ va $\vec{AB}\times\vec{AD}$ ning ishoralari qarama-qarshi degani. Lekin 2-test bu yetarli emasligini ko'rsatadi: $C=(3,1)$ va $D=(4,-1)$ $AB$ chizig'ining turli tomonida, ammo $CD$ chizig'i bilan kesishish nuqtasi $(3{,}5;\,0)$ $AB$ kesmasidan tashqarida. Shuning uchun shartni ikkala kesma uchun tekshiramiz:
+![Namunadagi birinchi olti test. Kesishadi: 1, 3, 4, 5. Kesishmaydi: 2, 6.](/topics/geometry-problems/geometry-problems-holatlar.svg)
 
-$$
-d_1=\vec{AB}\times\vec{AC},\quad d_2=\vec{AB}\times\vec{AD},\quad d_3=\vec{CD}\times\vec{CA},\quad d_4=\vec{CD}\times\vec{CB}.
-$$
+Ko'k — $AB$, binafsha — $CD$. 5-testda kesmalar aslida bitta chiziqda, ko'rinishi uchun sal surib chizilgan.
 
-$d_1,d_2$ noldan farqli va qarama-qarshi ishorali, $d_3,d_4$ ham shunday bo'lsa, kesmalar ikkalasining ham ichki nuqtasida kesishadi. Bu **ichki kesishish (proper intersection)** deyiladi.
+$AB$ ni ikki tomonga davom ettiramiz va qaraymiz: $C$ va $D$ uning qaysi tomonida? Buni oldingi darsdagi vektor ko'paytma aytadi: chap — $+$, o'ng — $-$, chiziq ustida — 0. Keyin $CD$ ni davom ettirib, $A$ va $B$ ni ham shunday tekshiramiz.
 
-### Chegaraviy holatlar
+| № | $C$ | $D$ | $A$ | $B$ | Javob |
+|---|---|---|---|---|---|
+| 1 | $+$ | $-$ | $-$ | $+$ | `YES` |
+| 2 | $+$ | $-$ | $-$ | $-$ | `NO` |
+| 3 | $0$ | $-$ | $-$ | $0$ | `YES` |
+| 4 | $0$ | $+$ | $+$ | $-$ | `YES` |
+| 5 | $0$ | $0$ | $0$ | $0$ | `YES` |
+| 6 | $0$ | $0$ | $0$ | $0$ | `NO` |
 
-Biror $d_i=0$ bo'lsa, bitta uch ikkinchi kesmaning to'g'ri chizig'ida yotadi. Bunday holatlarning hammasini bitta savol hal qiladi: **birorta uch boshqa kesmada yotadimi?** Buni oldingi darsdagi `onSegment` tekshiradi. Algoritm:
+1. $C$ va $D$ ko'k chiziqning ikki tomonida, $A$ va $B$ ham binafsha chiziqning ikki tomonida. Kesmalar "X" bo'lib kesishgan.
+2. $C$ va $D$ ko'k chiziqning ikki tomonida, lekin $A$ va $B$ binafsha chiziqning bir tomonida. Ko'k kesma binafshaga yetib bormagan.
+3. $C$ da nol: u ko'k chiziq ustida. Bu nuqta ko'k kesmaning uchi ham — tegishadi.
+4. $C$ yana ko'k chiziqda, aynan kesmaning o'rtasida.
+5. Hammasi bitta chiziqda, $C$ ko'k kesma ichida.
+6. Hammasi yana bitta chiziqda, lekin birorta uch ikkinchi kesmada emas.
 
-1. $d_1d_2<0$ va $d_3d_4<0$ bo'lsa (ishoralar bo'yicha) — `YES`.
-2. Aks holda $C$ yoki $D$ $AB$ da, yoki $A$ yoki $B$ $CD$ da yotsa — `YES`.
+**Ikkala juftlik ham qarama-qarshi tomonda bo'lsa, kesmalar kesishadi. Nol chiqsa, bitta savol qoladi: birorta uch ikkinchi kesmaning ustidami?**
+
+### Usul
+
+To'rtta ishorani $d_1,d_2,d_3,d_4$ deb belgilaymiz, jadvaldagi $C$, $D$, $A$, $B$ ustunlari tartibida:
+
+- $d_1$ va $d_2$ — $\vec{AB}\times\vec{AC}$ va $\vec{AB}\times\vec{AD}$ ishoralari;
+- $d_3$ va $d_4$ — $\vec{CD}\times\vec{CA}$ va $\vec{CD}\times\vec{CB}$ ishoralari.
+
+1. $d_1$ va $d_2$ qarama-qarshi, $d_3$ va $d_4$ ham qarama-qarshi bo'lsa — `YES`. Bu — **ichki kesishish (proper intersection)**: umumiy nuqta ikkala kesmaning ham ichida.
+2. Aks holda to'rtta uchni tekshiramiz: $C$ yoki $D$ $AB$ da, $A$ yoki $B$ $CD$ da yotsa — `YES`. Buni "Uchburchakning ishorali yuzi" darsidagi `onSegment` bajaradi.
 3. Aks holda — `NO`.
 
 > [!NOTE]
-> To'xtang va o'ylang: 1-qadamdagi qat'iy shartni "$d_1d_2\le0$ va $d_3d_4\le0$" deb soddalashtirsak, 2-qadam kerak bo'lmay qoladimi? 6-testga qarang.
+> To'xtang va o'ylang: 1-qadamda nollarga ham ruxsat bersak, ya'ni $d_1d_2\le0$ va $d_3d_4\le0$ deb yozsak, 2-qadam kerak bo'lmay qoladimi?
 
-6-testda to'rttala $d_i$ nol: kesmalar bitta chiziqda. Soddalashtirilgan shart `YES` deydi, lekin kesmalar orasida bo'shliq bor. Bir chiziqda yotgan kesmalar uchun orientatsiya hech narsa demaydi — 2-qadamdagi tekshiruv shart.
+<details>
+<summary>Javobni ko'rish</summary>
+
+Yo'q. 6-testda hamma ishora nol, shart bajariladi va dastur `YES` deydi. Kesmalar orasida esa bo'shliq bor. 5- va 6-testlarning ishoralari bir xil, demak ishoralarning o'zi ularni ajrata olmaydi.
+
+</details>
+
+Shuning uchun bitta chiziqdagi kesmalarda `onSegment` tekshiruvi shart.
 
 ### Nega bu to'g'ri?
 
-**1-qadam to'g'ri.** $C$ va $D$ $AB$ chizig'ining qat'iy turli tomonlarida, shuning uchun $CD$ kesmasi bu chiziqni $C$ va $D$ orasidagi $X$ nuqtada kesadi. Xuddi shunday, $AB$ kesmasi $CD$ chizig'ini $Y$ nuqtada kesadi. Chiziqlar parallel emas: parallel bo'lsa, $C$ va $D$ bir tomonda yoki chiziqning ustida bo'lardi. Ikki parallel bo'lmagan chiziq faqat bitta nuqtada kesishadi, $X$ ham, $Y$ ham ikkala chiziqda yotadi, demak $X=Y$ — bu nuqta ikkala kesmaga tegishli. 2-qadam esa umumiy nuqtani bevosita ko'rsatadi.
+1-testda $C$ va $D$ ko'k chiziqning ikki tomonida, demak binafsha kesma ko'k chiziqni kesadi. $A$ va $B$ haqida ham shunday: ko'k kesma binafsha chiziqni kesadi. Ikki chiziqning umumiy nuqtasi bitta, demak u ikkala kesmada ham yotadi.
 
-**Hech bir kesishish qolib ketmaydi.** Kesmalar $X$ nuqtada kesishsin. $X$ biror kesmaning uchi bo'lsa, uni 2-qadam topadi. Aks holda $X$ ikkala kesmaning ham ichida. Kesmalar bitta chiziqda yotsa, ularning umumiy qismi ham kesma va uning har bir chekkasi kesmalardan birining uchi — 2-qadam uni topadi. Chiziqlar har xil bo'lsa, $C$ $AB$ chizig'ida yotmaydi: aks holda $CD$ chizig'i $AB$ chizig'ining ikki nuqtasi $C$ va $X$ dan o'tib, u bilan ustma-ust tushardi. $D$ ham shunday. $X$ esa $C$ va $D$ orasida, demak ular qat'iy turli tomonda: $d_1d_2<0$. Simmetrik ravishda $d_3d_4<0$, va 1-qadam `YES` deydi. Nol uzunlikdagi kesmada ichki nuqta yo'q, shuning uchun u doim 2-qadamga tushadi.
+Kesmalar boshqacha uchrashsa, umumiy qismda albatta biror uch bor: tegishish nuqtasi yoki ustma-ust qismning cheti. Uni 2-qadam topadi.
+
+<details>
+<summary>To'liq isbot</summary>
+
+Kesmalarning umumiy nuqtasi $X$ bo'lsin. $X$ biror kesmaning uchi bo'lsa, 2-qadam uni topadi. Aks holda $X$ ikkala kesmaning ichida.
+
+Kesmalar bitta chiziqda bo'lsa, umumiy qism ham kesma va uning cheti kesmalardan birining uchi — yana 2-qadam. Chiziqlar har xil bo'lsa, $C$ $AB$ chizig'ida yotmaydi: aks holda ikki chiziqda ikkita umumiy nuqta $C$ va $X$ bo'lib, ular ustma-ust tushardi. $D$ ham shunday. $X$ esa $C$ va $D$ orasida, demak ular turli tomonda. $A$ va $B$ uchun ham shu mulohaza — 1-qadam `YES` deydi.
+
+</details>
 
 ## Amalga oshirish
+
+`struct P` va `onSegment` — oldingi darslardagining o'zi. `sgn` sonning ishorasini 1, 0 yoki $-1$ qilib qaytaradi.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -92,7 +135,11 @@ struct P {
     long long cross(const P& o) const { return x * o.y - y * o.x; }
 };
 
-int sgn(long long v) { return (v > 0) - (v < 0); }
+int sgn(long long v) {
+    if (v > 0) return 1;
+    if (v < 0) return -1;
+    return 0;
+}
 
 bool onSegment(P a, P b, P p) {
     return (b - a).cross(p - a) == 0 && (a - p).dot(b - p) <= 0;
@@ -101,7 +148,7 @@ bool onSegment(P a, P b, P p) {
 bool intersect(P a, P b, P c, P d) {
     int d1 = sgn((b - a).cross(c - a)), d2 = sgn((b - a).cross(d - a));
     int d3 = sgn((d - c).cross(a - c)), d4 = sgn((d - c).cross(b - c));
-    if (d1 * d2 < 0 && d3 * d4 < 0) return true;   // ichki kesishish
+    if (d1 * d2 < 0 && d3 * d4 < 0) return true;  // ichki kesishish
     return onSegment(a, b, c) || onSegment(a, b, d) ||
            onSegment(c, d, a) || onSegment(c, d, b);
 }
@@ -121,75 +168,86 @@ int main() {
 }
 ```
 
-- `struct P` va `onSegment` — oldingi darslardagining aynan o'zi.
-- `sgn` faqat ishorani ($-1$, $0$, $1$) qaytaradi. Vektor ko'paytmalar $8\cdot10^{18}$ gacha yetadi, ularning ko'paytmasi `long long` ga sig'maydi; ishoralar ko'paytmasi esa xavfsiz.
-- Dasturda bo'lish ham, haqiqiy son ham yo'q, shuning uchun javob aniq.
-- Nol uzunlikdagi kesma alohida tekshirilmaydi: $A=B$ bo'lsa $d_1=d_2=0$, `onSegment(c, d, a)` esa nuqtaning $CD$ da yotishini to'g'ri aniqlaydi.
+- `d1 * d2 < 0` — ishoralar qarama-qarshi: bittasi 1, ikkinchisi $-1$.
+- Bo'lish ham, kasr son ham yo'q, shuning uchun javob doim aniq.
+- Nuqta-kesma alohida tekshirilmaydi. $A=B$ bo'lsa, `d1 = d2 = 0` va 2-qadam ishlaydi.
 
 ## Misol
 
-Namunadagi testlar uchun $d_1,\dots,d_4$ qiymatlari (dastur ularning faqat ishorasini ishlatadi):
+Yangi to'rtta test. Jadvalda vektor ko'paytmalarning o'zi, dastur ulardan faqat ishorani oladi:
 
-| № | $d_1$ | $d_2$ | $d_3$ | $d_4$ | 1-qadam | 2-qadam | Javob |
-|---|---|---|---|---|---|---|---|
-| 1 | 16 | −16 | −16 | 16 | ha | — | `YES` |
-| 2 | 2 | −2 | −7 | −3 | yo'q | hech bir uch | `NO` |
-| 3 | 0 | −8 | −8 | 0 | yo'q | $C$ $AB$ da | `YES` |
-| 4 | 0 | 12 | 6 | −6 | yo'q | $C$ $AB$ da | `YES` |
-| 5 | 0 | 0 | 0 | 0 | yo'q | $C$ $AB$ da | `YES` |
-| 6 | 0 | 0 | 0 | 0 | yo'q | hech bir uch | `NO` |
-| 7 | 0 | 0 | 0 | 0 | yo'q | $A$ $CD$ da | `YES` |
+1. $AB$: $(0,0)$–$(6,3)$, $CD$: $(2,1)$–$(4,5)$
+2. $AB$: $(0,0)$–$(4,0)$, $CD$: $(1,1)$–$(3,1)$
+3. $AB$: $(0,0)$–$(4,2)$, $CD$: $(0,2)$–$(4,0)$
+4. $AB$: $(3,3)$–$(3,3)$, $CD$: $(0,0)$–$(2,2)$
 
-2-testda $d_1,d_2$ qarama-qarshi, lekin $d_3,d_4$ ikkalasi manfiy: $A$ va $B$ $CD$ chizig'ining bir tomonida. 5- va 6-testlar 1-qadamda bir xil ko'rinadi, ularni faqat 2-qadam ajratadi: $(1,0)$ nuqta $[(0,0),(2,0)]$ ichida, $(3,3)$ va $(5,5)$ esa $[(0,0),(2,2)]$ dan tashqarida.
+| № | $d_1$ | $d_2$ | $d_3$ | $d_4$ | Javob |
+|---|---|---|---|---|---|
+| 1 | $0$ | $18$ | $6$ | $-12$ | `YES` |
+| 2 | $4$ | $4$ | $-2$ | $-2$ | `NO` |
+| 3 | $8$ | ? | ? | $8$ | ? |
+| 4 | ? | ? | ? | ? | ? |
+
+1-testda $d_1=0$, shuning uchun 1-qadam bajarilmaydi. Lekin $C=(2,1)$ $AB$ ning ustida yotadi, `onSegment` uni topadi. 2-testda kesmalar parallel: ikkala juftlik ham bir tomonda.
+
+Qolganini o'zingiz to'ldiring. 4-testda $AB$ — nuqta: u $CD$ chizig'idami, $CD$ kesmasida-chi?
+
+<details>
+<summary>Tekshirish</summary>
+
+| № | $d_1$ | $d_2$ | $d_3$ | $d_4$ | Javob |
+|---|---|---|---|---|---|
+| 3 | $8$ | $-8$ | $-8$ | $8$ | `YES` |
+| 4 | $0$ | $0$ | $0$ | $0$ | `NO` |
+
+3-testda ichki kesishish. 4-testda $(3,3)$ nuqta $CD$ chizig'ida, lekin kesmadan tashqarida: $(-3,-3)\cdot(-1,-1)=6>0$.
+
+</details>
 
 ## Murakkablik
 
-Har bir test 1-qadamda 4 ta vektor ko'paytma, 2-qadamda eng ko'pi bilan 4 ta `onSegment` (har birida bitta vektor va bitta skalyar ko'paytma) oladi. Bu $O(1)$, jami vaqt **$O(t)$**: $t=10^5$ da eng ko'pi bilan $8\cdot10^5$ ta vektor va $4\cdot10^5$ ta skalyar ko'paytma. Qo'shimcha xotira **$O(1)$**.
+Har bir testga 1-qadamda 4 ta vektor ko'paytma, 2-qadamda ko'pi bilan 4 ta `onSegment` ketadi. Bu $O(1)$, jami vaqt **$O(t)$**: $t=10^5$ da ko'pi bilan $1{,}2\cdot10^6$ ta vektor va skalyar ko'paytma. Sodda usul ham shuncha tez, lekin u bo'ladi, yaxlitlaydi va har bir maxsus holatga alohida `if` talab qiladi.
+
+Qo'shimcha xotira **$O(1)$**.
 
 ## Variantlar
 
-Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Ularda `struct P`, `sgn` va `onSegment` e'lon qilingan, ko'pburchakning `n` ta uchi `p[0]`, …, `p[n-1]` aylanib chiqish tartibida berilgan va tomonlari o'zaro kesishmaydi deb hisoblaymiz.
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. `struct P` va `onSegment` tayyor. Ko'pburchakning `n` ta uchi `p` da aylanib chiqish tartibida, tomonlari kesishmaydi.
 
 ### Nuqta ko'pburchak ichidami?
 
-$q$ nuqtadan o'ngga gorizontal nur chiqaramiz va u ko'pburchak tomonlarini necha marta kesishini sanaymiz. Har bir kesishishda nur ichkaridan tashqariga yoki aksincha o'tadi, shuning uchun toq son — ichkarida, juft son — tashqarida. Bu **nur otish usuli (ray casting)** deyiladi. Avval chegarani tekshiramiz, keyin har bir tomonni pastki uchidan yuqori uchiga yo'naltiramiz. Tomon nurni kesadi, agar $q_y$ uning $[y_{\text{past}},\,y_{\text{yuqori}})$ yarim ochiq oralig'ida bo'lsa va $q$ tomondan chapda yotsa ($\vec{ab}\times\vec{aq}>0$), ya'ni kesishish nuqtasi $q$ dan o'ngda bo'lsa.
+"Hudud chegarasi ko'pburchak bilan berilgan. Telefon signali hudud ichidami?"
+
+$q$ dan o'ngga nur chiqaramiz va u nechta tomonni kesishini sanaymiz. Har bir kesishishda ichkaridan tashqariga yoki aksincha o'tamiz. Toq son — ichkarida, juft son — tashqarida. Bu — **nur otish usuli (ray casting)**.
+
+![O'yilgan beshburchak. q1(1,2) dan chiqqan nur tomonlarni 3 marta kesadi, q2(2,3) dan chiqqani 2 marta.](/topics/geometry-problems/geometry-problems-nur.svg)
+
+Sariq nuqtalar — kesishishlar: $q_1$ ichkarida (3 ta), $q_2$ tashqarida (2 ta).
 
 ```cpp
 // 0 — tashqarida, 1 — ichkarida, 2 — chegarada
 int inPolygon(const vector<P>& p, P q) {
     int n = p.size();
-    bool in = false;
+    int cnt = 0;
     for (int i = 0; i < n; i++) {
         P a = p[i], b = p[(i + 1) % n];
         if (onSegment(a, b, q)) return 2;
-        if (a.y > b.y) swap(a, b);                  // a — pastki uch
-        if (a.y <= q.y && q.y < b.y && (b - a).cross(q - a) > 0) in = !in;
+        if (a.y > b.y) swap(a, b);  // a — pastki uch
+        if (a.y <= q.y && q.y < b.y && (b - a).cross(q - a) > 0) cnt++;
     }
-    return in ? 1 : 0;
+    return cnt % 2;
 }
 ```
 
-"O'yiq" beshburchak $(0,0)$, $(4,0)$, $(4,4)$, $(2,1)$, $(0,4)$ va $q=(1,1)$ ni olaylik. Nur o'yiqning pastki uchi $(2,1)$ dan o'tadi: bu uch ikkala qo'shni tomonning pastki uchi, shuning uchun ikki marta sanaladi va juft-toqlik o'zgarmaydi. Keyin nur $x=4$ dagi tomonni kesadi: jami 3 ta, toq — nuqta ichkarida. Gorizontal tomonlar yarim ochiq shart tufayli hech qachon sanalmaydi. Bitta so'rov $O(n)$ vaqt oladi.
+Tomonning pastki uchi sanaladi, yuqorisi yo'q: bu — yarim ochiq oraliq. Shunda nur uchdan o'tsa ham, sanoq buzilmaydi. `cross > 0` — $q$ tomondan chapda, ya'ni kesishish o'ngda. Bitta nuqta $O(n)$ vaqt oladi.
 
-### Kesmadagi butun nuqtalar
+### Panjara nuqtalari va Pik teoremasi
 
-Ikkala koordinatasi butun bo'lgan nuqta **panjara nuqtasi (lattice point)** deyiladi. $A$ va $B$ panjara nuqtalari bo'lsa, $AB$ kesmada uchlari bilan birga $\gcd(|x_B-x_A|,\,|y_B-y_A|)+1$ ta panjara nuqtasi bor:
+"Ko'pburchakning uchlari butun koordinatali. Uning ichida nechta butun koordinatali nuqta bor?"
 
-```cpp
-long long cnt = gcd(llabs(b.x - a.x), llabs(b.y - a.y)) + 1;   // ikkala uchi ham
-```
+Bunday nuqta **panjara nuqtasi (lattice point)** deyiladi. $S$ — yuz, $B$ — chegaradagi, $I$ — ichkaridagi panjara nuqtalari soni bo'lsin. **Pik teoremasi (Pick's theorem)**: $S=I+\frac B2-1$. Uni isbotsiz qabul qilamiz.
 
-$g=\gcd(|dx|,|dy|)$ bo'lsin. $A$ dan $(dx/g,\,dy/g)$ qadam bilan yursak, $g$ qadamda $B$ ga yetamiz va $g+1$ ta panjara nuqtasidan o'tamiz. Boshqasi yo'q: kesmadagi nuqta $A+s\cdot(dx,dy)$ ko'rinishida, va u panjara nuqtasi bo'lsa, $s\cdot dx$ va $s\cdot dy$ butun. "EKUB, EKUK va Evklid algoritmi" darsidagi kengaytirilgan Evklid algoritmiga ko'ra, $dx\cdot x+dy\cdot y=g$ bo'ladigan butun $x,y$ mavjud. Demak, $s\cdot g=(s\cdot dx)\,x+(s\cdot dy)\,y$ ham butun va $s=k/g$. Masalan, $(0,0)$–$(6,4)$ da $\gcd(6,4)+1=3$ ta nuqta: $(0,0)$, $(3,2)$, $(6,4)$. $A=B$ bo'lsa, $\gcd(0,0)=0$ va javob 1.
-
-### Pik teoremasi
-
-Uchlari panjara nuqtalarida bo'lgan, tomonlari o'zaro kesishmaydigan ko'pburchak uchun **Pik teoremasi (Pick's theorem)** o'rinli:
-
-$$
-S=I+\frac B2-1,
-$$
-
-bunda $I$ — ichkaridagi, $B$ — chegaradagi panjara nuqtalari soni. $S$ ni Gauss formulasi, $B$ ni tomonlar bo'yicha EKUB lar yig'indisi beradi: har bir tomon o'zining bitta uchisiz sanaladi, shuning uchun uchlar ikki marta sanalmaydi. Shundan $I=(2S-B+2)/2$:
+Yuzni Gauss formulasi beradi. $B$ uchun har bir tomonda EKUB kerak: $(6,4)$ vektorda $\gcd(6,4)=2$, ya'ni u ikkita $(3,2)$ qadamdan iborat. Bitta uchini sanamasak, tomonga aynan $\gcd$ ta nuqta to'g'ri keladi.
 
 ```cpp
 long long s2 = 0, B = 0;
@@ -201,93 +259,115 @@ for (int i = 0; i < n; i++) {
 long long I = (llabs(s2) - B + 2) / 2;
 ```
 
-$(0,0)$, $(4,0)$, $(0,4)$ uchburchagida $2S=16$, $B=4+4+4=12$, $I=(16-12+2)/2=3$: bular $(1,1)$, $(1,2)$, $(2,1)$. Teoremani isbotsiz qabul qilamiz. Vaqt $O(n\log C)$, bunda $C$ — koordinatalar chegarasi.
+$(0,0)$, $(4,0)$, $(0,4)$ uchburchagida $2S=16$, $B=12$, $I=3$: $(1,1)$, $(1,2)$, $(2,1)$.
 
 ### Qavariq qobiq
 
-Barcha nuqtalarni o'z ichiga olgan eng kichik qavariq ko'pburchak **qavariq qobiq (convex hull)** deyiladi: mixlar atrofiga tortilgan rezinka shaklini oladi. **Andrew algoritmi (monotone chain)** nuqtalarni $(x,y)$ bo'yicha saralaydi va chapdan o'ngga pastki zanjirni quradi. Yangi nuqta oxirgi ikki nuqta bilan chapga burilish hosil qilmasa ($\times\le0$), oxirgi nuqta tashlab yuboriladi. Keyin xuddi shu ish o'ngdan chapga yuqori zanjir uchun takrorlanadi.
+"Maydonda $n$ ta daraxt bor. Hammasini o'raydigan eng qisqa devor uzunligini toping."
+
+Devor — mixlar atrofiga tortilgan rezinka shaklida. Bu — **qavariq qobiq (convex hull)**. Uni topish yechimning birinchi qadami, keyin tomonlar uzunligini qo'shamiz.
+
+![9 ta nuqta va ularning qavariq qobig'i: (0,0), (4,0), (4,4), (0,4) uchli kvadrat.](/topics/geometry-problems/geometry-problems-qobiq.svg)
+
+Nuqtalarni $x$ bo'yicha saralaymiz va chapdan o'ngga yurib, pastki zanjirni quramiz. Yangi nuqtaga chapga burilmasdan borilsa, oldingi nuqta ortiqcha — olib tashlaymiz. Keyin orqaga qaytib, yuqori zanjirni xuddi shunday quramiz.
 
 ```cpp
-vector<P> convexHull(vector<P> p) {               // nuqtalar har xil
+bool byX(const P& a, const P& b) {  // sort uchun: a oldin turadimi?
+    if (a.x != b.x) return a.x < b.x;
+    return a.y < b.y;
+}
+
+vector<P> convexHull(vector<P> p) {  // nuqtalar har xil
     if (p.size() <= 1) return p;
-    sort(p.begin(), p.end(), [](const P& a, const P& b) {
-        return a.x != b.x ? a.x < b.x : a.y < b.y;
-    });
+    sort(p.begin(), p.end(), byX);
     vector<P> h;
-    for (int pass = 0; pass < 2; pass++) {        // 0 — pastki, 1 — yuqori zanjir
-        size_t start = h.size();
-        for (const P& q : p) {
-            while (h.size() >= start + 2 &&
-                   (h.back() - h[h.size() - 2]).cross(q - h[h.size() - 2]) <= 0)
+    for (int pass = 0; pass < 2; pass++) {
+        int start = h.size();  // shu zanjir boshlangan joy
+        for (P q : p) {
+            while ((int)h.size() >= start + 2) {
+                P a = h[h.size() - 2], b = h.back();
+                if ((b - a).cross(q - a) > 0) break;  // chapga burildi
                 h.pop_back();
+            }
             h.push_back(q);
         }
-        h.pop_back();                             // u keyingi zanjirning boshi
+        h.pop_back();  // keyingi zanjir shu nuqtadan boshlanadi
         reverse(p.begin(), p.end());
     }
     return h;
 }
 ```
 
-Natija soat miliga teskari tartibda, bir chiziqda yotgan ortiqcha uchlarsiz chiqadi. `start` yuqori zanjir qurilayotganda pastki zanjirni o'chirib yubormaslik uchun kerak. $(0,0)$, $(2,1)$, $(4,0)$, $(3,2)$, $(4,4)$, $(1,3)$, $(0,4)$, $(2,2)$, $(2,0)$ uchun qobiq: $(0,0)$, $(4,0)$, $(4,4)$, $(0,4)$. Har bir nuqta har bir zanjirga bir marta qo'shilib, ko'pi bilan bir marta olinadi, shuning uchun saralashdan keyingi ish $O(n)$, jami $O(n\log n)$.
+`sort` ning uchinchi argumenti — solishtirish funksiyasi. Vaqt $O(n\log n)$, asosan saralash.
 
 ## Ko'p uchraydigan xatolar
 
 ### Faqat ichki kesishishni tekshirish
 
-2-qadamni unutgan dastur namunadagi 3-, 4-, 5- va 7-testlarda `NO` deydi. Masala "kamida bitta umumiy nuqta" haqida bo'lsa, tegishish ham kesishishdir. Shartni o'qing: ba'zan aynan ichki kesishish so'raladi, unda 2-qadam olib tashlanadi.
+`onSegment` qatori unutilsa, tegishgan kesmalar yo'qoladi. Namunadagi 3-, 4-, 5- va 7-testlarda `YES` o'rniga `NO` chiqadi. Tuzatish: 2-qadamni yozing. Shartda "ichki nuqtada kesishadimi?" deyilsa, aksincha, 2-qadam kerak emas.
 
-### Shartni `<= 0` bilan soddalashtirish
+### Nur uchdan o'tganda ikki marta sanash
 
-G'oya bo'limidagi savolni eslang: bir chiziqda yotgan, lekin ajralgan kesmalar (6-test) uchun hamma $d_i=0$ va dastur `YES` deydi. Nol orientatsiya "kesishadi" degani emas — uchlarni `onSegment` bilan tekshiring.
-
-### Nurning uchdan o'tishi
-
-Ko'pburchak ichidagi nuqtada yopiq oraliq $[y_{\text{past}},\,y_{\text{yuqori}}]$ ishlatilsa, nur uchdan o'tganda ikki marta sanaladi. Romb $(2,0)$, $(4,2)$, $(2,4)$, $(0,2)$ va uning markazi $(2,2)$ uchun nur $(4,2)$ uchidan o'tadi: yopiq oraliq 2 ta kesishish beradi va markaz "tashqarida" bo'lib qoladi. Yarim ochiq oraliq to'g'ri 1 ni beradi.
+`q.y < b.y` o'rniga `q.y <= b.y` yozilsa, uch ikkala tomonda ham sanaladi. Qarshi misol: $(2,0),(4,2),(2,4),(0,2)$ rombi va markazi $(2,2)$. 1 o'rniga 0 chiqadi. Tuzatish: pastki uch kiradi, yuqorisi kirmaydi.
 
 ### Pik teoremasida $B$ ni uchlar soni deb olish
 
-$B$ — chegaradagi barcha panjara nuqtalari, faqat uchlar emas. Yuqoridagi uchburchakda uchlar 3 ta, lekin $B=12$. $B=3$ olinsa, $I=(16-3+2)/2$ butun ham chiqmaydi.
+$B$ — chegaradagi *hamma* panjara nuqtalari. $(0,0),(4,0),(0,4)$ da uchlar 3 ta, $B$ esa 12. $B=3$ olinsa, 3 o'rniga 7 chiqadi. Tuzatish: har bir tomonda EKUB.
+
+### Vektor ko'paytmalarning o'zini ko'paytirish
 
 > [!WARNING]
-> `d1 * d2 < 0` ni ishorasiz, to'g'ridan-to'g'ri vektor ko'paytmalar bilan yozmang. Koordinatalar $10^9$ gacha bo'lsa, har bir ko'paytma $8\cdot10^{18}$ gacha, ularning ko'paytmasi esa $6{,}4\cdot10^{37}$ gacha yetadi va `long long` to'lib ketadi. Avval `sgn` bilan ishoraga o'ting.
+> `sgn` siz `d1 * d2 < 0` yozilsa, kichik testlar o'tadi, kattalarida ko'paytma to'lib ketadi. Qarshi misol: $(-65536,0)$–$(65536,0)$ va $(0,65536)$–$(0,-65536)$. Kesmalar "+" bo'lib kesishadi, lekin $d_1d_2=-2^{66}$ `long long` da odatda 0 bo'lib qoladi va `NO` chiqadi. Tuzatish: avval `sgn`, keyin ko'paytirish.
 
 ## Xulosa
 
-- Ikki kesma kesishadi $\iff$ ichki kesishish ($d_1d_2<0$ va $d_3d_4<0$) yoki birorta uch boshqa kesmada yotadi.
-- Bo'lish va haqiqiy sonlar kerak emas; ishoralarni `sgn` orqali solishtiring.
-- Ko'pburchak ichidagi nuqta: avval chegara, keyin nur kesishishlarining juft-toqligi, yarim ochiq oraliq qoidasi bilan.
-- Kesmada $\gcd(|dx|,|dy|)+1$ ta panjara nuqtasi bor; Pik teoremasi: $S=I+B/2-1$.
-- Qavariq qobiq: saralash va ikki zanjir, $O(n\log n)$.
+- Kesmalar kesishadi: ikkala juftlik qarama-qarshi tomonda yoki birorta uch ikkinchi kesmada yotadi.
+- Kesishish nuqtasini hisoblash shart emas, ishoralar yetadi.
+- Nol ishora "kesishadi" degani emas: `onSegment` bilan tekshiring.
+- Nur otish, Pik teoremasi va qavariq qobiq ham o'sha vektor ko'paytmaga tayanadi.
 
-**Qachon kerak?** "Kesishadimi?", "to'siqqa urilmaydimi?", "nuqta hudud ichidami?", "nechta butun nuqta?", "hammasini o'rab oladigan eng kichik ko'pburchak" kabi savollarda. Bu kursning oxirgi darsi: endi siz bilgan vektor amallari aylanalar, yarim tekisliklar va qavariq ko'pburchaklar bilan ishlaydigan murakkabroq geometriya algoritmlarining poydevori bo'ladi.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "yo'llar kesishadimi?", "to'siqqa urilmaydimi?" | to'rtta ishora va `onSegment` |
+| "nuqta hudud ichidami?" | nur otish, $O(n)$ |
+| "ichida nechta butun nuqta?" | Pik teoremasi va EKUB |
+| "hammasini o'raydigan eng qisqa devor" | qavariq qobiq |
+| koordinatalar butun, javob "ha" yoki "yo'q" | bo'lishsiz, `long long` da |
+
+**Ishlamaydi:** kesishish nuqtasining o'zi so'ralsa. Unda bo'lish kerak va javob kasr chiqadi. $10^5$ ta kesma ichidan kesishadigan juftlikni topishda ham har bir juftlikni tekshirib bo'lmaydi: ular $5\cdot10^9$ ga yaqin.
+
+**Adashtirmang:** "nuqta chiziqning qaysi tomonida?" — bitta vektor ko'paytma, "kesma chiziqni kesadimi?" — ikkita, "kesma kesmani kesadimi?" — to'rtta.
+
+Bu — kursning oxirgi darsi. Vektor amallari sizga aylanalar va qavariq ko'pburchaklar haqidagi murakkabroq masalalarda ham kerak bo'ladi.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
 | Kesma | Segment | Ikki uchi bilan berilgan to'g'ri chiziq bo'lagi. |
-| Ichki kesishish | Proper intersection | Kesmalarning ikkalasining ham ichki nuqtasida kesishishi. |
-| Nur otish usuli | Ray casting | Nurning ko'pburchak tomonlarini kesishlari soni juft-toqligidan foydalanish. |
-| Panjara nuqtasi | Lattice point | Ikkala koordinatasi butun bo'lgan nuqta. |
-| Pik teoremasi | Pick's theorem | $S=I+B/2-1$ — panjara ko'pburchagi yuzi va nuqtalari orasidagi bog'lanish. |
-| Qavariq qobiq | Convex hull | Barcha nuqtalarni o'z ichiga olgan eng kichik qavariq ko'pburchak. |
+| Ichki kesishish | Proper intersection | Umumiy nuqta ikkala kesmaning ham ichida, uchlarida emas. |
+| Nur otish usuli | Ray casting | Nur kesgan tomonlar sonining juft-toqligidan nuqta o'rnini aniqlash. |
+| Panjara nuqtasi | Lattice point | Ikkala koordinatasi butun nuqta. |
+| Pik teoremasi | Pick's theorem | $S=I+\frac B2-1$: yuz va panjara nuqtalari orasidagi bog'lanish. |
+| Qavariq qobiq | Convex hull | Hamma nuqtalarni o'raydigan eng kichik qavariq ko'pburchak. |
 
 ### O'zingizni tekshiring
 
-1. $AB$: $(0,0)$–$(6,3)$, $CD$: $(2,1)$–$(4,5)$. $d_1,\dots,d_4$ ni toping. Javob qaysi qadamda aniqlanadi?
-2. $(-3,2)$–$(9,-7)$ kesmada nechta panjara nuqtasi bor?
-3. $(0,0)$, $(5,0)$, $(5,3)$, $(0,3)$ to'rtburchagi uchun $I$ ni Pik teoremasi bilan toping va sanab tekshiring.
-4. Qavariq qobiq kodida `<= 0` ni `< 0` ga almashtirsak, yuqoridagi misolda nima o'zgaradi?
-5. $n$ uchli ko'pburchak va $q$ ta nuqta so'rovi uchun nur otish usuli qancha vaqt oladi? Nega chegarani alohida, birinchi bo'lib tekshiramiz?
+1. Qo'lda hisoblang: $AB$ — $(0,0)$–$(4,4)$, $CD$ — $(1,3)$–$(2,2)$. $d_1,\dots,d_4$ ishoralari qanday, javob qaysi qadamda chiqadi?
+2. $(0,0)$, $(5,0)$, $(5,3)$, $(0,3)$ to'rtburchagida Pik teoremasi bilan $I$ ni toping va sanab tekshiring.
+3. Bu yerda shu usul ishlaydimi? "Ikki yo'l qaysi nuqtada kesishadi?" "Robot to'g'ri yurib, devorga uriladimi?"
+4. Xato qayerda? `if (d1 * d2 <= 0 && d3 * d4 <= 0) return true;`
+5. $(-3,2)$–$(9,-7)$ kesmada uchlari bilan birga nechta panjara nuqtasi bor?
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. $d_1=(6,3)\times(2,1)=0$, $d_2=(6,3)\times(4,5)=18$, $d_3=(2,4)\times(-2,-1)=6$, $d_4=(2,4)\times(4,2)=-12$. 1-qadam bajarilmaydi ($d_1=0$), lekin 2-qadamda $C=(2,1)$ $AB$ da yotadi: $(-2,-1)\cdot(4,2)=-10\le0$. Javob `YES`.
-2. $\gcd(12,9)+1=3+1=4$ ta: $(-3,2)$, $(1,-1)$, $(5,-4)$, $(9,-7)$.
-3. $2S=30$, $B=5+3+5+3=16$, $I=(30-16+2)/2=8$. Sanash: $x\in\{1,2,3,4\}$, $y\in\{1,2\}$ — $4\cdot2=8$.
-4. Bir chiziqda yotgan chegara nuqtalari ham qobiqqa kiradi: $(0,0)$, $(2,0)$, $(4,0)$, $(4,4)$, $(0,4)$.
-5. Har bir so'rov $O(n)$, jami $O(nq)$. Chegaradagi nuqta uchun nurning juft-toqligi ma'nosiz: tomon ustidagi nuqtani ichkari yoki tashqari deb hisoblash tasodifga bog'liq bo'lib qoladi.
+1. $d_1=+$, $d_2=0$; $d_3$ va $d_4$ qarama-qarshi: $-$ va $+$. 1-qadam bajarilmaydi, 2-qadamda $D=(2,2)$ $AB$ da yotadi: `YES`.
+2. $2S=30$, $B=5+3+5+3=16$, $I=(30-16+2)/2=8$. Sanash: $4\cdot2=8$.
+3. Birinchisiga yetmaydi: nuqtani hisoblash kerak. Ikkinchisiga ha.
+4. Bitta chiziqdagi ajralgan kesmalarda ham `YES` chiqadi, 6-test kabi.
+5. $\gcd(12,9)+1=4$.
 
 </details>

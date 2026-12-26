@@ -5,14 +5,16 @@ prerequisites: [brute-force]
 
 ## Kirish
 
-Do'stingiz 1 dan 1000 gacha bitta son o'yladi. Siz istalgan $x$ ni aytib, "O'ylagan soning $x$ dan kichik emasmi?" deb so'rashingiz mumkin, u esa faqat "ha" yoki "yo'q" deb javob beradi. Sonlarni 2, 3, 4, … tartibida so'rasangiz, 999 ta savol kerak bo'lishi mumkin. Har safar qolgan nomzodlarning o'rtasini so'rasangiz, har bir javob ularning yarmini chiqarib tashlaydi va 10 ta savol yetadi, chunki $2^{10}=1024\ge1000$. Bu darsda shu g'oyani saralangan massivga qo'llashni, chegaralarni xatosiz yuritishni va standart `lower_bound`, `upper_bound` funksiyalaridan foydalanishni o'rganasiz.
+Do'stingiz 1 dan 1000 gacha bitta son o'yladi. Siz "O'ylagan soning 500 dan kichikmi?" kabi savol berasiz, u "ha" yoki "yo'q" deydi. Sonlarni birma-bir so'rasangiz, 999 ta savol ketishi mumkin. Har safar qolgan sonlarning o'rtasini so'rasangiz, har bir javob ularning yarmini chiqarib tashlaydi. Shunda 10 ta savol yetadi.
+
+Bu darsda saralangan massivda kerakli o'rinni shu usul bilan topishni va chegaralarda adashmaslikni o'rganasiz.
 
 ## Muammo
 
-$n$ ta butun sondan iborat massiv berilgan. Keyin $q$ ta so'rov keladi: har birida $l$ va $r$ beriladi, qiymati $l\le a_i\le r$ shartni qanoatlantiradigan elementlar sonini chiqarish kerak. E'tibor bering: bu yerda $l$ va $r$ — indekslar emas, **qiymatlar** chegarasi. So'rovlar davomida massiv o'zgarmaydi.
+$n$ ta butun sondan iborat massiv berilgan. Keyin $q$ ta so'rov keladi. Har birida $l$ va $r$ beriladi, qiymati $l\le a_i\le r$ bo'lgan elementlar sonini chiqarish kerak. Bu yerda $l$ va $r$ — o'rinlar emas, **qiymatlar** chegarasi. So'rovlar davomida massiv o'zgarmaydi.
 
 - **Kirish:** birinchi qatorda $n$ va $q$, ikkinchi qatorda $n$ ta butun son, keyingi $q$ ta qatorda $l$ va $r$.
-- **Chiqish:** har bir so'rovga alohida qatorda $[l,r]$ oralig'iga tushadigan elementlar soni.
+- **Chiqish:** har bir so'rovga alohida qatorda mos elementlar soni.
 - **Cheklovlar:** $1\le n,q\le2\cdot10^5$, $|a_i|\le10^9$, $-10^9\le l\le r\le10^9$.
 - Vaqt chegarasi: 2 soniya. Xotira chegarasi: 256 MB.
 
@@ -36,74 +38,124 @@ Chiqish:
 3
 ```
 
-$[3,7]$ oralig'iga 5, 3, 7, 3, 5 tushadi. 4 ga teng element yo'q. $[10,100]$ ga faqat 12, $[-5,3]$ ga esa 1, 3, 3 tushadi.
+$(3,7)$ so'roviga 5, 3, 7, 3, 5 mos keladi. 4 ga teng element yo'q. $(10,100)$ ga faqat 12, $(-5,3)$ ga esa 1, 3, 3 mos.
 
-Eng sodda usul — har bir so'rovda massivni boshidan oxirigacha ko'rib, mos elementlarni sanash. Jami $nq=200\,000\cdot200\,000=4\cdot10^{10}$ ta tekshiruv — "Brute force va Big-O" darsidagi baho bo'yicha bu vaqtga sig'maydi. Qiymatlar kichik bo'lganda "Chastota massivi" va "Prefiks yig'indi" darslaridagi usullar bilan har bir so'rovga $O(1)$ da javob berish mumkin edi. Lekin bu yerda qiymatlar $-10^9$ dan $10^9$ gacha: jadvalga $2\cdot10^9+1$ ta katak, `int` bilan taxminan 8 GB xotira kerak bo'ladi.
+Eng sodda usul — har bir so'rovda butun massivni ko'rib chiqish:
+
+```cpp
+int cnt = 0;
+for (int i = 0; i < n; i++)
+    if (l <= a[i] && a[i] <= r) cnt++;
+```
+
+Jami $nq=200\,000\cdot200\,000=4\cdot10^{10}$ ta tekshiruv bo'ladi. Bu 2 soniyaga sig'maydi.
+
+Vaqt qayerga ketyapti? Har bir tekshiruv faqat bitta element haqida xabar beradi: "12 katta ekan" degan javobdan qolgan elementlar haqida hech narsa bilmaymiz.
 
 ## G'oya
 
-### Saralash nima beradi?
+### Yarmini tashlab yuboramiz
 
-Massivni saralaymiz va indekslarni koddagidek 0 dan boshlaymiz. Endi $[3,7]$ oralig'idagi elementlar massivda **yonma-yon** turadi:
+Avval massivni saralaymiz: $1,3,3,5,5,7,9,12$. Endi $(3,7)$ so'roviga mos elementlar yonma-yon turadi. Demak, ikkita o'rinni topish yetadi: birinchi "3 dan kichik emas" element va birinchi "7 dan katta" element.
 
-| $i$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
-|---|---|---|---|---|---|---|---|---|
-| $a_i$ | 1 | 3 | 3 | 5 | 5 | 7 | 9 | 12 |
-| $a_i\ge3$? | yo'q | ha | ha | ha | ha | ha | ha | ha |
-| $a_i>7$? | yo'q | yo'q | yo'q | yo'q | yo'q | yo'q | ha | ha |
+Birinchisini qo'lda qidiramiz. O'rinlar kodda bo'lgani kabi 0 dan boshlanadi. Ikkita belgi qo'yamiz: `lo` turgan joyda son 3 dan kichik, `hi` turgan joyda esa kichik emas. Boshida hali hech narsa bilmaymiz, shuning uchun ularni massivdan tashqariga qo'yamiz: $-1$ va $8$ ga. `mid` — hozir tekshirilayotgan o'rin, `#` — tashlab yuborilgan joy.
 
-Mos elementlar 1-o'rindan boshlanadi (birinchi $a_i\ge3$) va 6-o'rindan oldin tugaydi (birinchi $a_i>7$). Javob — shu ikki o'rinning farqi: $6-1=5$. Demak, masala bitta savolga keldi: **saralangan massivda shartni qanoatlantiradigan birinchi o'rinni tez topish.**
+```text
+-1   0   1   2   3   4   5   6   7   8
+     1   3   3   5   5   7   9  12
+--------------------------------------
+lo             mid                  hi
+lo     mid      hi   #   #   #   #   #
+lo mid  hi   #   #   #   #   #   #   #
+ #  lo  hi   #   #   #   #   #   #   #
+```
 
-### Monoton predikat va birinchi "ha"
+1. O'rtadagi element 5, u 3 dan kichik emas. O'ngdagilar undan ham kichik bo'lolmaydi, demak birinchi mos o'rin 3 dan o'ngda emas: `hi = 3`.
+2. Qolgan qismning o'rtasida 3 turibdi. U ham mos: `hi = 1`.
+3. O'rtada 1 turibdi, u kichik. Chapga qarashning foydasi yo'q: `lo = 0`.
+4. `lo` va `hi` yonma-yon qoldi. Ular orasida tekshirilmagan element yo'q, javob — `hi`, ya'ni 1.
 
-Har bir indeks $i$ ga "ha" yoki "yo'q" javob beradigan shart **predikat (predicate)** deyiladi. Masalan, $P(i)$: "$a_i\ge x$". Massiv saralangani uchun biror o'rinda $a_i\ge x$ bo'lsa, undan o'ngdagi hamma elementlar ham $x$ dan kichik emas. Demak, $P$ avval faqat "yo'q", keyin faqat "ha" beradi. Bunday shart **monoton predikat (monotone predicate)** deyiladi:
+Sakkizta element uchun uchta tekshiruv yetdi. Endi xuddi shunday 7 dan katta birinchi elementni qidiramiz:
+
+```text
+-1   0   1   2   3   4   5   6   7   8
+     1   3   3   5   5   7   9  12
+--------------------------------------
+lo             mid                  hi
+ #   #   #   #  lo     mid          hi
+ #   #   #   #   #   #  lo mid      hi
+ #   #   #   #   #   #  lo  hi   #   #
+```
+
+5 katta emas, 7 ham katta emas — ikki marta chap qism tashlandi. 9 katta, javob — 6. Mos elementlar 1-o'rindan boshlanib, 6-o'rindan oldin tugaydi: $6-1=5$ ta.
+
+**Saralangan massivda o'rtadagi bitta tekshiruv qolgan elementlarning yarmini chiqarib tashlaydi.**
+
+### Ikkilik qidiruv
+
+Har bir o'ringa "ha" yoki "yo'q" javob beradigan shart **predikat (predicate)** deyiladi. Bizda ikkita predikat bor: "$a_i\ge3$" va "$a_i>7$". Saralangan massivda ikkalasi ham avval faqat "yo'q", keyin faqat "ha" beradi. Bunday shart **monoton predikat (monotone predicate)** deyiladi:
 
 ```text
 yo'q yo'q ... yo'q | ha ha ... ha
 ```
 
-O'rtadagi indeks $mid$ ni tekshiramiz. $P(mid)$ "ha" bo'lsa, birinchi "ha" $mid$ ning o'zida yoki undan chapda — o'ng yarmini tashlaymiz. "Yo'q" bo'lsa, birinchi "ha" $mid$ dan o'ngda — chap yarmini tashlaymiz. Har qadamda qidiruv sohasini ikki baravar qisqartiradigan bu usul **ikkilik qidiruv (binary search)** deyiladi.
+Chegaradagi birinchi "ha" ni har safar yarmini tashlab topish usuli **ikkilik qidiruv (binary search)** deyiladi.
 
-### O'zgarmas shart: `lo` chapda, `hi` o'ngda
-
-Ikkilik qidiruvdagi xatolarning aksariyati chegaralarning ma'nosi noaniq bo'lishidan kelib chiqadi. Shuning uchun ikkita o'zgaruvchiga qat'iy ma'no beramiz:
-
-- $P(lo)$ har doim "yo'q" — `lo` chap guruhda;
-- $P(hi)$ har doim "ha" — `hi` o'ng guruhda.
-
-Algoritm davomida har qadamda saqlanib qoladigan bunday tasdiqni "Ikki ko'rsatkich" darsida o'zgarmas shart deb atagan edik. Boshida $lo=-1$, $hi=n$. Massivda bunday indekslar yo'q: $(-1)$-o'rinda $-\infty$, $n$-o'rinda $+\infty$ turibdi deb tasavvur qilamiz. Shunda $P(-1)$ "yo'q", $P(n)$ "ha" va o'zgarmas shart boshidanoq bajariladi.
-
-Har qadamda $mid=lo+\lfloor(hi-lo)/2\rfloor$ ni tekshiramiz: $P(mid)$ "ha" bo'lsa $hi=mid$, aks holda $lo=mid$. $hi-lo=1$ bo'lganda to'xtaymiz: $lo$ — oxirgi "yo'q", $hi$ — birinchi "ha".
+1. `lo = -1`, `hi = n` qo'yamiz.
+2. `hi - lo > 1` ekan, o'rtadagi `mid` ni olamiz.
+3. `mid` da javob "ha" bo'lsa, `hi = mid`. Aks holda `lo = mid`.
+4. Sikl tugagach, `hi` — birinchi "ha", `lo` — oxirgi "yo'q".
 
 > [!IMPORTANT]
-> Bu kursda ikkilik qidiruv doim bitta shablon bilan yoziladi: `lo` har doim chap guruhda, `hi` — o'ng guruhda, sikl `hi - lo > 1` bo'lguncha davom etadi, `mid = lo + (hi - lo) / 2`. Oxirida `lo` — chap guruhning oxirgisi, `hi` — o'ng guruhning birinchisi.
+> Bu kursda ikkilik qidiruv doim bitta shablon bilan yoziladi. `lo` har doim chap guruhda, `hi` har doim o'ng guruhda. Sikl sharti — `hi - lo > 1`, o'rtasi — `mid = lo + (hi - lo) / 2`.
 
-Predikat $a_i\ge x$ uchun birinchi "ha" — $x$ dan kichik bo'lmagan birinchi element o'rni; standart kutubxonada uni **`lower_bound`** topadi. Undan oldin aynan $x$ dan kichik elementlar turadi, demak bu o'rin ularning soniga teng. Predikat $a_i>x$ uchun esa **`upper_bound`** — $x$ dan katta birinchi element o'rni, ya'ni $x$ dan katta bo'lmaganlar soni. $[l,r]$ dagilar — "$r$ dan katta bo'lmaganlar" ichidan "$l$ dan kichiklar"ni olib tashlaganda qolganlari:
+$x$ dan kichik bo'lmagan birinchi o'rinni $\text{lower}(x)$, $x$ dan katta birinchi o'rinni $\text{upper}(x)$ deb belgilasak:
 
 $$
-\text{javob}(l,r)=\text{upper}(r)-\text{lower}(l).
+\text{javob}(l,r)=\text{upper}(r)-\text{lower}(l)
 $$
+
+Namunada $\text{upper}(7)-\text{lower}(3)=6-1=5$.
 
 > [!NOTE]
-> To'xtang va o'ylang: sikl ichida `mid` xayoliy $-1$ yoki $n$ indeksga teng bo'lib qolishi mumkinmi?
+> To'xtang va o'ylang: massivda $-1$ va $n$ o'rinlari yo'q. Sikl ichida `mid` ularga teng bo'lib qolishi mumkinmi?
 
-Yo'q. Sikl ishlayotganda $hi-lo\ge2$, demak $1\le\lfloor(hi-lo)/2\rfloor\le hi-lo-1$ va $lo<mid<hi$. `mid` doim haqiqiy indeks bo'ladi. Xayoliy chegaralar hech qachon o'qilmaydi — ular faqat mulohaza uchun kerak.
+<details>
+<summary>Javobni ko'rish</summary>
+
+Yo'q. Sikl ishlayotganda `lo` va `hi` orasida kamida bitta o'rin bor. `mid` doim shu oraliqdan olinadi: `lo < mid < hi`. Demak, $-1$ va $n$ hech qachon o'qilmaydi.
+
+</details>
 
 ### Nega bu to'g'ri?
 
-O'zgarmas shart boshida bajariladi va har qadamda saqlanadi: $hi$ ga faqat "ha" bergan $mid$, $lo$ ga faqat "yo'q" bergan $mid$ yoziladi. $lo<mid<hi$ bo'lgani uchun $hi-lo$ har qadamda kamayadi va sikl albatta tugaydi. Tugaganda $hi=lo+1$, $P(lo)$ "yo'q", $P(hi)$ "ha". Monotonlik tufayli $lo$ va undan chapdagi hamma o'rinlar "yo'q", $hi$ va undan o'ngdagilar "ha". Demak, $hi$ — aynan birinchi "ha".
+Har qadamdan keyin bitta narsa to'g'ri qoladi: **`lo` da javob "yo'q", `hi` da "ha".** Bunday tasdiq **o'zgarmas shart (invariant)** deyiladi. Biz `lo` ga faqat "yo'q" chiqqan `mid` ni, `hi` ga faqat "ha" chiqqan `mid` ni yozamiz.
 
-Har qadamdan keyin $hi-lo$ ko'pi bilan $\lceil(hi-lo)/2\rceil$ ga tushadi. Boshida $hi-lo=n+1$, shuning uchun qadamlar soni ko'pi bilan $\lceil\log_2(n+1)\rceil$. $n=2\cdot10^5$ uchun bu 18, chunki $2^{18}=262\,144\ge200\,001$.
+Oxirida `lo = 0`, `hi = 1` bo'ldi: 0-o'rinda "yo'q", 1-o'rinda "ha". Oraliqda boshqa o'rin qolmagani uchun 1 — birinchi "ha".
+
+<details>
+<summary>To'liq isbot</summary>
+
+Boshida $-1$-o'rinda $-\infty$, $n$-o'rinda $+\infty$ turibdi deb hisoblaymiz, shuning uchun o'zgarmas shart bajariladi. Har qadamda $lo<mid<hi$, demak $hi-lo$ kamayadi va sikl tugaydi. Oxirida $hi=lo+1$. Predikat monoton: $lo$ va undan chapdagi hamma o'rinlar "yo'q", $hi$ va undan o'ngdagilar "ha". Demak, $hi$ — birinchi "ha".
+
+Har qadamda $hi-lo$ ko'pi bilan $\lceil(hi-lo)/2\rceil$ ga tushadi. Boshida u $n+1$ ga teng, shuning uchun qadamlar soni $\lceil\log_2(n+1)\rceil$ dan oshmaydi.
+
+</details>
 
 ## Amalga oshirish
+
+Chizmadagi ikki qidiruv — ikkita funksiya: `firstAtLeast` (kichik bo'lmagan birinchisi) va `firstGreater` (katta birinchisi).
+
+> [!NOTE] C++ eslatma: `const vector<int>& a`
+> `&` belgisi massivni nusxalamasdan, o'zini uzatadi. U bo'lmasa, har bir chaqiruvda $n$ ta element nusxalanib, vaqt behuda ketardi. `const` esa funksiya massivni o'zgartirmasligini bildiradi.
 
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
 
-// a[i] >= x bo'lgan birinchi indeks (bunday indeks bo'lmasa n).
+// a[i] >= x bo'lgan birinchi o'rin (bunday o'rin bo'lmasa n).
 int firstAtLeast(const vector<int>& a, int x) {
-    int lo = -1, hi = (int)a.size();  // a[lo] < x, a[hi] >= x deb hisoblaymiz
+    int lo = -1, hi = (int)a.size();
     while (hi - lo > 1) {
         int mid = lo + (hi - lo) / 2;
         if (a[mid] >= x) hi = mid;
@@ -112,9 +164,9 @@ int firstAtLeast(const vector<int>& a, int x) {
     return hi;
 }
 
-// a[i] > x bo'lgan birinchi indeks (bunday indeks bo'lmasa n).
+// a[i] > x bo'lgan birinchi o'rin (bunday o'rin bo'lmasa n).
 int firstGreater(const vector<int>& a, int x) {
-    int lo = -1, hi = (int)a.size();  // a[lo] <= x, a[hi] > x deb hisoblaymiz
+    int lo = -1, hi = (int)a.size();
     while (hi - lo > 1) {
         int mid = lo + (hi - lo) / 2;
         if (a[mid] > x) hi = mid;
@@ -136,7 +188,6 @@ int main() {
     for (int i = 0; i < q; i++) {
         int l, r;
         cin >> l >> r;
-        // (r dan katta bo'lmaganlar soni) - (l dan kichiklar soni)
         cout << firstGreater(a, r) - firstAtLeast(a, l) << '\n';
     }
 
@@ -144,157 +195,177 @@ int main() {
 }
 ```
 
-- Indekslar 0 dan boshlanadi. Ikki funksiya bir-biridan faqat bitta belgi bilan farq qiladi: `>=` va `>`. Shartga mos element bo'lmasa, ikkalasi ham `n` qaytaradi va sanash formulasi baribir to'g'ri ishlaydi.
-- `mid = lo + (hi - lo) / 2` qiymati $\lfloor(lo+hi)/2\rfloor$ bilan bir xil, lekin `lo + hi` yig'indisini hisoblamaydi va katta chegaralarda ham to'lib ketmaydi.
-- `int` yetarli: $|a_i|\le10^9<2^{31}-1\approx2{,}1\cdot10^9$, qiymatlarni qo'shmaymiz, faqat solishtiramiz. Javob esa $n$ dan oshmaydi.
+- Ikki funksiyaning farqi — bitta belgi: `>=` va `>`.
+- `mid` ni `(lo + hi) / 2` deb ham topish mumkin. Lekin katta chegaralarda `lo + hi` yig'indisi `int` ga sig'masligi mumkin, `lo + (hi - lo) / 2` esa xavfsiz.
+- `int` yetadi: qiymatlar $10^9$ dan oshmaydi va ular qo'shilmaydi, faqat solishtiriladi.
 
 ## Misol
 
-Saralangan massiv $[1,3,3,5,5,7,9,12]$, $n=8$, birinchi so'rov $(3,7)$. Avval `firstAtLeast(a, 3)`:
+$a=[9,4,6,4]$, so'rov $(1,6)$. Saralangach: $[4,4,6,9]$. Massivda 1 dan kichik element yo'q. `firstAtLeast(a, 1)`:
 
-| Qadam | `lo` | `hi` | `mid` | `a[mid]` | `a[mid] >= 3`? | O'zgarish |
-|---|---|---|---|---|---|---|
-| 1 | −1 | 8 | 3 | 5 | ha | `hi = 3` |
-| 2 | −1 | 3 | 1 | 3 | ha | `hi = 1` |
-| 3 | −1 | 1 | 0 | 1 | yo'q | `lo = 0` |
+| № | $\mathtt{lo}$ | $\mathtt{hi}$ | $\mathtt{mid}$ | $\mathtt{a[mid]}$ | Javob |
+|---|---|---|---|---|---|
+| 1 | $-1$ | $4$ | $1$ | $4$ | ha: `hi = 1` |
+| 2 | $-1$ | $1$ | $0$ | $4$ | ha: `hi = 0` |
 
-Endi $hi-lo=1$, natija 1. Keyin `firstGreater(a, 7)`:
+`hi - lo` 1 ga teng bo'ldi, natija 0. `lo` joyidan qimirlamadi: "yo'q" degan o'rin umuman uchramadi.
 
-| Qadam | `lo` | `hi` | `mid` | `a[mid]` | `a[mid] > 7`? | O'zgarish |
-|---|---|---|---|---|---|---|
-| 1 | −1 | 8 | 3 | 5 | yo'q | `lo = 3` |
-| 2 | 3 | 8 | 5 | 7 | yo'q | `lo = 5` |
-| 3 | 5 | 8 | 6 | 9 | ha | `hi = 6` |
+Endi `firstGreater(a, 6)`:
 
-Natija 6, javob $6-1=5$. Qolgan so'rovlar ham xuddi shunday hisoblanadi:
+| № | $\mathtt{lo}$ | $\mathtt{hi}$ | $\mathtt{mid}$ | $\mathtt{a[mid]}$ | Javob |
+|---|---|---|---|---|---|
+| 1 | $-1$ | $4$ | $1$ | $4$ | yo'q: `lo = 1` |
+| 2 | ? | ? | ? | ? | ? |
+| 3 | ? | ? | ? | ? | ? |
 
-| So'rov $(l,r)$ | `firstAtLeast(a, l)` | `firstGreater(a, r)` | Javob |
-|---|---|---|---|
-| $(3,7)$ | 1 | 6 | 5 |
-| $(4,4)$ | 3 | 3 | 0 |
-| $(10,100)$ | 7 | 8 | 1 |
-| $(-5,3)$ | 0 | 3 | 3 |
+Oxirgi ikki qadamni o'zingiz to'ldiring. Dastur bu so'rovga nima chiqaradi? $(10,20)$ so'roviga-chi?
 
-$(10,100)$ so'rovida $100$ dan katta element yo'q, `firstGreater` xayoliy $hi=8$ ni qaytaradi. $(4,4)$ da ikkala funksiya bir xil o'rinni topadi, ya'ni oraliq bo'sh.
+<details>
+<summary>Tekshirish</summary>
+
+2-qadam: `lo = 1`, `hi = 4`, `mid = 2`. `a[2] = 6` katta emas — `lo = 2`.
+
+3-qadam: `lo = 2`, `hi = 4`, `mid = 3`. `a[3] = 9` katta — `hi = 3`.
+
+Natija 3, javob $3-0=3$: 4, 4 va 6. $(10,20)$ so'rovida ikkala funksiya ham 4 qaytaradi, chunki 10 dan kichik bo'lmagan element yo'q. Javob $4-4=0$.
+
+</details>
 
 ## Murakkablik
 
-Saralash $O(n\log n)$, har bir so'rov ikkita ikkilik qidiruv, ya'ni $O(\log n)$. Umumiy vaqt **$O((n+q)\log n)$**, xotira **$O(n)$**.
+Bitta qidiruvda har qadam qolgan qismni ikki baravar qisqartiradi. $n=2\cdot10^5$ da ko'pi bilan 18 qadam kerak, chunki $2^{18}=262\,144$. Demak, bitta so'rov $O(\log n)$.
 
-Bizning chegaralarda bitta qidiruv ko'pi bilan 18 qadam, barcha so'rovlar uchun $2\cdot18\cdot2\cdot10^5=7{,}2\cdot10^6$ ta taqqoslash. Saralash taxminan $2\cdot10^5\cdot18=3{,}6\cdot10^6$ ta taqqoslash oladi. Oldingi $4\cdot10^{10}$ bilan solishtiring. Xotira: $2\cdot10^5$ ta `int`, taxminan 0,8 MB.
+Saralash $O(n\log n)$ vaqt oladi. Umumiy vaqt **$O((n+q)\log n)$**, xotira $O(n)$.
+
+| Usul | So'rovlardagi tekshiruvlar |
+|---|---|
+| Sodda usul | $4\cdot10^{10}$ |
+| Ikkilik qidiruv | $2\cdot18\cdot2\cdot10^5=7{,}2\cdot10^6$ |
+
+Saralash bunga taxminan $3{,}6\cdot10^6$ ta amal qo'shadi va hammasi 2 soniyaga bemalol sig'adi.
 
 ## Variantlar
 
-Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Ularda saralangan `vector<int> a`, uning uzunligi `n` va yuqoridagi ikki funksiya tayyor deb hisoblaymiz.
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Ularda `vector<int> a` saralangan, `n` — uning uzunligi, yuqoridagi ikki funksiya tayyor.
 
 ### Standart `lower_bound` va `upper_bound`
 
-Amalda ko'pincha kutubxona funksiyalari ishlatiladi. Ular iterator qaytaradi; `a.begin()` ni ayirsak, indeks chiqadi:
+"$x$ soni massivda necha marta uchraydi?"
+
+C++ da ikkala qidiruv tayyor turibdi: **`lower_bound`** — bizning `firstAtLeast`, **`upper_bound`** — `firstGreater`. Ular o'rin raqamini emas, elementga ko'rsatkichni (iteratorni) qaytaradi. Undan `a.begin()` ni ayirsak, o'rin raqami chiqadi:
 
 ```cpp
 int i = lower_bound(a.begin(), a.end(), x) - a.begin();  // birinchi a[i] >= x
 int j = upper_bound(a.begin(), a.end(), x) - a.begin();  // birinchi a[j] > x
-int cntX = j - i;                                        // x necha marta uchraydi
+int cntX = j - i;
 ```
 
-Ikkalasi ham $O(\log n)$ ishlaydi va `firstAtLeast`, `firstGreater` bilan aynan bir xil natija beradi. $[1,3,3,5,5,7,9,12]$ va $x=5$ uchun $i=3$, $j=5$, `cntX` $=2$.
-
-> [!TIP]
-> `set` va `multiset` uchun a'zo funksiyani chaqiring: `s.lower_bound(x)`. Umumiy `lower_bound(s.begin(), s.end(), x)` ham ishlaydi, lekin `set` iteratori o'rtaga "sakray" olmaydi va bu chaqiruv $O(n)$ vaqt oladi.
+Namunadagi massivda $x=5$ uchun $i=3$, $j=5$, demak 5 ikki marta uchraydi. `set` da esa `s.lower_bound(x)` deb yoziladi: umumiy funksiya u yerda $O(n)$ ishlaydi.
 
 ### Element bormi va qo'shni qiymatlar
 
+"Har bir so'rovda $x$ ga eng yaqin elementni toping."
+
+$x$ dan kichik bo'lmagan eng kichik element — `a[i]`, undan oldingi `a[i - 1]` esa $x$ dan kichik. Eng yaqin element shu ikkitadan biri:
+
 ```cpp
 int i = firstAtLeast(a, x);
-bool found = (i < n && a[i] == x);  // x massivda bormi?
-
-int j = firstGreater(a, x) - 1;     // oxirgi a[j] <= x
-if (j >= 0) cout << a[j] << '\n';   // x dan katta bo'lmagan eng katta element
-else cout << "yo'q\n";
+int best;
+if (i == 0) best = a[0];           // chapda element yo'q
+else if (i == n) best = a[n - 1];  // o'ngda element yo'q
+else if ((long long)a[i] - x < (long long)x - a[i - 1]) best = a[i];
+else best = a[i - 1];
 ```
 
-$x$ dan kichik bo'lmagan eng kichik element — `a[i]` (agar $i<n$). Unga eng yaqin elementni topish uchun `a[i]` va `a[i - 1]` ni solishtirish yetarli. Farqni `long long` da hisoblang: $a_i-x$ ayirmasi $2\cdot10^9$ gacha yetadi va `int` ga sig'maydi.
+Ayirma $2\cdot10^9$ gacha yetgani uchun `long long` da hisoblanadi. $x$ ning o'zi bor-yo'qligini `i < n && a[i] == x` sharti aytadi.
 
 ### Umumiy shablon va prefiks yig'indilar
 
-Shablon faqat massiv elementlari bilan ishlamaydi: o'rinlar bo'yicha monoton har qanday shart bo'lsa yetadi. Masalan, $n$ kunlik musbat daromadlar uchun "Prefiks yig'indi" darsidagi `p` massivi tuzilgan: $p_0=0<p_1<\dots<p_n$. Jami daromad birinchi marta $S\ge1$ ga yetadigan kunni topamiz:
+"Do'kon har kuni musbat daromad qiladi. Jami daromad birinchi marta nechanchi kuni $S$ ga yetadi?" ($S\ge1$)
+
+Bu yerda ikkilik qidiruv — yechimning ikkinchi qadami. Avval "Prefiks yig'indi" darsidagi `p` massivini tuzamiz. Daromadlar musbat, demak `p` o'sadi va "$p_k\ge S$" sharti monoton:
 
 ```cpp
-int lo = 0, hi = n + 1;  // p[0] = 0 < S — "yo'q"; n + 1 — xayoliy "ha"
+int lo = 0, hi = n + 1;  // p[0] = 0 < S — "yo'q"; n + 1 — massivdan tashqarida
 while (hi - lo > 1) {
     int mid = lo + (hi - lo) / 2;
     if (p[mid] >= S) hi = mid;
     else lo = mid;
 }
-// hi — eng kichik k (p[k] >= S); hi == n + 1 bo'lsa, S ga yetilmaydi
+// hi — birinchi mos kun; hi == n + 1 bo'lsa, S ga yetilmaydi
 ```
 
-Bu yerda `lo` xayoliy emas: $p_0<S$ ekanini aniq bilganimiz uchun undan boshladik. Chegara sifatida guruhi ma'lum bo'lgan istalgan o'rinni olish mumkin.
-
-Shart teskari bo'lsa (avval "ha", keyin "yo'q"), shablon o'zgarmaydi: endi chap guruh "ha", `lo` ham "ha" tomonda turadi. Javob esa oxirgi "ha", ya'ni `lo`. Masalan, oxirgi $a_i\le x$ o'rni: `if (a[mid] <= x) lo = mid; else hi = mid;`, boshida `lo = -1`, `hi = n`. Natija `firstGreater(a, x) - 1` bilan bir xil.
+Shablon massiv elementlariga bog'liq emas: shart monoton bo'lsa, yetadi. Shart avval "ha", keyin "yo'q" bersa ham sikl o'zgarmaydi. Unda `lo` "ha" guruhida turadi va javob — oxirgi "ha", ya'ni `lo`.
 
 ## Ko'p uchraydigan xatolar
 
 ### Massivni saralashni unutish
 
-Saralanmagan massivda predikat monoton emas va ikkilik qidiruv ma'nosiz javob beradi. Masalan, $[5,1,9,3]$ da `firstAtLeast(a, 3)` 2 ni qaytaradi, to'g'ri javob esa 0. Dastur xato bermaydi, jimgina noto'g'ri son chiqaradi — shuning uchun `sort` qatorini birinchi tekshiring.
+Dastur xato bermaydi, jimgina noto'g'ri son chiqaradi. Qarshi misol: $a=[5,1,9,3]$, so'rov $(3,9)$ — 3 o'rniga 2 chiqadi. Tuzatish: so'rovlardan oldin `sort`.
 
-### Chegaralarni `0` va `n - 1` dan boshlash
+### `0` va `n - 1` dan boshlash
 
-`lo = 0`, `hi = n - 1` o'zgarmas shartni tekshirmasdan qabul qiladi: go'yo `a[0] < x` va `a[n - 1] >= x`. $[5,6]$ va $x=1$ uchun sikl bir marta ham ishlamaydi va 1 qaytadi, to'g'risi 0. $x=10$ da ham 1 qaytadi, to'g'risi 2. Xayoliy chegaralar $-1$ va $n$ bu holatlarni o'z-o'zidan qamrab oladi.
+`lo = 0`, `hi = n - 1` deb yozsak, chetdagi elementlar tekshirilmay qoladi. Qarshi misol: $a=[5,6]$ da `firstAtLeast(a, 1)` 0 o'rniga 1 qaytaradi. Tuzatish: `lo = -1`, `hi = n`.
 
-### `while (lo < hi)` va cheksiz sikl
+### `while (lo < hi)` deb yozish
 
-Bu shablonda sikl sharti `hi - lo > 1`. `lo < hi` deb yozsangiz, $hi=lo+1$ bo'lganda $mid=lo$ chiqadi va "yo'q" holatida `lo = mid` hech narsani o'zgartirmaydi — dastur osilib qoladi. Masalan, $[1,2]$ va $x=2$. Boshqa manbalardagi `lo = mid + 1` yoki `hi = mid - 1` qatorlari boshqa o'zgarmas shartga tegishli; ularni bu shablonga aralashtirmang.
+`hi = lo + 1` bo'lganda `mid` yana `lo` ga teng chiqadi va `lo = mid` hech narsani o'zgartirmaydi. $a=[1,2]$, $x=2$ da sikl cheksiz aylanadi. Tuzatish: `while (hi - lo > 1)`. Boshqa kitoblardagi `lo = mid + 1` boshqa shablonga tegishli, ularni aralashtirmang.
 
-### O'ng chegara uchun `firstAtLeast` ishlatish
-
-$r$ ning o'zi ham oraliqqa kiradi. `firstAtLeast(a, 7) - firstAtLeast(a, 3)` $=5-1=4$ beradi: 7 ga teng element yo'qoldi. Qoida: chap chegara uchun "$\ge l$", o'ng chegara uchun "$>r$".
-
-### `(lo + hi) / 2` va to'lib ketish
-
-Keyingi darsda biz sonlarning o'zi bo'yicha qidiramiz va chegaralar $10^9$ dan oshadi. `int` da $lo=1{,}5\cdot10^9$, $hi=2\cdot10^9$ bo'lsa, $lo+hi=3{,}5\cdot10^9$ sig'maydi. `lo` va `hi` manfiy bo'lmasa, `hi - lo` hech qachon `hi` dan katta emas, shuning uchun `lo + (hi - lo) / 2` xavfsiz.
+### O'ng chegarada ham `firstAtLeast` ishlatish
 
 > [!WARNING]
-> Ikkilik qidiruvdagi eng ayyor xato — **bittaga adashish (off-by-one)**: javob to'g'risidan 1 ga farq qiladi va oddiy misollarda ko'rinmay qoladi. Har bir yozgan qidiruvingizni uch holatda sinang: hammasi "ha", hammasi "yo'q" va $n=1$. Yana yaxshisi — kichik tasodifiy testlarda brute force bilan solishtiring.
+> `firstAtLeast(a, r) - firstAtLeast(a, l)` yozilsa, $r$ ga teng elementlar yo'qoladi. Namunadagi $(3,7)$ so'rovida 5 o'rniga 4 chiqadi. Javob to'g'risidan 1 ga farq qiladigan bunday xato **bittaga adashish (off-by-one)** deyiladi. $(4,4)$ so'rovida esa javob to'g'ri chiqadi, shuning uchun xato ko'rinmay qolishi mumkin. Tuzatish: o'ng chegara uchun `firstGreater`.
 
 ## Xulosa
 
-- Saralangan massivda "$a_i\ge x$" kabi shart monoton: avval "yo'q", keyin "ha". Ikkilik qidiruv birinchi "ha" ni $O(\log n)$ da topadi.
-- O'zgarmas shart: `lo` chap guruhda, `hi` o'ng guruhda; boshida `lo = -1`, `hi = n`; sikl `hi - lo > 1`; `mid = lo + (hi - lo) / 2`; javob `hi`.
-- `lower_bound` — birinchi $a_i\ge x$, `upper_bound` — birinchi $a_i>x$. $[l,r]$ dagi elementlar soni $\text{upper}(r)-\text{lower}(l)$.
-- Qadamlar soni $\lceil\log_2(n+1)\rceil$: $n=2\cdot10^5$ uchun 18 ta.
-- Saralashni unutmang va chegaraviy holatlarni alohida sinang.
+- Saralangan massivda bitta tekshiruv qolgan elementlarning yarmini chiqarib tashlaydi, qidiruv $O(\log n)$.
+- `lo` doim "yo'q" da, `hi` doim "ha" da turadi. Boshida `lo = -1`, `hi = n`, sikl — `hi - lo > 1`.
+- $[l,r]$ dagi elementlar soni: `firstGreater(a, r) - firstAtLeast(a, l)`.
+- Qidiruvni uch holatda sinang: hammasi "ha", hammasi "yo'q" va $n=1$.
 
-**Qachon kerak?** "$x$ dan kichik nechta?", "$[l,r]$ oralig'ida nechta?", "$x$ bormi?", "$x$ ga eng yaqin qiymat qaysi?" kabi savollar katta qiymatlar va ko'p so'rovlar bilan kelganda. Keyingi darsda xuddi shu shablonni massiv indekslariga emas, masala javobining o'ziga qo'llaymiz.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "qiymati $l$ dan $r$ gacha nechta", "$x$ dan kichik nechta" | `sort`, keyin ikkita o'rin farqi |
+| "$x$ necha marta uchraydi", "$x$ bormi" | `lower_bound` va `upper_bound` |
+| "$x$ ga eng yaqin element" | topilgan o'rin va uning chap qo'shnisi |
+| musbat sonlar va "yig'indi birinchi marta qachon $S$ ga yetadi" | prefiks yig'indi ustida ikkilik qidiruv |
+| $n,q\le2\cdot10^5$, sodda usul har so'rovda butun massivni ko'radi | saralash mumkinmi, tekshiring |
+
+**Ishlamaydi:** shart monoton bo'lmasa. Masalan, saralanmagan massivda o'rtadagi element qolganlari haqida hech narsa aytmaydi. So'rovlar orasida massiv o'zgarib tursa ham bu usul yaramaydi: har safar qayta saralash qimmat.
+
+**Adashtirmang:** qiymatlar $10^6$ gacha bo'lsa, "Chastota massivi" va "Prefiks yig'indi" darslaridagi usullar so'rovga $O(1)$ da javob beradi. Qiymatlar $10^9$ gacha bo'lsa, bunday jadval xotiraga sig'maydi — ikkilik qidiruv kerak.
+
+Keyingi darsda shu shablonni massiv o'rinlariga emas, masala javobining o'ziga qo'llaymiz.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
-| Ikkilik qidiruv | Binary search | Qidiruv sohasini har qadamda ikki baravar qisqartiruvchi usul. |
+| Ikkilik qidiruv | Binary search | Har qadamda qolgan nomzodlarning yarmini tashlab qidirish usuli. |
 | Predikat | Predicate | Har bir o'ringa "ha" yoki "yo'q" javob beradigan shart. |
 | Monoton predikat | Monotone predicate | Avval faqat "yo'q", keyin faqat "ha" beradigan shart. |
-| O'zgarmas shart | Invariant | Algoritmning har qadamida saqlanib qoladigan shart. |
+| O'zgarmas shart | Invariant | Algoritmning har qadamidan keyin to'g'ri qoladigan tasdiq. |
 | `lower_bound` | Lower bound | Saralangan massivda $a_i\ge x$ bo'lgan birinchi o'rin. |
 | `upper_bound` | Upper bound | Saralangan massivda $a_i>x$ bo'lgan birinchi o'rin. |
-| Bittaga adashish | Off-by-one error | Indeks yoki chegarani 1 ga noto'g'ri olish xatosi. |
+| Bittaga adashish | Off-by-one error | O'rin yoki chegarani 1 ga noto'g'ri olish xatosi. |
 
 ### O'zingizni tekshiring
 
-1. $a=[2,4,4,4,8,10]$. `firstAtLeast(a, 4)`, `firstGreater(a, 4)` nimaga teng? $[3,8]$ oralig'ida nechta element bor?
-2. Nega sikl ichida `a[mid]` o'qilganda massiv chegarasidan chiqib ketish xavfi yo'q?
-3. Massivning hamma elementlari $x$ dan kichik bo'lsa, `firstAtLeast(a, x)` nima qaytaradi? Bu qiymat $[l,r]$ sanash formulasini buzadimi?
-4. $n=10^6$ bo'lsa, bitta ikkilik qidiruv ko'pi bilan necha qadam bajaradi?
-5. Kimdir `firstAtLeast` dagi shartni `while (lo < hi)` ga almashtirdi. $a=[1,2]$, $x=2$ uchun nima bo'ladi?
+1. Qo'lda hisoblang: $a=[2,4,4,4,8,10]$. `firstAtLeast(a, 4)` va `firstGreater(a, 4)` nimaga teng? $(3,8)$ so'roviga javob nechta?
+2. Xato qayerda? $a=[1,2]$, `firstAtLeast` da sikl sharti `while (lo < hi)`. $x=2$ da `lo` va `hi` qanday o'zgaradi?
+3. Bu yerda shu usul ishlaydimi? Massivni saralash mumkin emas, har bir so'rovda "$l$-o'rindan $r$-o'ringacha elementlar yig'indisi" so'raladi.
+4. $n=10^6$ bo'lsa, bitta qidiruv ko'pi bilan necha qadam bajaradi?
+5. Hamma elementlar $x$ dan kichik. `firstAtLeast(a, x)` nima qaytaradi?
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. 1 va 4. $[3,8]$: `firstGreater(a, 8)` $-$ `firstAtLeast(a, 3)` $=5-1=4$ (4, 4, 4, 8).
-2. Sikl ishlayotganda $hi-lo\ge2$, shuning uchun $lo<mid<hi$, ya'ni $0\le mid\le n-1$.
-3. Xayoliy `n` ni qaytaradi. Formula buzilmaydi: masalan, $l$ hamma elementlardan katta bo'lsa, `firstGreater(a, r)` ham `n` bo'ladi va javob $n-n=0$.
-4. $\lceil\log_2(10^6+1)\rceil=20$ qadam, chunki $2^{20}=1\,048\,576$.
-5. $lo=-1$, $hi=2$: $mid=0$, `lo = 0`; $mid=1$, `hi = 1`. Endi $lo=0$, $hi=1$, lekin `lo < hi` hali rost: $mid=0$, `a[0] < 2`, `lo = 0` — hech narsa o'zgarmaydi, sikl cheksiz.
+1. 1 va 4. Javob: `firstGreater(a, 8)` $=5$, `firstAtLeast(a, 3)` $=1$, farqi 4.
+2. Boshida `lo = -1`, `hi = 2`. Keyin `lo = 0`, so'ng `hi = 1`. Endi `mid = 0`, `lo = 0` — hech narsa o'zgarmaydi, sikl tugamaydi.
+3. Yo'q. Bu yerda qiymat emas, o'rinlar oralig'i berilgan va qidiradigan narsa yo'q. Prefiks yig'indi kerak.
+4. 20 qadam: $2^{20}=1\,048\,576$, $10^6+1$ dan kam emas.
+5. `n` ni, ya'ni massivdan tashqaridagi o'rinni. Shuning uchun `a[i]` ni o'qishdan oldin `i < n` ni tekshiring.
 
 </details>

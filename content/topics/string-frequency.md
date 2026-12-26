@@ -5,76 +5,117 @@ prerequisites: [frequency-array, brute-force]
 
 ## Kirish
 
-Satrlar bilan bog'liq ko'p masalalarda harflarning tartibi emas, balki **qaysi harf necha marta uchrashi** muhim bo'ladi. "Bu ikki so'z bir xil harflardan tuzilganmi?", "Harflarni joyini almashtirib palindrom yasash mumkinmi?" — bunday savollarga chastota massivi bir zumda javob beradi. Bu darsda oldingi darsdagi chastota massivini satrlarga qo'llaymiz. Dars oxirida siz istalgan satrning harflarini $O(n)$ da sanab, anagramma va palindrom masalalarini mustaqil yecha olasiz.
+Stolda harfli kubiklar bor. Ulardan `olma` so'zini terdingiz. O'sha kubiklarning o'rnini almashtirsangiz, `olam` chiqadi. Lekin `lola` chiqmaydi: `l` bitta, kerak esa ikkita.
+
+Ikkala so'z ham 200 000 harfli bo'lsa-chi? Kubiklarni surib sinash cho'zilib ketadi. Bu darsda satrdagi harflarni sanab, bir so'zdan ikkinchisini yasash mumkinligini bir zumda aniqlashni o'rganasiz.
 
 ## Muammo
 
-Ikkita satr berilgan: $s$ va $t$. Ular faqat kichik lotin harflaridan iborat. $t$ satri $s$ ning harflarini joyini almashtirib hosil qilinganmi?
+Kichik lotin harflaridan iborat ikkita satr berilgan: $s$ va $t$. $s$ harflarining o'rnini almashtirib, $t$ ni hosil qilish mumkinmi? Shunday satrlar bir-birining **anagrammasi (anagram)** deyiladi. Masalan, `kitob` va `bokit` — anagrammalar.
 
-Boshqacha aytganda, $t$ satri $s$ ning **anagrammasi (anagram)** mi? Anagramma — bir satr harflarining o'rnini almashtirib hosil qilingan boshqa satr. Masalan, `kitob` va `bokit` — anagrammalar, `olma` va `olam` ham.
-
-- **Kirish:** bitta qatorda $s$, keyingi qatorda $t$.
+- **Kirish:** birinchi qatorda $s$, ikkinchi qatorda $t$.
 - **Chiqish:** anagramma bo'lsa `YES`, aks holda `NO`.
-- **Cheklovlar:** $1 \le |s|, |t| \le 2 \cdot 10^5$.
+- **Cheklovlar:** satrlar uzunligi 1 dan $2\cdot10^5$ gacha.
+- Vaqt chegarasi: 1 soniya. Xotira chegarasi: 256 MB.
 
-| Kirish | Chiqish |
-|---|---|
-| `banana` <br> `nabana` | `YES` |
+Kirish:
 
-Eng sodda yechim: $s$ dagi har bir belgi uchun u $s$ da ham, $t$ da ham necha marta uchrashini qaytadan sanaymiz. Agar biror harf uchun sonlar farq qilsa — javob `NO`.
+```text
+banana
+nabana
+```
+
+Chiqish:
+
+```text
+YES
+```
+
+Ikkala satrda ham uchta `a`, ikkita `n` va bitta `b` bor.
+
+Eng sodda usul — $s$ ning har bir harfi uchun uni ikkala satrda sanab chiqish:
 
 ```cpp
 bool ok = (s.size() == t.size());
-for (int i = 0; i < (int)s.size() && ok; i++) {
+for (int i = 0; i < (int)s.size(); i++) {
     int inS = 0, inT = 0;
     for (char c : s) if (c == s[i]) inS++;
     for (char c : t) if (c == s[i]) inT++;
     if (inS != inT) ok = false;
 }
-cout << (ok ? "YES" : "NO") << "\n";
 ```
 
-Har bir $i$ uchun ikkala satrni to'liq aylanib chiqamiz, ya'ni taxminan $2n$ amal. Jami $n \cdot 2n = 2n^2$ amal. $n = 2 \cdot 10^5$ da bu $8 \cdot 10^{10}$ amal — 1 soniyaga ($\approx 10^8$ amal) sig'maydi, 800 baravar ko'p.
+Satr uzunligi $n$ bo'lsa, har bir harfga $2n$ ta, jami $2n^2$ ta taqqoslash ketadi. $n=2\cdot10^5$ da bu $8\cdot10^{10}$ ta — 1 soniyaga sig'maydi.
 
-E'tibor bering: bu yechim bir xil ishni qayta-qayta bajaradi. `banana` da `a` harfi uch marta uchraydi, va biz uni uch marta qaytadan sanaymiz.
+Vaqt qayerga ketyapti? `banana` da `a` uch marta bor, va dastur uni uch marta boshidan sanaydi. Holbuki har xil harflar bor-yo'g'i 26 ta.
 
 ## G'oya
 
-Keling, avval `banana` so'zini qo'lda sanaymiz: `a` — 3 marta, `n` — 2 marta, `b` — 1 marta. Endi `nabana` ni sanaymiz: `a` — 3, `n` — 2, `b` — 1. Sonlar bir xil, demak harflar ham bir xil, faqat tartibi boshqa.
+### Har bir harfga bitta katak
 
-**Asosiy kuzatish: ikki satr anagramma bo'ladi faqat va faqat har bir harf ikkalasida bir xil marta uchrasa.**
+"Chastota massivi" darsidagi jadvalni harflar uchun chizamiz. Avval `banana` ni o'qiymiz va har bir harf uchun uning katagiga 1 qo'shamiz. Keyin `nabana` ni sanaymiz:
 
-Nega bu doim to'g'ri? Harflarning o'rnini almashtirish ularning sonini o'zgartirmaydi — shuning uchun anagrammalarda sonlar teng. Teskarisi ham to'g'ri: agar har bir harf soni teng bo'lsa, $s$ ning harflarini birma-bir kerakli joyga qo'yib, $t$ ni hosil qilamiz.
+| Harf | `a` | `b` | `n` | boshqa |
+|---|---|---|---|---|
+| `banana` | $3$ | $1$ | $2$ | $0$ |
+| `nabana` | $3$ | $1$ | $2$ | $0$ |
+| Farqi | $0$ | $0$ | $0$ | $0$ |
 
-### Harfni indeksga aylantirish
+Hamma harf bir xil sonda: javob `YES`.
 
-Harflarni sanash uchun 26 ta katakli massiv kerak: 0-katak `a` uchun, 1-katak `b` uchun va hokazo. Lekin harfdan indeksni qanday olamiz?
+Endi ikkinchi so'z `bananb` bo'lsin. Oxirgi `a` o'rniga `b` keldi:
 
-C++ da har bir belgi (`char`) aslida kichik butun son — uning **ASCII kodi (ASCII code)**. ASCII kodi — kompyuter har bir belgini saqlash uchun ishlatadigan raqam. Kichik harflar ketma-ket kodlarga ega:
+| Harf | `a` | `b` | `n` | boshqa |
+|---|---|---|---|---|
+| `banana` | $3$ | $1$ | $2$ | $0$ |
+| `bananb` | $2$ | $2$ | $2$ | $0$ |
+| Farqi | $1$ | $-1$ | $0$ | $0$ |
 
-| Belgi | `a` | `b` | `c` | … | `n` | … | `z` |
-|---|---|---|---|---|---|---|---|
-| ASCII kodi | 97 | 98 | 99 | … | 110 | … | 122 |
-| `c - 'a'` | 0 | 1 | 2 | … | 13 | … | 25 |
+Bitta `a` ortib qoldi, bitta `b` yetmadi. Kubiklarni qanday sursak ham, `a` dan `b` yasab bo'lmaydi: `NO`.
 
-Demak, `c - 'a'` ifodasi har qanday kichik harfni $0$ dan $25$ gacha bo'lgan indeksga aylantiradi. Masalan, `'n' - 'a'` $= 110 - 97 = 13$.
+E'tibor bering, bizga oxirgi qator — farqning o'zi yetadi. Uni bitta jadvalda hisoblasa bo'ladi: birinchi so'z harflari $+1$, ikkinchisiniki $-1$.
 
-Bu yerdagi 26 — **alifbo hajmi (alphabet size)**, ya'ni satrda uchrashi mumkin bo'lgan turli belgilar soni. Biz uni $k$ bilan belgilaymiz.
+**Harflarning o'rni muhim emas, faqat soni muhim. Hamma farq 0 bo'lsa, satrlar anagramma.**
 
-### Algoritm
+### Harfdan katak raqamiga
 
-1. Uzunliklar teng bo'lmasa — darhol `NO`.
-2. `int cnt[26]` massivini nollar bilan to'ldiramiz.
-3. $s$ ning har bir harfi uchun `cnt[c - 'a']` ni 1 ga oshiramiz.
-4. $t$ ning har bir harfi uchun `cnt[c - 'a']` ni 1 ga kamaytiramiz.
-5. Barcha 26 katak nol bo'lsa — `YES`, aks holda `NO`.
+Massiv kataklari sonlar bilan raqamlanadi, bizda esa harflar. C++ da `char` ichida aslida son turadi. Har bir belgining bu raqami **ASCII kodi (ASCII code)** deyiladi. Kichik harflarning kodlari ketma-ket:
+
+| Belgi | `a` | `b` | `c` | `n` | `z` |
+|---|---|---|---|---|---|
+| Kodi | $97$ | $98$ | $99$ | $110$ | $122$ |
+| Katak | $0$ | $1$ | $2$ | $13$ | $25$ |
+
+Kodlar 97 dan boshlanadi, bizga 0 dan kerak. Hammasidan `a` ning kodini ayiramiz: `c - 'a'`. Masalan, `'n' - 'a'` — $110-97=13$. Bu o'tgan darsdagi siljitishning o'zi, kodlarni yodlash shart emas.
+
+Satrda uchrashi mumkin bo'lgan turli belgilar soni **alifbo hajmi (alphabet size)** deyiladi. Uni $k$ deb belgilaymiz, bizda $k=26$.
+
+1. 26 ta katakli massivni 0 bilan to'ldiramiz.
+2. $s$ ning har bir harfi uchun katakka 1 qo'shamiz.
+3. $t$ ning har bir harfi uchun katakdan 1 ayiramiz.
+4. Hamma katak 0 bo'lsa — `YES`, aks holda `NO`.
 
 > [!NOTE]
-> To'xtang va o'ylang: nega $s$ va $t$ uchun ikkita alohida massiv shart emas?
+> To'xtang va o'ylang: satrlar uzunligi har xil bo'lsa, hamma katak 0 bo'lib qolishi mumkinmi?
 
-Chunki bizga sonlarning o'zi emas, ularning **farqi** kerak. $s$ dagi harf uchun $+1$, $t$ dagi harf uchun $-1$ qo'shsak, katakda "$s$ dagi soni minus $t$ dagi soni" qoladi. Sonlar teng bo'lsa, farq nolga teng bo'ladi.
+<details>
+<summary>Javobni ko'rish</summary>
+
+Yo'q. Kataklar yig'indisi — $s$ uzunligidan $t$ uzunligini ayirgani. Uzunliklar har xil bo'lsa, yig'indi 0 emas, demak kamida bitta katak ham 0 emas.
+
+</details>
+
+Demak, uzunliklarni alohida solishtirish shart emas. Lekin shunday tekshiruv ortiqcha ishni kamaytiradi.
+
+### Nega bu to'g'ri?
+
+Harflar o'rnini almashtirish ularning sonini o'zgartirmaydi. Shuning uchun anagrammalarda hamma farq 0 bo'ladi.
+
+Teskarisi ham to'g'ri. `banana` va `nabana` da har bir harf teng sonda, demak birinchi so'zning kubiklari ikkinchisiga aynan yetadi. Ularni kerakli tartibda bittalab terib chiqamiz, hech biri ortib qolmaydi.
 
 ## Amalga oshirish
+
+"Farqi" qatori kodda — `cnt` massivi. `cnt[0]` — `a` harfi uchun, `cnt[25]` — `z` uchun.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -87,71 +128,72 @@ int main() {
     string s, t;
     cin >> s >> t;
 
-    // Uzunliklar har xil bo'lsa, anagramma bo'lishi mumkin emas
-    if (s.size() != t.size()) {
-        cout << "NO\n";
-        return 0;
-    }
-
-    // s harflari uchun +1, t harflari uchun -1
+    // s harflari uchun +1, t harflari uchun -1.
     int cnt[26] = {};
     for (char c : s) cnt[c - 'a']++;
     for (char c : t) cnt[c - 'a']--;
 
-    // Biror harf soni farq qilsa, katakda nol bo'lmaydi
+    bool ok = (s.size() == t.size());
     for (int i = 0; i < 26; i++) {
-        if (cnt[i] != 0) {
-            cout << "NO\n";
-            return 0;
-        }
+        if (cnt[i] != 0) ok = false;
     }
-    cout << "YES\n";
+
+    cout << (ok ? "YES" : "NO") << '\n';
     return 0;
 }
 ```
 
-Kodning muhim joylari:
-
-- `int cnt[26] = {};` — barcha kataklarni nol qiladi. Faqat `int cnt[26];` deb yozsangiz, ichida tasodifiy qiymatlar qolishi mumkin.
-- `c - 'a'` — harfni $0..25$ oralig'idagi indeksga aylantiradi.
-- Uzunlikni tekshirish shart emas (u holda ham biror katak nol bo'lmaydi), lekin u ortiqcha ishni oldini oladi va kodni tushunarli qiladi.
+- `int cnt[26] = {};` — bo'sh qavslar hamma katakni 0 qiladi. Bu 26 ta katakli oddiy massiv, `vector<int> cnt(26, 0)` ham xuddi shunday ishlaydi.
+- `for (char c : s)` — satr harflarini birma-bir olish, "Ikkilik sonlar" darsidan tanish.
+- `ok ? "YES" : "NO"` — qisqa `if`: `ok` rost bo'lsa `YES`, aks holda `NO`.
+- Dastur `cnt[c - 'a']` ga faqat kichik harflarda murojaat qiladi. Boshqa belgi kelmasligini shart kafolatlaydi.
 
 ## Misol
 
-Muammodagi testni olamiz: $s =$ `banana`, $t =$ `nabana`. Faqat o'zgaradigan kataklarni ko'rsatamiz.
+$s$ — `abb`, $t$ — `aab`. Ikkalasida ham faqat `a` va `b` bor, uzunliklar teng. Anagramma bo'ladimi?
 
-| Qadam | Satr | Belgi | Amal | `cnt[a]` | `cnt[b]` | `cnt[n]` |
-|---|---|---|---|---|---|---|
-| 0 | — | — | boshlanish | 0 | 0 | 0 |
-| 1 | $s$ | `b` | $+1$ | 0 | 1 | 0 |
-| 2 | $s$ | `a` | $+1$ | 1 | 1 | 0 |
-| 3 | $s$ | `n` | $+1$ | 1 | 1 | 1 |
-| 4 | $s$ | `a` | $+1$ | 2 | 1 | 1 |
-| 5 | $s$ | `n` | $+1$ | 2 | 1 | 2 |
-| 6 | $s$ | `a` | $+1$ | 3 | 1 | 2 |
-| 7 | $t$ | `n` | $-1$ | 3 | 1 | 1 |
-| 8 | $t$ | `a` | $-1$ | 2 | 1 | 1 |
-| 9 | $t$ | `b` | $-1$ | 2 | 0 | 1 |
-| 10 | $t$ | `a` | $-1$ | 1 | 0 | 1 |
-| 11 | $t$ | `n` | $-1$ | 1 | 0 | 0 |
-| 12 | $t$ | `a` | $-1$ | 0 | 0 | 0 |
+| № | `c` | Amal | $\mathtt{cnt[0]}$ | $\mathtt{cnt[1]}$ |
+|---|---|---|---|---|
+| 1 | `a` | $+1$ | $1$ | $0$ |
+| 2 | `b` | $+1$ | $1$ | $1$ |
+| 3 | `b` | $+1$ | $1$ | $2$ |
+| 4 | `a` | $-1$ | $0$ | $2$ |
+| 5 | `a` | $-1$ | ? | ? |
+| 6 | `b` | $-1$ | ? | ? |
 
-Oxirida barcha kataklar nolga teng. Javob — `YES`, kutilgan natija bilan mos keladi.
+`cnt[0]` — `a` ning, `cnt[1]` — `b` ning katagi. 1–3-qadamlarda $s$, 4–6-qadamlarda $t$ o'qiladi. Qolgan 24 ta katak doim 0, shuning uchun ularni yozmadik.
 
-Endi $t =$ `bananb` bo'lsin. Xuddi shunday hisoblasak, oxirida `cnt[a] = 1` va `cnt[b] = -1` bo'ladi. Demak $s$ da bitta `a` ortiqcha, $t$ da bitta `b` ortiqcha — javob `NO`.
+Oxirgi ikki qatorni o'zingiz to'ldiring. Dastur nima chiqaradi va qaysi harf aybdor?
+
+<details>
+<summary>Tekshirish</summary>
+
+| № | `c` | Amal | $\mathtt{cnt[0]}$ | $\mathtt{cnt[1]}$ |
+|---|---|---|---|---|
+| 5 | `a` | $-1$ | $-1$ | $2$ |
+| 6 | `b` | $-1$ | $-1$ | $1$ |
+
+Javob `NO`. $-1$ — $t$ da bitta `a` ko'p, $1$ — $s$ da bitta `b` ko'p.
+
+</details>
+
+Katak vaqtincha manfiy bo'lishi xato emas: u ikki sonning farqi. Muhimi — oxirgi holat.
 
 ## Murakkablik
 
-- **Vaqt:** $O(n + k)$. Har bir satrni bir marta aylanib chiqamiz ($2n$ amal), so'ng 26 ta katakni tekshiramiz. $n = 2 \cdot 10^5$ da bu taxminan $4 \cdot 10^5$ amal — sodda yechimdan 200 000 baravar tez.
-- **Xotira:** $O(k)$ — atigi 26 ta `int`. Satrlar uzunligi qancha bo'lishidan qat'i nazar, massiv o'lchami o'zgarmaydi.
+Ikkala satrni bir martadan o'qiymiz, keyin $k=26$ ta katakni tekshiramiz. Vaqt **$O(n+k)$**: $n=2\cdot10^5$ da taxminan $4\cdot10^5$ ta amal. Sodda usulda $8\cdot10^{10}$ ta edi — 200 000 baravar ko'p.
+
+Satrlardan tashqari xotira $O(k)$: 26 ta `int`. Satr qancha uzun bo'lsa ham, jadval kattalashmaydi. O'tgan darsda jadvalga million katak kerak edi, chunki qiymatlar diapazoni katta edi. Harflarda diapazon juda kichik. Katakdagi son uzunlikdan oshmaydi, shuning uchun `int` yetadi.
 
 ## Variantlar
 
-### Palindrom yasash mumkinmi?
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar.
 
-**Palindrom (palindrome)** — chapdan ham, o'ngdan ham bir xil o'qiladigan satr: `kiyik`, `abba`. Savol: $s$ harflarining o'rnini almashtirib palindrom yasash mumkinmi?
+### Palindrom yasash
 
-Palindromda harflar juft-juft bo'lib, chetlarda simmetrik turadi. Faqat o'rtadagi bitta harf jufti bo'lmasligi mumkin. Demak, **toq marta uchraydigan harflar soni 1 dan oshmasligi kerak.** Masalan, `aabbc` dan `abcba` yasaladi (faqat `c` toq), `aabc` dan esa yasab bo'lmaydi (`b` va `c` toq).
+"$s$ ga eng kami bilan nechta harf qo'shsak, harflarining o'rnini almashtirib palindrom yasash mumkin bo'ladi?"
+
+**Palindrom (palindrome)** chapdan ham, o'ngdan ham bir xil o'qiladi: `kiyik`, `abba`. Unda harflar ikki chetda juft-juft turadi, faqat o'rtadagi bitta harf juftsiz qolishi mumkin. Demak, toq marta uchragan harflar bittadan oshmasligi kerak. Bu yerda sanash — yechimning bir qadami:
 
 ```cpp
 int cnt[26] = {};
@@ -159,84 +201,103 @@ for (char c : s) cnt[c - 'a']++;
 int odd = 0;
 for (int i = 0; i < 26; i++)
     if (cnt[i] % 2 == 1) odd++;
-cout << (odd <= 1 ? "YES" : "NO") << "\n";
+int need = max(0, odd - 1);
 ```
 
-### Bir satr harflaridan boshqasini yasash
+`aabbc` da faqat `c` toq: hech narsa qo'shilmaydi, `abcba` yasaladi. `aabc` da `b` va `c` toq, bitta harf qo'shish kerak.
 
-Qachon kerak: "$t$ dagi harflardan foydalanib $s$ ni yozish mumkinmi? Har bir harf bir marta ishlatiladi, ortib qolsa ham bo'ladi." Bu anagrammaga o'xshaydi, lekin sonlar teng bo'lishi shart emas. Har bir harf uchun $t$ dagi soni $s$ dagi sonidan kam bo'lmasligi kifoya. $t$ uchun $+1$, $s$ uchun $-1$ qilamiz va **hech bir katak manfiy bo'lmasligini** tekshiramiz.
+### Jurnaldan harf qirqish
 
-### Boshqa belgilar to'plami
+"$t$ jurnalidan harflarni qirqib olib, $s$ so'zini yozish mumkinmi? Ortgan harflar qolaveradi."
 
-Agar satrda katta harflar, raqamlar yoki boshqa belgilar ham bo'lsa, indeksni boshqacha olamiz:
+Masalan, `olam` dan `ola` ni yozish mumkin, `lola` ni esa yo'q: bitta `l` yetmaydi. Demak, tenglik shart emas, harflar yetishi kifoya. $t$ harflariga $+1$, $s$ harflariga $-1$ qilamiz va manfiy katak yo'qligini tekshiramiz:
 
-- faqat katta harflar: `cnt[c - 'A']`;
-- faqat raqamlar: `cnt[c - '0']`;
-- istalgan belgilar: 256 katakli massiv, `cnt[(unsigned char)c]++`.
+```cpp
+int cnt[26] = {};
+for (char c : t) cnt[c - 'a']++;
+for (char c : s) cnt[c - 'a']--;
+bool ok = true;
+for (int i = 0; i < 26; i++)
+    if (cnt[i] < 0) ok = false;
+```
 
-Butun so'zlarni sanash kerak bo'lsa, massiv o'rniga `map<string, int>` ishlatiladi: `freq[word]++`.
+### Boshqa belgilar
+
+"Satrda raqamlar, katta harflar yoki ixtiyoriy belgilar bor."
+
+Faqat katak raqami o'zgaradi:
+
+- katta harflar: `cnt[c - 'A']`, 26 ta katak;
+- raqamlar: `cnt[c - '0']`, 10 ta katak;
+- ixtiyoriy ASCII belgilar: `cnt[c]`, 128 ta katak.
+
+Harflarni emas, butun so'zlarni sanash kerak bo'lsa, `map<string, int>` ishlating: `freq[word]++`.
 
 ## Ko'p uchraydigan xatolar
 
-### Indeksni siljitishni unutish
+### Siljitishni unutish
 
-> [!WARNING]
-> ```cpp
-> int cnt[26] = {};
-> cnt[c]++;   // xato
-> ```
-> `c` ning qiymati 97 dan 122 gacha, massivda esa faqat 26 katak bor. Dastur massiv chegarasidan chiqib, boshqa xotirani buzadi. To'g'ri variant: `cnt[c - 'a']++;`
+`cnt[c]++` yozilsa, katak raqami harfning kodi bo'ladi. `a` uchun bu `cnt[97]`, massivda esa atigi 26 ta katak bor: dastur massivdan chiqadi. Tuzatish: `cnt[c - 'a']++`.
+
+### Faqat bor-yo'qligini tekshirish
+
+"$s$ dagi har bir harf $t$ da ham bormi?" degan tekshiruv yetmaydi. Qarshi misol: `aab` va `abb`. Harflar bir xil, uzunlik ham teng, lekin to'g'ri javob — `NO`. Tuzatish: har bir harfning sonini solishtiring.
 
 ### Katta harflarni hisobga olmaslik
 
-> [!WARNING]
-> Shart "harflar" deydi, lekin katta harflar ham kelishi mumkin. `'A' - 'a'` $= 65 - 97 = -32$ — manfiy indeks, dastur buziladi. Chegaralarni diqqat bilan o'qing. Katta va kichik harf farqlanmasa, avval `c = tolower(c);` qiling.
+`'A' - 'a'` natijasi $65-97=-32$: manfiy indeks, dastur massivdan chiqadi. Shartda "lotin harflari" deyilsa, katta harf ham kelishi mumkin. Ular farqlanmasa, avval `c = tolower(c);` qiling: bu funksiya katta harfni kichigiga aylantiradi.
 
-### Massivni nolga to'ldirmaslik
-
-> [!WARNING]
-> ```cpp
-> while (T--) {
->     int cnt[26];   // xato: ichida tasodifiy qiymatlar
->     ...
-> }
-> ```
-> `main` ichidagi massiv avtomatik nolga to'ldirilmaydi. Bir nechta test bo'lsa, har bir testda yangidan nol qilish kerak. To'g'ri variant: `int cnt[26] = {};`
-
-### Sonlar o'rniga "bor-yo'q"ni tekshirish
+### Massivni nollamaslik
 
 > [!WARNING]
-> Ba'zan faqat "$s$ dagi har bir harf $t$ da bormi?" deb tekshiriladi. Lekin `aab` va `abb` da bir xil harflar bor, ular esa anagramma emas. Harf **bor-yo'qligini** emas, **necha marta** uchrashini solishtiring.
+> `int cnt[26];` deb yozilsa, kataklarda tasodifiy sonlar turishi mumkin. Kompyuteringizda ular 0 bo'lib chiqishi, tekshiruvchi tizimda esa javob buzilishi mumkin. Bir nechta test bo'lsa, eski sonlar ham qolib ketadi. Tuzatish: har bir test ichida `int cnt[26] = {};`.
 
 ## Xulosa
 
-- Satrdagi harflarni sanash uchun 26 katakli `cnt` massivi va `c - 'a'` indeksi yetarli.
-- Ikki satr anagramma bo'ladi faqat va faqat barcha harflar soni teng bo'lsa.
-- Ikki satrni solishtirishda bitta massivga $+1$ va $-1$ qo'shish qulay.
-- Palindrom yasash uchun toq marta uchraydigan harflar soni 1 dan oshmasligi kerak.
-- Murakkablik $O(n + k)$ — satr uzunligiga chiziqli bog'liq.
+- `c - 'a'` kichik harfni 0 dan 25 gacha katak raqamiga aylantiradi.
+- Satrlar anagramma — har bir harf ikkalasida teng sonda uchrasa.
+- Ikki satrni bitta jadvalda solishtiramiz: biriga $+1$, ikkinchisiga $-1$.
+- Palindrom yasash uchun toq marta uchragan harf bittadan oshmasin.
+- Vaqt $O(n+k)$, jadval esa atigi 26 ta katak.
 
-**Masalada bu texnikani qanday tanib olish mumkin:** shartda "harflarning o'rnini almashtirish", "anagramma", "qayta tartiblash", "palindrom yasash", "har bir harfdan necha marta" kabi so'zlar bor. Harflar tartibi ahamiyatsiz, faqat ularning soni muhim. Satr uzunligi $10^5$ va undan katta.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "harflar o'rnini almashtirib", "anagramma" | har bir harf soni teng bo'lsin |
+| "palindrom yasash mumkinmi" | toq uchragan harflarni sanang |
+| "harflaridan yozish mumkinmi", ortgani qoladi | hech bir katak manfiy bo'lmasin |
+| raqamlar, katta harflar, boshqa belgilar | jadval o'sha, siljitish boshqa |
+| satr $2\cdot10^5$ gacha, sodda usul bitta harfni qayta-qayta sanaydi | harflar 26 ta: ularni bir marta sanang |
+
+**Ishlamaydi:** harflarning tartibi muhim bo'lsa. "`ab` satrda ketma-ket uchraydimi?" degan savolga sanoq javob bermaydi: `ab` va `ba` ning jadvali bir xil.
+
+**Adashtirmang:** tayyor satr palindrommi yoki yo'qmi so'ralsa, sanash kerak emas. Birinchi harfni oxirgisi bilan, ikkinchisini oxiridan ikkinchisi bilan solishtiring. Sanash harflarni *joyini almashtirish mumkin* bo'lganda kerak.
+
+Keyingi darsda massivni boshqacha tayyorlaymiz: istalgan oraliq yig'indisini bitta ayirish bilan topamiz.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
-| ASCII kodi | ASCII code | Kompyuter har bir belgini saqlash uchun ishlatadigan raqam, masalan `'a'` — 97. |
-| Alifbo hajmi | alphabet size | Satrda uchrashi mumkin bo'lgan turli belgilar soni, kichik lotin harflari uchun 26. |
-| Anagramma | anagram | Bir satr harflarining o'rnini almashtirib hosil qilingan satr. |
-| Palindrom | palindrome | Chapdan ham, o'ngdan ham bir xil o'qiladigan satr. |
+| ASCII kodi | ASCII code | Belgining kompyuterdagi raqami, masalan `a` uchun 97. |
+| Alifbo hajmi | Alphabet size | Satrda uchrashi mumkin bo'lgan turli belgilar soni; kichik lotin harflarida 26. |
+| Anagramma | Anagram | Boshqa satr harflarining o'rnini almashtirib hosil qilingan satr. |
+| Palindrom | Palindrome | Chapdan ham, o'ngdan ham bir xil o'qiladigan satr. |
 
-> [!TIP] O'zingizni tekshiring
-> 1. `'z' - 'a'` nechaga teng va nega?
-> 2. `racecar` harflaridan palindrom yasash mumkinmi? `aabbcd` dan-chi?
-> 3. Nega anagramma tekshiruvida faqat harflar bor-yo'qligini solishtirish yetarli emas?
->
-> <details>
-> <summary>Javoblar</summary>
->
-> 1. 25. Chunki `'z'` ning kodi 122, `'a'` niki 97, ayirmasi $122 - 97 = 25$ — oxirgi katak indeksi.
-> 2. `racecar`: `r`, `a`, `c` — 2 martadan, `e` — 1 marta. Toq harf bitta, demak mumkin (u o'zi palindrom). `aabbcd`: `c` va `d` toq, ikkita toq harf — mumkin emas.
-> 3. Chunki harflar to'plami bir xil bo'lsa ham, ularning soni farq qilishi mumkin: `aab` va `abb`.
->
-> </details>
+### O'zingizni tekshiring
+
+1. Qo'lda hisoblang: $s$ — `salom`, $t$ — `lomas`. Qaysi kataklar 0 dan farq qiladi? Javob qanday?
+2. `aabbcd` harflaridan palindrom yasash mumkinmi? `racecar` dan-chi?
+3. Xato qayerda? Dastur `cnt` kataklarining yig'indisi 0 bo'lsa, `YES` chiqaradi.
+4. Bu yerda shu usul ishlaydimi? Satrdagi ixtiyoriy ikki harfning o'rnini istalgancha almashtirish mumkin. Eng kichik lug'aviy tartibdagi satrni toping.
+
+<details>
+<summary>Javoblarni ko'rish</summary>
+
+1. Hech qaysi: `s`, `a`, `l`, `o`, `m` ikkalasida bittadan. Javob `YES`.
+2. `aabbcd` da `c` va `d` toq — mumkin emas. `racecar` da faqat `e` toq — mumkin, uning o'zi palindrom.
+3. Yig'indi 0 bo'lishi faqat uzunliklar tengligini bildiradi. Qarshi misol: `ab` va `cc` — yig'indi 0, lekin javob `NO`. Har bir katakni alohida tekshirish kerak.
+4. Ha. Harflarni sanab, `a` dan `z` gacha har birini chastotasicha marta chiqaramiz. Bu — sanab saralash.
+
+</details>

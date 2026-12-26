@@ -1,18 +1,22 @@
 ---
-summary: "Manfiy bo'lmagan vaznli grafda eng qisqa yo'llar: ustuvor navbat, eskirgan yozuvlar, isbot va yo'lni tiklash."
+summary: "Qirralarining uzunligi har xil grafda bitta uchdan qolgan hamma uchlargacha eng qisqa yo'llarni topish."
 prerequisites: [bfs]
 ---
 
 ## Kirish
 
-Taksi haydovchisining navigatori har bir ko'chani bosib o'tish necha daqiqa olishini biladi: keng shosse 2 daqiqa, tirband tor ko'cha 8 daqiqa. Eng kam chorrahadan o'tadigan yo'l har doim eng tezi emas: ba'zan tirbandlikni aylanib o'tish arzonroq. "Kenglik bo'yicha qidiruv (BFS)" darsidagi BFS qirralar sonini kamaytirardi, endi esa qirralar vaznlari yig'indisini kamaytirish kerak. Bu darsda shu masalani yechadigan Deykstra algoritmini, uni ustuvor navbat bilan tez yozishni, nega to'g'ri ishlashini va manfiy vaznlarda nega buzilishini o'rganasiz.
+Taksi haydovchisi navigatorga manzilni yozdi. Navigator har bir ko'chadan necha daqiqada o'tilishini biladi. Keng ko'cha 2 daqiqa, tirband ko'cha 8 daqiqa oladi. Eng kam ko'chadan o'tadigan yo'l har doim ham eng tezi emas: ba'zan tirbandlikni aylanib o'tgan yaxshi.
+
+Bu darsda ko'chalarning vaqti har xil bo'lganda eng tez yo'lni navigator kabi topishni o'rganasiz.
 
 ## Muammo
 
-Shaharda $n$ ta chorraha va $m$ ta ikki tomonlama ko'cha bor: ko'cha $u$ va $v$ ni tutashtiradi, uni bosib o'tish $w$ daqiqa oladi — "Graflar va ularni saqlash" darsidagi vaznli graf. Endi yo'lning uzunligi — undagi qirralar vaznlari yig'indisi; masofa avvalgidek eng qisqa yo'l uzunligi, $s$ dan $v$ gacha masofani $\delta(v)$ deb belgilaymiz. $s$ dan har bir chorrahagacha masofani va $s$ dan $t$ gacha eng qisqa yo'llardan birini toping.
+Shaharda $n$ ta chorraha va $m$ ta ikki tomonlama ko'cha bor. $u$ va $v$ ni tutashtirgan ko'chadan $w$ daqiqada o'tiladi. Bu — "Graflar va ularni saqlash" darsidagi vaznli graf. Endi yo'lning uzunligi — undagi vaznlar yig'indisi, masofa esa eng qisqa yo'lning uzunligi.
+
+$s$ dan har bir chorrahagacha masofani va $s$ dan $t$ gacha eng qisqa yo'lni toping.
 
 - **Kirish:** birinchi qatorda $n$ va $m$; keyingi $m$ ta qatorda $u$, $v$, $w$; oxirgi qatorda $s$ va $t$.
-- **Chiqish:** birinchi qatorda $n$ ta son $\delta(1),\dots,\delta(n)$, yetib bo'lmaydigan uch uchun $-1$; ikkinchi qatorda $s$ dan $t$ gacha eng qisqa yo'ldagi uchlar yoki, $t$ ga yetib bo'lmasa, $-1$.
+- **Chiqish:** birinchi qatorda $s$ dan $1,2,\dots,n$ uchlargacha masofalar, yetib bo'lmaydigan uch uchun $-1$. Ikkinchi qatorda $s$ dan $t$ gacha eng qisqa yo'ldagi uchlar, yo'l bo'lmasa $-1$. Bir nechta eng qisqa yo'l bo'lsa, istalganini chiqaring.
 - **Cheklovlar:** $1\le n\le2\cdot10^5$, $0\le m\le2\cdot10^5$, $1\le u,v,s,t\le n$, $0\le w\le10^9$. Sirtmoq va karrali qirralar bo'lishi mumkin.
 - Vaqt chegarasi: 1 soniya. Xotira chegarasi: 256 MB.
 
@@ -38,54 +42,103 @@ Chiqish:
 1 3 2 4 5 6
 ```
 
-1 dan 6 ga eng kam qirrali yo'llar uchta qirradan iborat: 1–2–4–6 ning uzunligi $7+1+6=14$, 1–3–5–6 niki esa $2+8+3=13$. BFS shulardan birini topadi. Eng qisqa yo'l esa beshta qirrali 1–3–2–4–5–6: $2+3+1+2+3=11$. 7-chorrahaga birorta ko'cha kelmaydi.
+1 dan 6 ga uch qirrali 1–2–4–6 yo'li bor, uzunligi $7+1+6=14$. Besh qirrali 1–3–2–4–5–6 yo'li esa qisqaroq: $2+3+1+2+3=11$. 7-chorrahaga ko'cha kelmaydi.
 
-BFS ni moslashning sodda yo'li — $w$ vaznli qirrani $w$ ta birlik qirradan iborat zanjirga aylantirish. Shunda yo'l uzunligi qirralar soniga teng bo'ladi va BFS ishlaydi. Lekin yangi uchlar soni vaznlar yig'indisicha: $2\cdot10^5\cdot10^9=2\cdot10^{14}$ — na vaqtga, na xotiraga sig'adi. Barcha yo'llarni "Backtracking" darsidagidek sanash esa eksponensial.
+"Kenglik bo'yicha qidiruv (BFS)" darsidagi usul qirralar *sonini* kamaytiradi, bizga esa vaznlar yig'indisi kerak. Sodda chora — $w$ daqiqalik ko'chani bir daqiqalik $w$ ta bo'lakka ajratib, BFS ni ishlatish. Unda $2\cdot10^5\cdot10^9=2\cdot10^{14}$ tagacha bo'lak chiqadi — vaqtga ham, xotiraga ham sig'maydi.
+
+Vaqt qayerga ketyapti? BFS har bir daqiqani alohida ko'radi. Muhim voqealar esa kam: chorrahalarga yetib kelish, ular ko'pi bilan $n$ ta.
 
 ## G'oya
 
 ### Suv quvurlar bo'ylab oqadi
 
-BFS darsidagi suvni eslang. Endi har bir qirra — uzunligi $w$ bo'lgan quvur, suv unda bir daqiqada bir birlik oqadi. Suv barcha yo'llar bo'ylab bir vaqtda tarqaladi va $v$ ga aynan $\delta(v)$ daqiqada yetib keladi. Qirralarni bo'laklash bu oqimni daqiqama-daqiqa kuzatish edi, holbuki muhim voqealar — suvning haqiqiy uchga yetishi — atigi $n$ ta.
+BFS darsidagi suvni eslang. Endi qirralar — quvurlar, suv $w$ vaznli quvurdan $w$ daqiqada o'tadi. Suvni 1-uchga quyamiz.
 
-Qaysi uch navbatdagi bo'lib ho'llanadi? Quruq $v$ ga suv ho'l $u$ dan $\delta(u)+w$ daqiqada keladi; bunday sonlarning eng kichigini `dist[v]` deb saqlaymiz. `dist` qiymati eng kichik quruq uch navbatdagi bo'lib ho'llanadi: suv unga boshqa quruq uch orqali kelsa, avval o'sha uch ho'llanishi kerak, uning `dist` qiymati esa kichik emas.
+![Namuna graf: 7 ta uch, 8 ta vaznli qirra. Eng qisqa yo'l 1–3–2–4–5–6 ko'k rangda.](/topics/dijkstra/dijkstra-graf.svg)
 
-### Algoritm
+Rasmda sariq sonlar — vaznlar, ko'k chiziqlar — 1 dan 6 ga eng qisqa yo'l. Uni qanday topamiz? Har bir quruq uchning yoniga suv unga **eng erta** qachon yetishini yozib boramiz.
 
-1. `dist[s] = 0`, qolgan uchlarda `dist[v] = INF` — "hali yo'l topilmagan".
-2. Hali yakunlanmagan uchlar ichidan `dist` qiymati eng kichik $v$ ni olamiz va uni **yakunlangan (finalized)** deb belgilaymiz: endi `dist[v]` $=\delta(v)$.
-3. $v$ ning har bir qo'shnisi `to` uchun (qirra vazni $w$): `dist[v] + w < dist[to]` bo'lsa, `dist[to] = dist[v] + w` va `parent[to] = v`.
-4. `dist` qiymati INF bo'lmagan yakunlanmagan uch qolmaguncha 2-qadamga qaytamiz.
+Jadvalda "Uch" — navbatdagi ho'l bo'lgan uch. Qolgan ustunlar — 2–6-uchlar yonidagi son, chiziqcha — hali suv kelayotgani yo'q:
 
-3-qadamdagi amal **relaksatsiya (relaxation)** deyiladi: `to` gacha yangi yo'lni — $v$ gacha eng qisqa yo'l va $v$–`to` qirrasini — sinab ko'ramiz va u qisqaroq bo'lsa, bahoni yangilaymiz. Butun algoritm **Deykstra algoritmi (Dijkstra's algorithm)** deyiladi.
+| № | Uch | $2$ | $3$ | $4$ | $5$ | $6$ |
+|---|---|---|---|---|---|---|
+| 1 | $1$ | $7$ | $2$ | — | — | — |
+| 2 | $3$ | $5$ | $2$ | — | $10$ | — |
+| 3 | $2$ | $5$ | $2$ | $6$ | $10$ | — |
+| 4 | $4$ | $5$ | $2$ | $6$ | $8$ | $12$ |
+| 5 | $5$ | $5$ | $2$ | $6$ | $8$ | $11$ |
+| 6 | $6$ | $5$ | $2$ | $6$ | $8$ | $11$ |
 
-### Ustuvor navbat va eskirgan yozuvlar
+1. 0-daqiqada 1 ho'l. Undan suv 2 ga 7-, 3 ga 2-daqiqada yetadi.
+2. Eng kichik son — 3 dagi 2. Demak, keyingi bo'lib 3 ho'l bo'ladi. Undan 2 ga $2+3=5$ da yetiladi, bu 7 dan erta. 5 ga esa $2+8=10$.
+3. Quruq uchlar ichida eng kichigi — 2 dagi 5. Undan 4 ga $5+1=6$.
+4. 4 ho'l bo'ladi (6). 5 ga $6+2=8$, bu 10 dan erta. 6 ga $6+6=12$.
+5. 5 ho'l bo'ladi (8). 6 ga $8+3=11$, bu 12 dan erta.
+6. 6 ho'l bo'ladi (11). 7 ga suv yetmaydi.
 
-2-qadamdagi minimumni har safar $n$ ta uch ichidan izlash $O(n^2)$ vaqt oladi ("Variantlar"ga qarang). Tezroq usul — "Topologik saralash" darsida ko'rgan ustuvor navbat: `push` va `pop` amallari $O(\log k)$ da, `top` esa $O(1)$ da bajariladi, $k$ — elementlar soni. `priority_queue` tepada odatda eng katta elementni, `greater<...>` bilan esa eng kichigini saqlaydi. Unga `{dist[v], v}` juftliklarini qo'yamiz: juftliklar avval birinchi element bo'yicha solishtiriladi, demak tepada masofasi eng kichigi turadi.
+**Quruq uchlar ichida soni eng kichigi keyingi bo'lib ho'l bo'ladi va uning soni boshqa kamaymaydi.**
 
-`dist[to]` kamayganda navbatdagi eski juftlikni o'zgartirib bo'lmaydi, shuning uchun yangi `{dist[to], to}` juftligini qo'shamiz. Eski juftlik **eskirgan yozuv (stale entry)** bo'lib qoladi: navbatdan chiqqanda undagi son `dist` dan katta bo'ladi va biz uni `if (d != dist[v]) continue;` bilan tashlab yuboramiz. Bu usul **dangasa o'chirish (lazy deletion)** deyiladi. Har bir qo'shish `dist` ni qat'iy kamaytiradi, shuning uchun uch `d == dist[v]` bilan faqat bir marta chiqadi — o'shanda u yakunlanadi.
+### Deykstra algoritmi
+
+Bu usul **Deykstra algoritmi (Dijkstra's algorithm)** deyiladi. Uch yonidagi son — `dist[v]`. Ho'l bo'lgan uch **yakunlangan (finalized)** deyiladi: uning masofasi aniq.
+
+1. `dist[s] = 0`, qolgan uchlarda juda katta `INF` — "hali yo'l topilmagan".
+2. Yakunlanmagan uchlar ichidan `dist` qiymati eng kichik `v` ni olamiz. U yakunlandi.
+3. `v` dan chiqqan har bir qirrani ko'ramiz: qo'shnisi `to`, vazni `w`. `dist[v] + w < dist[to]` bo'lsa, `dist[to]` ga shu kichik sonni yozamiz.
+4. Yetib boriladigan uchlar tugaguncha 2-qadamga qaytamiz.
+
+3-qadamdagi yangilash **relaksatsiya (relaxation)** deyiladi. Masalan, 3–2 qirrasi `dist[2]` ni 7 dan 5 ga tushirdi.
+
+### Eng kichigini tez topish
+
+2-qadamda har safar hamma uchni ko'rsak, $n^2=4\cdot10^{10}$ ta tekshiruv chiqadi. Buning o'rniga "Topologik saralash" darsidagi ustuvor navbatni olamiz. Unga (masofa, uch) juftliklarini qo'yamiz, tepada eng kichik masofa turadi:
+
+| № | Olindi | Navbatda qoldi |
+|---|---|---|
+| 1 | $(0,1)$ | $(2,3)$ $(7,2)$ |
+| 2 | $(2,3)$ | $(5,2)$ $(7,2)$ $(10,5)$ |
+| 3 | $(5,2)$ | $(6,4)$ $(7,2)$ $(10,5)$ |
+| 4 | $(6,4)$ | $(7,2)$ $(8,5)$ $(10,5)$ $(12,6)$ |
+| 5 | $(7,2)$ | $(8,5)$ $(10,5)$ $(12,6)$ |
+
+2-qadamda 2 ga yaxshiroq yo'l topildi, lekin eski $(7,2)$ navbatda qolib ketdi. Bunday juftlik **eskirgan yozuv (stale entry)** deyiladi. Uni navbat ichidan qidirmaymiz. 5-qadamda u o'zi tepaga chiqadi: 7 hozirgi `dist[2] = 5` ga teng emas, demak tashlab yuboramiz. Bu usul — **dangasa o'chirish (lazy deletion)**.
 
 > [!NOTE]
-> To'xtang va o'ylang: `if (d != dist[v]) continue;` qatorini olib tashlasak, javob o'zgaradimi?
+> To'xtang va o'ylang: eskirgan yozuvni tashlamasdan, uning qo'shnilarini yana ko'rib chiqsak, javob buziladimi?
 
-Javob o'zgarmaydi: eskirgan juftlik chiqqanda relaksatsiya joriy `dist[v]` bilan qilinadi va hech narsani yaxshilamaydi. Lekin $v$ ning ro'yxati har bir eskirgan juftlik uchun qayta ko'riladi. Biz shunday graf tuzdik: markaziy uchga $50\,000$ marta tobora qisqaroq yo'l topiladi, uning o'zi esa $10^5$ ta qo'shniga ega. Tekshiruv bilan dastur $3\cdot10^5$ ta qirrani ko'rib, 0,05 soniyada ishladi, tekshiruvsiz — $5\cdot10^9$ ta qirrani ko'rib, 3,6 soniyada.
+<details>
+<summary>Javobni ko'rish</summary>
+
+Javob buzilmaydi: hisob `dist[v]` bilan qilinadi va hech narsa kamaymaydi. Lekin vaqt ketadi. Biz bitta uchga 50 000 marta yangi yo'l topiladigan va uning 150 000 ta qo'shnisi bor graf tuzdik. Tekshiruv bilan dastur 0,01 soniya, tekshiruvsiz 5 soniyadan ko'p ishladi.
+
+</details>
+
+Demak, eskirgan yozuvni tashlash to'g'rilik uchun emas, tezlik uchun kerak.
 
 ### Nega bu to'g'ri?
 
-O'zgarmas shart: `dist[v]` yo INF, yo $s$ dan $v$ ga haqiqiy biror yo'lning uzunligi, chunki relaksatsiya yo'lga bitta qirra qo'shadi. Demak, doim `dist[v]` $\ge\delta(v)$.
+Algoritm davomida bitta narsa doim to'g'ri: **yakunlangan uchning `dist` qiymati — haqiqiy masofa.** 2-qadamni olaylik: 3 da 2, 2 da 7 turibdi. 3 ga boshqa yo'l avval 2-uchdan o'tishi kerak, unga yetishning o'zi esa 7 daqiqa. Vaznlar manfiy emas, yo'lning qolgan qismi bu sonni kamaytira olmaydi. Demak, 2 dan qisqa yo'l yo'q.
 
-Endi uch yakunlanganda `dist[v]` $=\delta(v)$ ekanini isbotlaymiz. Faraz qilaylik, $v$ — bu shart buzilgan birinchi yakunlangan uch: `dist[v]` $>\delta(v)$. $s$ dan $v$ ga eng qisqa yo'lni olamiz va $v$ navbatdan olinayotgan paytga qaraymiz. $s$ allaqachon yakunlangan, $v$ esa hali yo'q, demak yo'lda birinchi yakunlanmagan uch $y$ bor, undan oldingisi $x$ esa yakunlangan. $v$ ning tanlanishiga ko'ra `dist[x]` $=\delta(x)$. $x$ yakunlanganda $x$–$y$ qirrasi relaksatsiya qilingan, shuning uchun `dist[y]` $\le\delta(x)+w(x,y)=\delta(y)$: eng qisqa yo'lning boshlang'ich qismi ham eng qisqa. $y=v$ bo'lsa, bu darhol farazga zid. Aks holda yo'lning $y$ dan $v$ gacha qismi manfiy emas, ya'ni $\delta(y)\le\delta(v)<$ `dist[v]`. Unda $y$ ning navbatdagi juftligi $v$ nikidan kichik va undan oldin chiqishi kerak edi — yana zid.
+<details>
+<summary>To'liq isbot</summary>
 
-### Manfiy vaznlar nega buzadi?
+`dist[v]` doim haqiqiy bir yo'lning uzunligi yoki `INF`, demak u masofadan kichik emas.
 
-Yo'naltirilgan grafni olaylik (kodda faqat `adj[u].push_back({v, w})` qoladi): $1\to2$ (4), $1\to3$ (5), $3\to2$ ($-3$), $2\to4$ (2). Deykstra 1 dan keyin 2 ni `dist` $=4$ bilan yakunlaydi, holbuki $\delta(2)=5-3=2$. Isbotdagi $\delta(y)\le\delta(v)$ buzildi: 2 ga eng qisqa yo'lning boshlang'ich qismi (3 gacha, uzunligi 5) butun yo'ldan (2) uzun.
+Yakunlanganda `dist` qiymati masofadan katta bo'lgan birinchi uch $v$ bo'lsin. $s$ dan $v$ ga eng qisqa yo'lni olamiz. Undagi birinchi yakunlanmagan uch $y$, undan oldingisi $x$ bo'lsin. $x$ to'g'ri yakunlangan va $x$–$y$ qirrasi relaksatsiya qilingan. Eng qisqa yo'lning boshi ham eng qisqa, demak `dist[y]` — $y$ gacha haqiqiy masofa.
 
-Bizning kod 3 ni olganda `dist[2]` ni 2 ga tushiradi, 2 va 4 ni qayta ishlaydi va bu yerda to'g'ri javob beradi. Lekin "har bir uch bir marta" kafolati yo'qoldi: biz tuzgan 41 uchli, 60 qirrali grafda uchlar jami $3\,145\,726$ marta qayta ishlandi, har 2 ta yangi uch bu sonni deyarli ikki baravar oshiradi. Yakunlangan uchni `visited` bilan belgilaydigan variant esa 4-uchga 4 o'rniga 6 chiqaradi. Yo'naltirilmagan grafda manfiy qirra ustida borib-qaytgan sari yo'l qisqaradi: eng qisqa yo'l mavjud emas, kod esa to'xtamaydi.
+Vaznlar manfiy emas, shuning uchun $y$ gacha masofa $v$ gacha masofadan katta emas. U esa `dist[v]` dan kichik. Demak, `dist[y]` < `dist[v]` va algoritm $v$ ni emas, $y$ ni olishi kerak edi — ziddiyat.
+
+</details>
 
 > [!IMPORTANT]
-> Deykstra algoritmi faqat manfiy bo'lmagan vaznlar uchun to'g'ri va tez. Manfiy vaznli graflar uchun keyingi darsdagi algoritm kerak.
+> Deykstra algoritmi faqat vaznlar manfiy bo'lmaganda ishlaydi. Isbot aynan shunga tayanadi.
 
 ## Amalga oshirish
+
+Navbatdagi juftliklar kodda — `pq`, tepadagi juftlik — `{d, v}`. `parent[to]` BFS darsidagidek `to` ga qaysi uchdan kelganimizni eslaydi.
+
+> [!NOTE] C++ eslatma: juftlikli `priority_queue`
+> "Topologik saralash" darsidagi `greater<int>` tepaga eng kichik sonni chiqarar edi. Endi `int` o'rnida `pair<long long, int>` turadi. Juftliklar avval birinchi elementi bo'yicha solishtiriladi, shuning uchun masofa birinchi yoziladi. Qavs ichidagi uch qism: element turi, uni saqlaydigan `vector` va solishtirish usuli.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -111,15 +164,14 @@ int main() {
 
     vector<long long> dist(n + 1, INF);
     vector<int> parent(n + 1, 0);
-    // {masofa, uch} juftliklari; greater — tepada eng kichik masofa turadi.
     priority_queue<pair<long long, int>, vector<pair<long long, int>>,
-                   greater<pair<long long, int>>> pq;
+                   greater<pair<long long, int>>> pq;  // {masofa, uch}
     dist[s] = 0;
     pq.push({0, s});
     while (!pq.empty()) {
         auto [d, v] = pq.top();
         pq.pop();
-        if (d != dist[v]) continue;  // eskirgan yozuv: v ga arzonroq yo'l topilgan
+        if (d != dist[v]) continue;  // eskirgan yozuv
         for (auto [to, w] : adj[v]) {
             if (dist[v] + w < dist[to]) {  // relaksatsiya
                 dist[to] = dist[v] + w;
@@ -139,143 +191,175 @@ int main() {
     vector<int> path;
     for (int v = t; v != 0; v = parent[v]) path.push_back(v);
     reverse(path.begin(), path.end());
-    for (int i = 0; i < (int)path.size(); i++)
-        cout << path[i] << (i + 1 == (int)path.size() ? '\n' : ' ');
+    for (int v : path) cout << v << ' ';
+    cout << '\n';
 
     return 0;
 }
 ```
 
-- Uchlar 1-indeksli, `adj[v]` — "Graflar va ularni saqlash" darsidagi `{qo'shni, vazn}` ro'yxati. `parent` va yo'lni tiklash BFS darsidagidek: `parent[v] = 0` — otasi yo'q.
-- Masofa $(n-1)\cdot10^9\approx2\cdot10^{14}$ gacha yetadi, `int` esa $2{,}1\cdot10^9$ gacha sig'adi — shuning uchun `dist` va juftlikdagi masofa `long long`. Vaznlarning o'zi `int` ga sig'adi.
-- `INF = 1e18` har qanday haqiqiy masofadan katta, unga vazn qo'shilsa ham ($10^{18}+10^9$) `long long` chegarasi ($9{,}2\cdot10^{18}$) uzoqda. BFS dagi $-1$ o'rniga INF qulay: yetilmagan uch relaksatsiya shartida o'z-o'zidan to'g'ri ishlaydi, $-1$ esa faqat chiqarishda paydo bo'ladi.
+- `parent[v] = 0` — otasi yo'q. Yo'l $t$ dan orqaga yig'iladi, shuning uchun `reverse` kerak.
+- Masofa $2\cdot10^5\cdot10^9=2\cdot10^{14}$ ga yaqinlashishi mumkin, shuning uchun `long long`. Vaznning o'zi `int` ga sig'adi.
+- `INF` har qanday haqiqiy masofadan katta. Unga vazn qo'shilsa ham, `long long` to'lib ketmaydi.
 
 ## Misol
 
-Navbatdagi juftliklarni (masofa, uch) ko'rinishida yozamiz. Har bir qadamda tepadagi juftlik olinadi:
+Endi $n=5$, qirralar `1 2 6`, `1 3 1`, `3 2 2`, `2 4 0`, $s=1$, $t=5$. Bu yerda vazni 0 bo'lgan qirra ham, ajralib qolgan 5-uch ham bor. "Harakat" ustunida navbatga qo'yilgan juftliklar:
 
-| Qadam | Olindi | Nima bo'ldi | Navbat (keyin) |
-|---|---|---|---|
-| 1 | (0, 1) | `dist[2]` = 7, `dist[3]` = 2 | (2,3), (7,2) |
-| 2 | (2, 3) | `dist[2]` = 5 (7 edi), `dist[5]` = 10 | (5,2), (7,2), (10,5) |
-| 3 | (5, 2) | `dist[4]` = 6 | (6,4), (7,2), (10,5) |
-| 4 | (6, 4) | `dist[5]` = 8 (10 edi), `dist[6]` = 12 | (7,2), (8,5), (10,5), (12,6) |
-| 5 | (7, 2) | eskirgan: $7\ne5$ | (8,5), (10,5), (12,6) |
-| 6 | (8, 5) | `dist[6]` = 11 (12 edi) | (10,5), (11,6), (12,6) |
-| 7 | (10, 5) | eskirgan: $10\ne8$ | (11,6), (12,6) |
-| 8 | (11, 6) | hech narsa yaxshilanmadi | (12,6) |
-| 9 | (12, 6) | eskirgan: $12\ne11$ | bo'sh |
+| № | `d` | `v` | $\mathtt{dist[v]}$ | Harakat |
+|---|---|---|---|---|
+| 1 | $0$ | $1$ | $0$ | $(6,2)$ $(1,3)$ |
+| 2 | $1$ | $3$ | $1$ | $(3,2)$ |
+| 3 | $3$ | $2$ | $3$ | $(3,4)$ |
+| 4 | ? | ? | ? | ? |
+| 5 | ? | ? | ? | ? |
 
-Navbatga jami 9 ta juftlik qo'shildi, 3 tasi eskirgan bo'lib chiqdi. Uchlar 1, 3, 2, 4, 5, 6 tartibida yakunlandi — masofalari 0, 2, 5, 6, 8, 11 o'sish tartibida, xuddi suv yetib kelgandek.
+2-qadamda 1–3 qirrasi orqaga ham ko'riladi: $1+1<0$ emas, shuning uchun hech narsa o'zgarmaydi.
 
-| $v$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
-|---|---|---|---|---|---|---|---|
-| `dist[v]` | 0 | 5 | 2 | 6 | 8 | 11 | INF |
-| `parent[v]` | 0 | 3 | 1 | 2 | 4 | 5 | 0 |
+Oxirgi ikki qadamni o'zingiz to'ldiring. Bittasida eskirgan yozuv chiqadi. Dastur nima chiqaradi?
 
-Otalar zanjiri: $6\to5\to4\to2\to3\to1$, teskari o'girilgach `1 3 2 4 5 6`. 7-uch uchun INF chiqarishda $-1$ ga aylanadi.
+<details>
+<summary>Tekshirish</summary>
+
+| № | `d` | `v` | $\mathtt{dist[v]}$ | Harakat |
+|---|---|---|---|---|
+| 4 | $3$ | $4$ | $3$ | — |
+| 5 | $6$ | $2$ | $3$ | eskirgan |
+
+Birinchi qatorda `0 3 1 3 -1`, ikkinchisida `-1`: 5 ga yo'l yo'q.
+
+</details>
 
 ## Murakkablik
 
-Har bir uch ko'pi bilan bir marta qayta ishlanadi, demak har bir ro'yxat bir marta ko'riladi: jami $2m$ ta relaksatsiya urinishi. Har bir muvaffaqiyatli relaksatsiya navbatga bitta juftlik qo'shadi, shuning uchun navbatdan ko'pi bilan $2m+1$ ta juftlik o'tadi. Bitta `push` yoki `pop` $O(\log m)$, $m\le n^2$ bo'lgani uchun esa $\log m\le2\log n$. Vaqt **$O((n+m)\log n)$**: $n=m=2\cdot10^5$ da taxminan $4\cdot10^5\cdot17{,}6\approx7\cdot10^6$ amal. Biz o'lchaganimizda tasodifiy eng katta testda dastur taxminan 0,1 soniya ishladi.
+Har bir uch bir marta yakunlanadi, demak har bir qirra ko'pi bilan ikki marta ko'riladi. Navbatga ko'pi bilan $2m+1$ ta juftlik tushadi. Har bir `push` yoki `pop` $O(\log n)$ vaqt oladi.
 
-Xotira **$O(n+m)$**: ro'yxatlarda $4\cdot10^5$ ta `{int, int}` juftlik (3,2 MB), navbatda eng ko'pi bilan $4\cdot10^5+1$ ta 16 baytli juftlik (6,4 MB), `dist` 1,6 MB, `parent` 0,8 MB. O'lchovda jami 18 MB atrofida chiqdi.
+Umumiy vaqt **$O((n+m)\log n)$**. Eng katta cheklovda bu taxminan $4\cdot10^5\cdot18=7{,}2\cdot10^6$ amal. BFS uchun bo'laklash $2\cdot10^{14}$ ta uch talab qilardi. Biz tasodifiy eng katta testda o'lchadik: 0,1 soniyadan kam.
+
+Xotira **$O(n+m)$**, o'sha testda 17 MB.
 
 ## Variantlar
 
-Bu bo'limdagi kodlar to'liq dastur emas, parchalar. `n`, `s`, `t`, `adj`, `dist`, `parent`, `pq`, `INF` asosiy dasturdagidek e'lon qilingan deb hisoblaymiz.
-
-### Zich graf: $O(n^2)$ variant
-
-Deyarli har ikki uch tutashgan bo'lsa, $m\approx n^2/2$. $n=3000$ da $m\approx4{,}5\cdot10^6$ va $(n+m)\log_2n\approx5\cdot10^7$, ro'yxat va navbat esa ko'p xotira oladi. Bunday grafni qo'shnilik matritsasida saqlab, minimumni oddiy sikl bilan izlash qulayroq:
-
-```cpp
-// g[u][v] — u–v qirraning eng kichik vazni, qirra bo'lmasa -1
-vector<char> done(n + 1, 0);  // done[v] = 1 — v yakunlangan
-dist[s] = 0;
-for (int it = 0; it < n; it++) {
-    int v = 0;  // yakunlanmaganlar ichida dist eng kichik bo'lgan uch
-    for (int u = 1; u <= n; u++)
-        if (!done[u] && (v == 0 || dist[u] < dist[v])) v = u;
-    if (dist[v] == INF) break;  // qolgan uchlarga yetib bo'lmaydi
-    done[v] = 1;
-    for (int to = 1; to <= n; to++) {
-        if (g[v][to] != -1 && dist[v] + g[v][to] < dist[to]) {
-            dist[to] = dist[v] + g[v][to];
-            parent[to] = v;
-        }
-    }
-}
-```
-
-Har bir iteratsiya $O(n)$, jami **$O(n^2)$**: $n=3000$ da ikki ichki sikl birgalikda $2n^2=1{,}8\cdot10^7$ qadam qiladi, `int` matritsa 36 MB oladi. Karrali qirralardan matritsaga eng kichik vazn yoziladi.
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. `n`, `s`, `adj`, `dist`, `pq` va `INF` asosiy dasturdagidek tayyor.
 
 ### Bir nechta manba
 
-Shaharda bir nechta kasalxona bor; har bir chorrahadan eng yaqin kasalxonagacha masofani toping. BFS darsidagi ko'p manbali BFS kabi, barcha manbalarni boshidanoq 0 masofa bilan navbatga qo'yamiz:
+"Shaharda bir nechta kasalxona bor. Har bir chorrahadan eng yaqin kasalxonagacha masofani toping."
+
+Ko'p manbali BFS dagi kabi, suvni hamma kasalxonalarga birdaniga quyamiz:
 
 ```cpp
-for (int x : src) {  // src — manbalar ro'yxati
+for (int x : src) {  // src — kasalxonalar ro'yxati
     dist[x] = 0;
     pq.push({0, x});
 }
-// so'ng asosiy koddagi while sikli o'zgarishsiz
+// Keyin asosiy dasturdagi while sikli o'zgarishsiz
 ```
 
-Bu barcha manbalarga 0 vaznli qirralar bilan tutashgan bitta xayoliy uchdan Deykstra bilan bir xil, shuning uchun isbot o'z kuchida. Namunada manbalar 1 va 6 bo'lsa, masofalar `0 5 2 5 3 0 -1`. Vaqt yana $O((n+m)\log n)$.
+Namunada kasalxonalar 1 va 6 da bo'lsa, masofalar `0 5 2 5 3 0 -1`.
+
+### Eng qisqa yo'lda yotgan ko'chalar
+
+"Qaysi ko'chalar $s$ dan $t$ gacha biror eng qisqa yo'lda yotadi?"
+
+Bu yerda Deykstra — yechimning bir qadami. Uni ikki marta ishlatamiz: `ds` — $s$ dan, `dt` — $t$ dan masofalar. Ko'cha orqali eng qisqa yo'l uch bo'lakdan iborat: $s$ dan $u$ gacha, ko'chaning o'zi, $v$ dan $t$ gacha.
+
+```cpp
+// t ga yetib bo'ladi: ds[t] != INF
+bool on = ds[u] + w + dt[v] == ds[t] ||
+          ds[v] + w + dt[u] == ds[t];  // ko'cha ikki tomonlama
+```
+
+Namunada 1–2 ko'chasi uchun $0+7+6=13$, bu 11 dan katta. Demak, u bunday yo'lda yotmaydi.
+
+### Zich graf: $O(n^2)$
+
+"$n\le3000$ ta shahar, deyarli har ikkitasi yo'l bilan tutashgan."
+
+Unda $m\approx4{,}5\cdot10^6$ va navbat kattalashib ketadi. Eng kichik `dist` ni oddiy sikl bilan qidirish soddaroq. `g[v][to]` — "Graflar va ularni saqlash" darsidagi matritsa, unda vazn turadi, qirra bo'lmasa $-1$:
+
+```cpp
+vector<char> done(n + 1, 0);  // done[v] = 1 — yakunlangan
+dist[s] = 0;
+for (int it = 0; it < n; it++) {
+    int v = 0;
+    for (int u = 1; u <= n; u++)
+        if (!done[u] && (v == 0 || dist[u] < dist[v])) v = u;
+    if (dist[v] == INF) break;  // qolganlariga yo'l yo'q
+    done[v] = 1;
+    for (int to = 1; to <= n; to++)
+        if (g[v][to] != -1)
+            dist[to] = min(dist[to], dist[v] + g[v][to]);
+}
+```
+
+Jami $2n^2=1{,}8\cdot10^7$ ta tekshiruv.
 
 ## Ko'p uchraydigan xatolar
 
-### Navbat tartibini adashtirish
+### `greater` ni unutish
 
-`greater` siz `priority_queue` tepada eng katta masofani saqlaydi, `{v, dist}` tartibidagi juftliklar esa uch raqami bo'yicha saralanadi. Ikkala holda ham uchlar yakunlanmasdan olinib, qayta-qayta ishlanadi: kichik testlarda javob to'g'ri, katta testda esa dastur qotadi. Biz tuzgan $100\,001$ uchli, $199\,999$ qirrali grafda `greater` bilan 0,07 soniya, usiz bir daqiqada ham tugamadi.
+`priority_queue<pair<long long, int>> pq` tepada eng *katta* masofani saqlaydi. Javob to'g'ri chiqadi, lekin uchlar qayta-qayta ishlanadi. Biz 41 ta uch va 60 ta qirrali graf tuzdik: uchlar 41 marta o'rniga $3\,145\,726$ marta ishlandi. Tuzatish: `greater` ni qo'shing.
 
-### Masofani `int` da saqlash
+### `INF` ni kichik olish
 
-Bitta yo'l $2\cdot10^5$ ta qirradan iborat bo'lishi mumkin, har biri $10^9$ gacha — jami $2\cdot10^{14}$. `int` da yig'indi to'lib ketadi va manfiy son eng kichik deb tanlanadi. `dist`, juftlikdagi masofa va `dist[v] + w` hisobi `long long` da bo'lsin.
+`INF = 1e9` haqiqiy masofadan kichik yoki unga teng bo'lib qolishi mumkin. Qarshi misol: $n=2$, bitta `1 2 1000000000` qirrasi, $s=1$. `dist[2]` ga $10^9$ yozilmaydi va javob $-1$ chiqadi. Tuzatish: `INF = 1e18`, turi `long long`.
 
-### Relaksatsiyada `<=` yozish
+### `<` o'rniga `<=` yozish
 
-Tenglikda ham juftlik qo'shilsa, bitta uchning bir xil sonli ikki juftligi paydo bo'ladi va ikkalasi ham tekshiruvdan o'tadi. 0 vaznli qirra bo'lsa, ahvol yomonroq: $u$ va $v$ bir-birini cheksiz "yaxshilaydi" va dastur to'xtamaydi.
+`dist[v] + w <= dist[to]` bo'lsa, vazni 0 bo'lgan qirraning ikki uchi bir-birini cheksiz navbatga qo'yadi. Qarshi misol: `1 2 0` — dastur to'xtamaydi. Tuzatish: faqat `<`.
+
+### Manfiy vaznda ishlatish
 
 > [!WARNING]
-> INF ni o'ylab tanlang. `INF = 1e9` juda kichik: haqiqiy masofa $2\cdot10^{14}$ gacha yetadi va yetib boriladigan uch "yetilmagan" bo'lib ko'rinadi. `LLONG_MAX` esa xavfli: $O(n^2)$ variantda `break` qatori unutilsa, `dist[v] + g[v][to]` to'lib ketadi va manfiy son hosil bo'ladi. $10^{18}$ ikkala talabga ham javob beradi.
+> Qarshi misol: bir tomonlama yo'llar $1\to2$ (4), $1\to3$ (5), $3\to2$ ($-3$), $2\to4$ (2). $O(n^2)$ variant 2 ni 4 bilan yakunlaydi, holbuki 3 orqali $5-3=2$. Oxirida 4-uchga 4 o'rniga 6 chiqadi. Ikki tomonlama manfiy ko'chada esa asosiy dastur to'xtamaydi: `1 2 -1` ni sinab ko'ring. Tuzatish: keyingi darsdagi algoritm.
 
 ## Xulosa
 
-- Deykstra algoritmi har qadamda `dist` qiymati eng kichik yakunlanmagan uchni oladi va uning qirralarini relaksatsiya qiladi: `dist[to] = min(dist[to], dist[v] + w)`.
-- Manfiy bo'lmagan vaznlarda olingan uch yakunlangan: `dist[v]` $=\delta(v)$. Isbot $\delta(y)\le\delta(v)$ ga, ya'ni vaznlar manfiy emasligiga tayanadi.
-- `priority_queue` + `greater` + `{dist, v}` juftliklari; eskirgan juftliklar `d != dist[v]` bilan tashlanadi. Vaqt $O((n+m)\log n)$, zich grafda $O(n^2)$ variant.
-- Masofalar `long long`, `INF = 1e18`; yo'l `parent` bo'ylab $t$ dan orqaga yurib tiklanadi.
-- Manfiy vaznlarda algoritm noto'g'ri yoki juda sekin ishlaydi, yo'naltirilmagan grafda esa umuman to'xtamaydi.
+- Deykstra har safar `dist` qiymati eng kichik yakunlanmagan uchni oladi va uning qirralarini relaksatsiya qiladi.
+- Vaznlar manfiy bo'lmasa, olingan uchning masofasi aniq.
+- Navbatda `{masofa, uch}` turadi, eskirgan yozuv `d != dist[v]` bilan tashlanadi.
+- Vaqt $O((n+m)\log n)$, masofa `long long`, `INF = 1e18`.
 
-**Qachon kerak?** "Eng arzon", "eng tez", "eng kam xarajat bilan" yetib borish so'ralsa va har bir qadamning narxi har xil, lekin manfiy bo'lmasa. Keyingi darsda manfiy vaznlar bilan ishlaydigan va manfiy sikllarni topadigan Bellman–Ford algoritmini o'rganamiz.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "eng tez", "eng arzon", har bir yo'lning narxi har xil | Deykstra, yo'l kerak bo'lsa `parent` |
+| "eng yaqin … gacha masofa", manbalar ko'p | hamma manbalar 0 bilan navbatda |
+| "shu ko'cha orqali eng qisqa yo'l" | $s$ dan va $t$ dan ikkita Deykstra |
+| $n\le3000$, deyarli hamma juftlik tutashgan | navbatsiz $O(n^2)$ variant |
+| $n,m\le2\cdot10^5$, vaznlar $10^9$ gacha | qirrani bo'laklash sig'maydi, navbatli Deykstra |
+
+**Ishlamaydi:** manfiy vazn bo'lsa. Olingan uchga keyin arzonroq yo'l topilishi mumkin va "yakunlangan" degan gap buziladi.
+
+**Adashtirmang:** hamma vaznlar bir xil bo'lsa, BFS yetadi, vaznlar 0 va 1 bo'lsa — 0-1 BFS. Ikkalasi ham tezroq: $O(n+m)$.
+
+Keyingi darsda manfiy vaznlar bilan ham ishlaydigan Bellman–Ford algoritmini o'rganamiz.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
-| Deykstra algoritmi | Dijkstra's algorithm | Manfiy bo'lmagan vaznli grafda bitta manbadan eng qisqa yo'llarni topish usuli. |
-| Relaksatsiya | Relaxation | `dist[v] + w < dist[to]` bo'lsa, `dist[to]` ni yangilash. |
+| Deykstra algoritmi | Dijkstra's algorithm | Manfiy bo'lmagan vaznli grafda bitta uchdan eng qisqa yo'llarni topish usuli. |
+| Relaksatsiya | Relaxation | Qirra orqali qisqaroq yo'l chiqsa, `dist[to]` ni kamaytirish. |
 | Yakunlangan uch | Finalized vertex | Masofasi aniq topilgan, boshqa o'zgarmaydigan uch. |
-| Eskirgan yozuv | Stale entry | Navbatda qolib ketgan, masofasi endi `dist` ga teng bo'lmagan juftlik. |
-| Dangasa o'chirish | Lazy deletion | Eskirgan juftlikni darhol emas, navbatdan chiqqanda tashlash usuli. |
+| Eskirgan yozuv | Stale entry | Navbatda qolib ketgan, masofasi `dist` ga teng bo'lmagan juftlik. |
+| Dangasa o'chirish | Lazy deletion | Eskirgan juftlikni darhol emas, navbat tepasiga chiqqanda tashlash. |
 
 ### O'zingizni tekshiring
 
-1. Namunada 2–3 ko'chaning vazni 3 emas, 6 bo'lsa, dastur nima chiqaradi?
-2. Barcha vaznlar bir xil, $c>0$ ga teng. Deykstra topgan masofalar BFS masofalari bilan qanday bog'langan? Qaysi algoritm tezroq?
-3. Isbotning qaysi joyida vaznlar manfiy emasligi kerak bo'ldi? 0 vaznli qirralar xalaqit beradimi?
-4. $n=3000$ uchli grafda deyarli har ikki uch tutashgan. Ustuvor navbatli va $O(n^2)$ variantlar taxminan nechtadan amal bajaradi?
-5. Manfiy vaznlardan qutulish uchun barcha vaznlarga bir xil katta son $C$ qo'shsak bo'ladimi? $1\to2$ (4), $1\to3$ (5), $3\to2$ ($-3$) grafida tekshiring.
+1. Qo'lda hisoblang: namunada 2–3 ko'chasining vazni 3 emas, 6 bo'lsa, masofalar qanday o'zgaradi?
+2. Xato qayerda? Navbatga `{to, dist[to]}` tartibida juftlik qo'yilgan.
+3. Bu yerda shu usul ishlaydimi? "Ba'zi ko'chalardan o'tgan haydovchiga pul beriladi, eng foydali yo'lni toping."
+4. Manfiy vazndan qutulish uchun hamma vaznga bir xil katta son qo'shsak bo'ladimi? $1\to2$ (4), $1\to3$ (5), $3\to2$ ($-3$) grafida 3 ni qo'shib ko'ring.
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. `0 7 2 8 10 13 -1` va `1 3 5 6`. Endi 2 ga to'g'ri yo'l (7) arzonroq. 6 gacha uzunligi 13 bo'lgan ikki yo'l bor, `1 2 4 5 6` ham to'g'ri javob.
-2. Deykstra masofasi BFS masofasidan $c$ baravar katta: $k$ ta qirrali yo'l uzunligi $kc$. BFS tezroq: $O(n+m)$, Deykstra esa $O((n+m)\log n)$.
-3. $\delta(y)\le\delta(v)$ da: eng qisqa yo'lning $y$ dan $v$ gacha qismi manfiy emas. 0 vaznlar xalaqit bermaydi — bu tengsizlik ular bilan ham to'g'ri.
-4. $m=3000\cdot2999/2\approx4{,}5\cdot10^6$. Ustuvor navbat bilan taxminan $(n+m)\log_2n\approx5{,}2\cdot10^7$ amal, $O(n^2)$ variantda ikki ichki sikl jami $2n^2=1{,}8\cdot10^7$ qadam.
-5. Yo'q: $k$ ta qirrali yo'l $kC$ ga uzayadi, ko'p qirrali yo'llar jarimalanadi. $C=3$ da vaznlar 7, 8, 0 bo'ladi va Deykstra 2 ga $1\to2$ ni tanlaydi (asl uzunligi 4), holbuki $1\to3\to2$ ning uzunligi 2.
+1. `0 7 2 8 10 13 -1`. Endi 2 ga to'g'ri ko'cha qisqaroq.
+2. Juftliklar uch raqami bo'yicha tartiblanadi, tepada eng kichik masofa turmaydi. Uchlar yakunlanmasdan olinadi va qayta-qayta ishlanadi.
+3. Yo'q. To'langan pul — manfiy narx, unda "yakunlangan" degan kafolat yo'q.
+4. Yo'q. Vaznlar 7, 8 va 0 bo'ladi, 2 ga $1\to2$ (7) tanlanadi. Aslida esa $1\to3\to2$ arzonroq: 4 emas, 2. Qirrasi ko'p yo'lga ko'proq son qo'shilib qoldi.
 
 </details>

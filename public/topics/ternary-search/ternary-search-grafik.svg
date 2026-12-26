@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300" font-family="ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17">
+  <style>
+    .fon { fill: #0e0e14; stroke: #262632; }
+    .oq { stroke: #6b6b7c; stroke-width: 2; }
+    .grafik { fill: none; stroke: #ececf1; stroke-width: 3; }
+    .grafik.tashlandi { stroke: #f87171; stroke-dasharray: 6 5; }
+    .soya { fill: #f87171; opacity: 0.12; }
+    .tushish { stroke-width: 2; stroke-dasharray: 3 4; }
+    .m1 { stroke: #60a5fa; } .m2 { stroke: #a78bfa; }
+    .n1 { fill: #60a5fa; } .n2 { fill: #a78bfa; } .past { fill: #34d399; }
+    .son { fill: #9a9aab; font-size: 15px; text-anchor: middle; }
+    .nom { font-weight: 700; text-anchor: middle; }
+    .oddiy { fill: #ececf1; }
+  </style>
+  <rect class="fon" x="0.5" y="0.5" width="479" height="299" rx="10"/>
+  <!-- ekran_x = 54 + 42 (p - 1), ekran_y = 230 - 38 f. Siniq chiziq: (1;5) (4;2) (4,6;1,8) (10;4,5). -->
+  <rect class="soya" x="306" y="30" width="126" height="200"/>
+  <line class="oq" x1="34" y1="230" x2="452" y2="230"/>
+  <line class="tushish m1" x1="180" y1="154" x2="180" y2="230"/>
+  <line class="tushish m2" x1="306" y1="116" x2="306" y2="230"/>
+  <polyline class="grafik" points="54,40 180,154 205.2,161.6 306,116"/>
+  <line class="grafik tashlandi" x1="306" y1="116" x2="432" y2="59"/>
+  <circle class="n1" cx="180" cy="154" r="6"/>
+  <circle class="n2" cx="306" cy="116" r="6"/>
+  <circle class="past" cx="205.2" cy="161.6" r="6"/>
+  <text class="nom n1" x="190" y="138">2</text>
+  <text class="nom n2" x="296" y="100">3</text>
+  <text class="past" x="216" y="190" font-weight="700" font-size="15">eng past</text>
+  <g class="son"><text x="54" y="252">1</text><text x="180" y="252">4</text><text x="306" y="252">7</text><text x="432" y="252">10</text></g>
+  <g class="nom"><text class="oddiy" x="54" y="278">lo</text><text class="n1" x="180" y="278">m1</text><text class="n2" x="306" y="278">m2</text><text class="oddiy" x="432" y="278">hi</text></g>
+</svg>

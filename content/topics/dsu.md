@@ -5,18 +5,20 @@ prerequisites: [connected-components]
 
 ## Kirish
 
-"Bog'liqlik komponentalari" darsidagi viloyatda bo'rondan keyin tiklash ishlari boshlandi: har kuni yangi yo'l quriladi. Qutqaruv shtabiga esa kun bo'yi savollar keladi: "Hozir 3-qishloqdan 7-qishloqqa yetib borsa bo'ladimi?" O'sha darsdagi `comp` massivi har bir yangi yo'ldan keyin eskiradi, DFS ni har safar qaytadan yurgizishga esa vaqt yetmaydi. Bizga guruhlarni tez birlashtiradigan va "ikkisi bitta guruhdami?" degan savolga tez javob beradigan tuzilma kerak. Bu darsda shunday tuzilma — DSU ni bosqichma-bosqich qurishni va uni deyarli $O(1)$ gacha tezlashtiradigan ikki usulni o'rganasiz.
+"Bog'liqlik komponentalari" darsidagi viloyatda tiklash ishlari boshlandi: har kuni yangi yo'l quriladi. Shtabga esa kun bo'yi savol keladi: "Hozir 3-qishloqdan 7-qishloqqa borsa bo'ladimi?" O'sha darsdagi `comp` raqamlari har bir yangi yo'ldan keyin eskirib qoladi.
+
+Bu darsda guruhlarni tez birlashtiradigan va "ikkisi bitta guruhdami?" degan savolga darhol javob beradigan tuzilmani qurishni o'rganasiz.
 
 ## Muammo
 
-$n$ ta qishloq 1 dan $n$ gacha raqamlangan, boshida birorta ham yo'l yo'q. Keyin $q$ ta so'rov keladi, ular ikki xil:
+$n$ ta qishloq bor, boshida birorta ham yo'l yo'q. Keyin $q$ ta so'rov keladi. Ular ikki xil:
 
 - `union a b` — $a$ va $b$ qishloqlar orasida ikki tomonlama yo'l qurildi;
-- `same a b` — hozirgacha qurilgan yo'llar bo'ylab $a$ dan $b$ ga borish mumkinmi?
+- `same a b` — hozirgacha qurilgan yo'llar bilan $a$ dan $b$ ga borsa bo'ladimi?
 
-Grafga qirralar birma-bir qo'shiladi, savollar esa ular orasida aralash keladi: har biriga aynan o'sha paytdagi yo'llar bo'yicha javob beriladi.
+Har bir savolga aynan o'sha paytdagi yo'llar bo'yicha javob beriladi.
 
-- **Kirish:** birinchi qatorda $n$ va $q$; keyingi $q$ ta qatorning har birida so'rov turi (`union` yoki `same`) va ikkita son $a$, $b$.
+- **Kirish:** birinchi qatorda $n$ va $q$; keyingi $q$ ta qatorda so'rov turi (`union` yoki `same`) va ikkita son $a$, $b$.
 - **Chiqish:** har bir `same` so'roviga alohida qatorda `YES` yoki `NO`.
 - **Cheklovlar:** $1\le n,q\le2\cdot10^5$, $1\le a,b\le n$. $a=b$ bo'lishi va bitta yo'l qayta qurilishi mumkin.
 - Vaqt chegarasi: 1 soniya. Xotira chegarasi: 256 MB.
@@ -46,66 +48,88 @@ NO
 YES
 ```
 
-Uchinchi so'rov paytida faqat 1–2 va 3–4 yo'llari bor: `NO`. `union 2 4` dan keyin 1–2–4–3 yo'li paydo bo'ladi: `YES`. `union 4 1` hech narsani o'zgartirmaydi — 4 va 1 allaqachon bog'langan.
+Birinchi savolda faqat 1–2 va 3–4 yo'llari bor: `NO`. `union 2 4` dan keyin 1–2–4–3 yo'li paydo bo'ladi: `YES`.
 
-Sodda usul — har bir `same` so'rovida "Bog'liqlik komponentalari" darsidagidek $a$ dan DFS yurgizish. $n=10^5$ bo'lsin: avval $10^5$ ta `union` grafni bog'liq qiladi, keyin $10^5$ ta `same` keladi. Har bir DFS $n+2m=10^5+2\cdot10^5=3\cdot10^5$ qadam qiladi, jami $3\cdot10^{10}$. Har bir `union` dan keyin `comp` ni qayta hisoblash ham o'n milliardlab qadam oladi — "Brute force va Big-O" darsidagi baho bo'yicha bu vaqtga sig'maydi.
+Sodda usul — har bir `same` so'rovida $a$ dan DFS boshlab, $b$ ga yetishini tekshirish. $n=10^5$ bo'lsin, avval $10^5$ ta `union`, keyin $10^5$ ta `same` kelsin. Bitta DFS $n+2m=3\cdot10^5$ gacha qadam qiladi. Jami $3\cdot10^{10}$ — 1 soniyaga sig'maydi.
+
+Vaqt qayerga ketyapti? Yangi yo'l ko'pi bilan ikkita guruhni qo'shadi, qolganlari o'zgarmaydi. DFS esa guruhni har safar qaytadan topadi.
 
 ## G'oya
 
-### Har bir guruhning boshlig'i
+### Har bir qishloq bitta qishloqni ko'rsatadi
 
-Har bir guruhdan bitta uchni "Bog'liqlik komponentalari" darsidagidek guruhning vakili qilib tanlaymiz. Har bir uch o'z vakilini bilsa, `same a b` bitta taqqoslashga aylanadi. Lekin vakilni har bir uchda to'g'ridan-to'g'ri saqlasak, `union` da bir guruhning barcha a'zolariga yangi vakil yozishga to'g'ri keladi — bu $O(n)$.
+Har bir guruhning bitta boshlig'i bo'lsin. Har bir qishloq boshliqni yoki unga yaqinroq bitta qishloqni ko'rsatib turadi. Boshliq o'zini ko'rsatadi. Boshida hamma o'ziga boshliq.
 
-Shuning uchun uch vakilning o'zini emas, vakilga yaqinroq bitta uchni eslaydi: `parent[v]` — $v$ ning otasi, vakilda esa `parent[r] == r`. Otalar bo'ylab yursak, oxiri vakilga yetamiz. Har bir guruh daraxtga aylanadi, vakil esa uning **ildizi (root)** bo'ladi. Namunadagi dastlabki beshta so'rovdan keyingi holat:
+Namunadagi birinchi to'rtta `union` ni bajaramiz. Jadvalda — har bir qishloq kimni ko'rsatayotgani, 0-qator — boshlang'ich holat:
 
-```text
-    1        5      7
-   / \       |
-  2   3      6
-      |
-      4
-```
+| № | $1$ | $2$ | $3$ | $4$ | $5$ | $6$ | $7$ |
+|---|---|---|---|---|---|---|---|
+| 0 | $1$ | $2$ | $3$ | $4$ | $5$ | $6$ | $7$ |
+| 1 | $1$ | $\mathbf{1}$ | $3$ | $4$ | $5$ | $6$ | $7$ |
+| 2 | $1$ | $1$ | $3$ | $\mathbf{3}$ | $5$ | $6$ | $7$ |
+| 3 | $1$ | $1$ | $3$ | $3$ | $5$ | $\mathbf{5}$ | $7$ |
+| 4 | $1$ | $1$ | $\mathbf{1}$ | $3$ | $5$ | $5$ | $7$ |
 
-Bizga ikki amal kerak:
+1. `union 1 2`: 2 endi 1 ni ko'rsatadi.
+2. `union 3 4`: 4 endi 3 ni ko'rsatadi.
+3. `union 5 6`: 6 endi 5 ni ko'rsatadi.
+4. `union 2 4`: 2 ning boshlig'i 1, 4 niki 3. Boshliqlarni ulaymiz: 3 endi 1 ni ko'rsatadi.
 
-- `find(v)` — $v$ dan otalar bo'ylab `parent[v] == v` bo'lguncha yurib, ildizni qaytaradi. `same a b` $\Leftrightarrow$ `find(a) == find(b)`.
-- `union a b` — ildizlar `ra = find(a)` va `rb = find(b)` ni topadi. Ular teng bo'lsa, birlashtirish kerak emas. Aks holda bir ildiz ikkinchisiga ulanadi: `parent[ra] = rb`. Bitta yozuv butun guruhni ko'chiradi.
+![To'rtta birlashtirishdan keyingi holat: 2 va 3 uchlar 1 ga, 4 uch 3 ga, 6 uch 5 ga qaraydi, 7 yolg'iz.](/topics/dsu/dsu-daraxtlar.svg)
 
-Bu tuzilma **kesishmaydigan to'plamlar tizimi (disjoint set union, DSU)** yoki "union–find" deyiladi: guruhlar o'zaro kesishmaydi.
+Rasmda strelka — kim kimni ko'rsatishi, yashil doiralar — boshliqlar. `same 1 3` ga javob beramiz: 3 dan strelka bo'ylab 1 ga chiqamiz, 1 ning o'zi boshliq. Boshliq bitta — `YES`. 6 va 7 ning boshliqlari esa 5 va 7 — `NO`.
 
-### O'lcham bo'yicha birlashtirish
+**Ikki guruhni birlashtirish uchun bitta strelkani o'zgartirish yetadi: bir boshliq ikkinchisini ko'rsatadi.**
 
-`find` uchning **chuqurligi (depth)** — ildizgacha bo'lgan qirralar soni qadar qadam qiladi. Oddiy `parent[ra] = rb` qoidasida daraxt zanjirga aylanishi mumkin. `union 1 2`, `union 1 3`, …, `union 1 n` ketma-ketligida har safar 1 ning ildizi yangi uchga ulanadi: $n=5$ da `parent` $=[2,3,4,5,5]$, ya'ni $1\to2\to3\to4\to5$. $k$-uchni ulashda `find(1)` $k-2$ qadam yuradi; $n=10^5$ da birlashtirishlarning o'zi $\frac{(n-1)(n-2)}{2}\approx5\cdot10^9$ qadam oladi.
+### DSU
 
-Tuzatish: kichik daraxt ildizini katta daraxt ildiziga ulaymiz. Buning uchun `sz[r]` — $r$ ildizli daraxtdagi uchlar sonini saqlaymiz. Bu **o'lcham bo'yicha birlashtirish (union by size)** deyiladi. Yuqoridagi ketma-ketlikda endi har bir yangi uch to'g'ridan-to'g'ri 1 ga ulanadi.
+"Chuqurlik bo'yicha qidiruv (DFS)" darsidagi daraxtni eslang: ildizdan boshqa har bir uchning bitta otasi bor. Strelkalar har bir guruhni shunday daraxt qiladi. $v$ ko'rsatgan uch — uning otasi, `parent[v]`. Eng yuqoridagi uch — **ildiz (root)**. DSU da u o'zini ko'rsatadi: `parent[r] == r`. Boshliq, ya'ni guruhning **vakili** — shu ildiz. Tuzilmaning nomi — **kesishmaydigan to'plamlar tizimi (disjoint set union, DSU)**.
 
-Bu qoidada chuqurlik $\log_2 n$ dan oshmaydi. Uchning chuqurligi faqat uning daraxti ildizi boshqa ildizga ulanganda, aynan 1 ga oshadi. Bu faqat uning daraxti ikkinchisidan katta bo'lmaganda sodir bo'ladi, demak uch yotgan daraxt kamida ikki baravar kattalashadi. O'lcham 1 dan $n$ gacha ko'pi bilan $\log_2 n$ marta ikki baravar o'sa oladi. $n=2\cdot10^5$ da $\log_2 n\approx17{,}6$: chuqurlik 17 dan, `find` ko'radigan uchlar 18 tadan oshmaydi.
+1. Boshida har bir $v$ uchun `parent[v] = v`.
+2. `find(v)` — $v$ dan otalar bo'ylab ildizgacha chiqamiz.
+3. `same a b` — `find(a)` va `find(b)` ni solishtiramiz.
+4. `union a b` — ikkala ildizni topamiz. Ular har xil bo'lsa, birini ikkinchisiga ulaymiz.
 
 > [!NOTE]
-> To'xtang va o'ylang: 8 ta uchda o'lcham bo'yicha birlashtirish bilan chuqurligi 3 bo'lgan uch hosil qilish mumkinmi? Chuqurligi 4 bo'lgan-chi?
+> To'xtang va o'ylang: doim $a$ ning ildizini $b$ ning ildiziga ulaylik. `union 1 2`, `union 1 3`, `union 1 4`, `union 1 5` dan keyin daraxt qanday ko'rinadi?
 
-3 — mumkin: `union 1 2`, `union 3 4`, `union 5 6`, `union 7 8`, keyin `union 1 3`, `union 5 7` va `union 1 5`. Teng o'lchamlarda birinchi argumentning ildizi qoladi va $8\to7\to5\to1$ zanjiri chiqadi. 4 esa mumkin emas: buning uchun kamida $2^4=16$ ta uch kerak.
+<details>
+<summary>Javobni ko'rish</summary>
 
-### Yo'lni siqish
+1 → 2 → 3 → 4 → 5 zanjiri chiqadi: har safar eski ildiz yangi uch ostiga tushadi. `find(1)` endi 4 qadam yuradi. $n=10^5$ da shunday ketma-ketlik $5\cdot10^9$ ga yaqin qadam oladi.
 
-`find(v)` ildizni topgach, yo'ldagi har bir uchni to'g'ridan-to'g'ri ildizga ulab qo'yamiz: keyingi safar ular uchun `find` bir qadamda tugaydi. Bu **yo'lni siqish (path compression)** deyiladi va kodda bitta qator: `return parent[v] = find(parent[v]);`. Namunadagi `union 4 1` so'rovida `find(4)` $4\to3\to1$ yo'lini yurib, `parent[4] = 1` qilib qo'yadi.
+</details>
 
-Ikkala usul birga har bir amalga amortizatsiyalangan $O(\alpha(n))$ vaqt beradi. $\alpha$ — **teskari Akkerman funksiyasi (inverse Ackermann function)**: $n$ koinotdagi atomlar sonidan ko'p bo'lsa ham $\alpha(n)\le4$. Bu natijani isbotsiz qabul qilamiz. "Ikki ko'rsatkich" darsidagi amortizatsiyalangan tahlil kabi, baho alohida amalga emas, barcha amallarning jami ishiga tegishli. Sezgi shunday: uzoq yurgan `find` o'z yo'lini yassilab ketadi, shuning uchun qimmat yurish o'sha uchlarda takrorlanmaydi. Amalda `find` odatda 1–2 qadamda tugaydi.
+Demak, daraxt zanjirga cho'zilib ketsa, `find` sekinlashadi. Buni ikki qoida to'xtatadi.
 
-Rekursiya chuqurligi daraxt chuqurligi bilan cheklangan — o'lcham bo'yicha birlashtirish tufayli 18 ta chaqiruvdan oshmaydi. Faqat yo'l siqish ishlatilsa, `union 1 2`, `union 2 3`, … zanjir quradi va birinchi `find(1)` $n$ ta ichma-ich chaqiruv qiladi: "Chuqurlik bo'yicha qidiruv (DFS)" darsidagidek, katta $n$ da stek to'lishi mumkin.
+### Daraxtni past saqlaymiz
+
+Uchdan ildizgacha bo'lgan qirralar soni uning **chuqurligi (depth)** deyiladi.
+
+**O'lcham bo'yicha birlashtirish (union by size).** Kichik daraxt ildizini katta daraxt ildiziga ulaymiz. Uchning chuqurligi faqat uning daraxti ulanganda 1 ga oshadi. Bunda daraxt kamida ikki baravar kattalashadi, shuning uchun chuqurlik $\log_2 n$ dan oshmaydi. $n=2\cdot10^5$ da bu ko'pi bilan 17.
+
+**Yo'lni siqish (path compression).** `find(v)` ildizni topgach, yo'ldagi hamma uchlarni to'g'ridan-to'g'ri ildizga ulab ketadi. Namunada `union 4 1` so'rovi hech narsani birlashtirmaydi, lekin `find(4)` yo'lni qisqartiradi:
+
+![Yo'lni siqishdan oldin 4 uch 3 orqali 1 ga boradi, keyin 4 to'g'ridan-to'g'ri 1 ga ulangan.](/topics/dsu/dsu-siqish.svg)
+
+Ko'k chiziq — 4 dan ildizgacha yo'l: oldin ikki qadam edi, endi bitta.
 
 ### Nega bu to'g'ri?
 
-O'zgarmas shart: istalgan paytda ikki uch bitta daraxtda $\Leftrightarrow$ ular shu paytgacha qurilgan yo'llar bilan bog'langan. Shuningdek, otalar zanjiri aylanib qolmaydi: istalgan uchdan yurib, ildizga yetamiz.
+Doim bitta narsa to'g'ri qoladi: **ikki uch bitta daraxtda bo'lsa, ular yo'llar bilan bog'langan, va aksincha.** `union 2 4` da ikki guruh qo'shildi, ikki daraxt ham qo'shildi. `union 4 1` da guruhlar ham, daraxtlar tarkibi ham o'zgarmadi. Yo'lni siqish uchni faqat o'z ildiziga ulaydi, demak uni boshqa guruhga o'tkazib yubormaydi.
 
-- Boshida yo'l yo'q, har bir uch alohida daraxt: shart bajariladi.
-- `union a b`, `find(a) == find(b)`: $a$ va $b$ allaqachon bog'langan, komponentalar ham, DSU ham o'zgarmaydi.
-- `find(a) != find(b)`: yangi yo'l aynan $a$ va $b$ ning komponentalarini birlashtiradi, DSU ham aynan shu ikki daraxtni birlashtiradi. Ulangan ildiz otani boshqa daraxtdan oladi, shuning uchun aylanish paydo bo'lmaydi.
-- Yo'l siqish uchni o'z daraxtining ildiziga ulaydi, o'lcham bo'yicha qoida esa faqat qaysi ildiz pastga tushishini tanlaydi — guruhlar tarkibi o'zgarmaydi.
+<details>
+<summary>To'liq isbot</summary>
 
-Demak, `find(a) == find(b)` aynan $a$ va $b$ bog'langan bo'lganda bajariladi.
+Chuqurlik bahosi. $v$ ning chuqurligi faqat uning ildizi $x$ boshqa ildiz $y$ ga ulanganda oshadi. Qoida bo'yicha $y$ daraxti $x$ daraxtidan kichik emas. Demak, $v$ yotgan daraxt hajmi kamida ikki baravar o'sadi. Hajm 1 dan $n$ gacha ko'pi bilan $\log_2 n$ marta ikkilana oladi.
+
+Otalar zanjiri aylanib qolmaydi: ulashda ildiz otani boshqa daraxtdan oladi, siqishda esa uch o'z ildiziga ulanadi. Shuning uchun `find` doim ildizda to'xtaydi.
+
+</details>
 
 ## Amalga oshirish
+
+Jadvaldagi strelkalar — `parent` massivi, daraxtdagi uchlar soni — `sz`.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -116,7 +140,7 @@ vector<int> sz;      // sz[r] — r ildizli daraxtdagi uchlar soni (faqat ildizd
 
 int find(int v) {
     if (parent[v] == v) return v;
-    return parent[v] = find(parent[v]);  // yo'lni siqish: v endi to'g'ridan-to'g'ri ildizga qaraydi
+    return parent[v] = find(parent[v]);  // yo'lni siqish: v endi ildizga qaraydi
 }
 
 bool unite(int a, int b) {
@@ -124,7 +148,7 @@ bool unite(int a, int b) {
     b = find(b);
     if (a == b) return false;       // allaqachon bitta guruhda
     if (sz[a] < sz[b]) swap(a, b);  // a — kattaroq daraxt ildizi
-    parent[b] = a;                  // kichik daraxt kattasiga ulanadi
+    parent[b] = a;
     sz[a] += sz[b];
     return true;
 }
@@ -137,7 +161,7 @@ int main() {
     cin >> n >> q;
     parent.resize(n + 1);
     sz.assign(n + 1, 1);
-    for (int v = 1; v <= n; v++) parent[v] = v;  // boshida har bir uch alohida guruh
+    for (int v = 1; v <= n; v++) parent[v] = v;  // har bir uch alohida guruh
 
     for (int i = 0; i < q; i++) {
         string type;
@@ -154,88 +178,77 @@ int main() {
 }
 ```
 
-- Uchlar 1-indeksli, boshida `parent[v] = v` va `sz[v] = 1`. DFS darsidagi `parent` dan farqli, "otasi yo'q" belgisi 0 emas, uchning o'zi.
-- `union` — C++ ning kalit so'zi, shuning uchun funksiya `unite` deb nomlangan. `size` o'rniga `sz`: `using namespace std;` bilan global `size` nomi `std::size` bilan to'qnashib, kompilyatsiya xatosi beradi.
-- `sz` faqat ildizda to'g'ri; uch yotgan guruh o'lchami — `sz[find(v)]`.
-- O'lchamlar teng bo'lsa, `swap` bajarilmaydi va birinchi argumentning ildizi ildiz bo'lib qoladi. `unite` birlashtirish bo'lgan-bo'lmaganini qaytaradi — bu variantlarda kerak bo'ladi.
+- `return parent[v] = find(parent[v]);` ikki ish qiladi: ildizni `parent[v]` ga yozadi va o'sha qiymatni qaytaradi.
+- `union` — C++ ning kalit so'zi, shuning uchun funksiya nomi `unite`. U birlashtirish bo'lgan-bo'lmaganini qaytaradi.
+- O'lchamlar teng bo'lsa, $a$ ning ildizi ildiz bo'lib qoladi.
+- Rekursiya chuqurligi 18 chaqiruvdan oshmaydi: daraxtlar past.
 
 ## Misol
 
-"Ildizlar" ustunida so'rov boshidagi `find(a)` va `find(b)` qiymatlari.
+$n=5$. Bu safar o'lchamlar har xil va bitta keraksiz `union` bor. $a'$ va $b'$ — so'rov boshida topilgan ildizlar. $2\to1$ — 2 ning otasi 1 bo'ldi, ya'ni `parent[2] = 1`:
 
-| Qadam | So'rov | Ildizlar | O'zgarish | Javob |
+| № | So'rov | $a'$ | $b'$ | Harakat |
 |---|---|---|---|---|
-| 1 | `union 1 2` | 1, 2 | `parent[2] = 1`, `sz[1] = 2` | — |
-| 2 | `union 3 4` | 3, 4 | `parent[4] = 3`, `sz[3] = 2` | — |
-| 3 | `same 1 3` | 1, 3 | — | `NO` |
-| 4 | `union 5 6` | 5, 6 | `parent[6] = 5`, `sz[5] = 2` | — |
-| 5 | `union 2 4` | 1, 3 | `parent[3] = 1`, `sz[1] = 4` | — |
-| 6 | `same 1 3` | 1, 1 | — | `YES` |
-| 7 | `union 4 1` | 1, 1 | faqat siqish: `parent[4] = 1` | — |
-| 8 | `same 6 7` | 5, 7 | — | `NO` |
-| 9 | `union 7 5` | 7, 5 | `parent[7] = 5`, `sz[5] = 3` | — |
-| 10 | `same 6 7` | 5, 5 | — | `YES` |
+| 1 | $\mathtt{union\ 1\ 2}$ | $1$ | $2$ | $2\to1$ |
+| 2 | $\mathtt{union\ 3\ 2}$ | $3$ | $1$ | $3\to1$ |
+| 3 | $\mathtt{union\ 3\ 1}$ | $1$ | $1$ | hech narsa |
+| 4 | $\mathtt{union\ 4\ 5}$ | $4$ | $5$ | $5\to4$ |
+| 5 | $\mathtt{union\ 5\ 3}$ | ? | ? | ? |
+| 6 | $\mathtt{same\ 5\ 2}$ | ? | ? | ? |
 
-1-, 2-, 4- va 5-qadamlarda o'lchamlar teng va birinchi argumentning ildizi qoladi; 5-qadamdan keyingi holat yuqoridagi rasmda. 9-qadamda $1<2$ bo'lgani uchun `swap` ishlaydi. Yakuniy massiv:
+2-qadamda `sz[3] = 1`, `sz[1] = 2`. Kichigi kattasiga ulanadi, shuning uchun `swap` ishlaydi va 3 ning otasi 1 bo'ladi. 3-qadamda ildizlar bir xil, `unite` `false` qaytaradi.
 
-| $v$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
-|---|---|---|---|---|---|---|---|
-| `parent[v]` | 1 | 1 | 1 | 1 | 5 | 5 | 5 |
+Oxirgi ikki qatorni o'zingiz to'ldiring. 6-qadamda `parent` ning qaysi katagi o'zgaradi?
 
-Ikki guruh qoldi: $\{1,2,3,4\}$ (`sz[1] = 4`) va $\{5,6,7\}$ (`sz[5] = 3`); hech bir uchning chuqurligi 1 dan oshmaydi.
+<details>
+<summary>Tekshirish</summary>
+
+| № | $a'$ | $b'$ | Harakat |
+|---|---|---|---|
+| 5 | $4$ | $1$ | $4\to1$ |
+| 6 | $1$ | $1$ | `YES` |
+
+5-qadamda `sz[4] = 2 < sz[1] = 3`, shuning uchun 4 pastga tushadi, `sz[1] = 5` bo'ladi. 6-qadamda `find(5)` 5 → 4 → 1 yo'lini yuradi va siqadi: `parent[5] = 1`.
+
+</details>
 
 ## Murakkablik
 
-Boshlang'ich holat $O(n)$, har bir so'rov amortizatsiyalangan $O(\alpha(n))$. Umumiy vaqt **$O(n+q\,\alpha(n))$** — amalda chiziqli. Faqat o'lcham bo'yicha birlashtirish ham yetarli bo'lardi: har bir so'rovda ikkita `find`, har biri ko'pi bilan 18 ta uchni ko'radi, jami taxminan $2\cdot2\cdot10^5\cdot18=7{,}2\cdot10^6$ qadam — sodda usuldagi $3\cdot10^{10}$ o'rniga. Biz o'lchaganimizda eng katta testda dastur 0,05 soniyadan kam ishladi.
+O'lcham bo'yicha birlashtirishning o'zi bilan har bir `find` ko'pi bilan 18 ta uchni ko'radi. $2\cdot10^5$ ta so'rovda bu $2\cdot2\cdot10^5\cdot18=7{,}2\cdot10^6$ qadam, sodda usulda $3\cdot10^{10}$ edi.
 
-Xotira **$O(n)$**: ikkita `int` massiv, $2\cdot2\cdot10^5\cdot4$ bayt $=1{,}6$ MB. Qirralar umuman saqlanmaydi.
+Yo'lni siqish bilan bundan ham tez: umumiy vaqt **$O(n+q\,\alpha(n))$**. $\alpha(n)$ — **teskari Akkerman funksiyasi (inverse Ackermann function)**. U juda sekin o'sadi va amalda 4 dan oshmaydi, ya'ni bitta amal deyarli $O(1)$. Buni isbotsiz qabul qilamiz. "Ikki ko'rsatkich" darsidagi kabi, bu baho alohida amalga emas, hamma amallarning jami ishiga tegishli.
+
+Xotira **$O(n)$**: ikkita `int` massiv. Qirralar saqlanmaydi.
 
 ## Variantlar
 
-Bu bo'limdagi kodlar to'liq dastur emas, parchalar. `n`, `parent`, `sz`, `find` va `unite` asosiy dasturdagidek tayyor deb hisoblaymiz.
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. `n`, `parent`, `sz`, `find` va `unite` asosiy dasturdagidek tayyor.
 
 ### Guruhlar soni va eng katta guruh
 
-Har bir muvaffaqiyatli `unite` guruhlar sonini aynan 1 ga kamaytiradi, eng katta guruh esa faqat birlashtirishda o'sadi:
+"Har bir yangi yo'ldan keyin nechta guruh borligini va eng katta guruhda nechta qishloq borligini ayting."
+
+`true` qaytargan har bir `unite` guruhlar sonini aynan 1 ga kamaytiradi. Eng katta guruh ham faqat shunda o'zgaradi:
 
 ```cpp
-int comps = n;  // hozirgi guruhlar soni
-int best = 1;   // eng katta guruh o'lchami
-// "union a b" so'rovida:
+int comps = n, best = 1;
+// har bir "union a b" so'rovida:
 if (unite(a, b)) {
     comps--;
     best = max(best, sz[find(a)]);
 }
-// v yotgan guruh o'lchami: sz[find(v)]
 ```
 
-Namuna oxirida `comps = 2` (beshta `unite` muvaffaqiyatli, `union 4 1` esa yo'q), `best = 4`, `sz[find(6)] = 3`. "Bog'liqlik komponentalari" darsidagidek, grafni bog'liq qilish uchun `comps - 1` ta yangi yo'l kerak. Har bir so'rov baribir $O(\alpha(n))$.
-
-### Rekursiyasiz `find`
-
-Stek haqida o'ylamaslik uchun `find` ni ikki o'tish bilan yozamiz: avval ildizni topamiz, keyin yo'lni qayta yurib, har bir uchni ildizga ulaymiz.
-
-```cpp
-int find(int v) {
-    int root = v;
-    while (parent[root] != root) root = parent[root];
-    while (parent[v] != root) {  // ikkinchi o'tish: yo'lni siqish
-        int next = parent[v];
-        parent[v] = root;
-        v = next;
-    }
-    return root;
-}
-```
-
-Natija va murakkablik rekursiv versiya bilan bir xil.
+Namuna oxirida `comps = 2`, `best = 4`. $v$ yotgan guruh o'lchami — `sz[find(v)]`.
 
 ### Ortiqcha qirralar va sikllar
 
-Graf $n$ ta uch va $m$ ta qirra ro'yxati bilan berilgan. "Ikki bo'lakli graf tekshiruvi" darsidan eslaymiz: boshlang'ich uchiga qaytib keladigan, uchlari takrorlanmaydigan yopiq yo'l sikl deyiladi. Qirralarni birma-bir `unite` qilsak, `false` qaytgan qirraning uchlari allaqachon bog'langan, ya'ni bu qirra sikl yopadi. Bunday qirralarni olib tashlasak ham bog'langanlik o'zgarmaydi.
+"Tarmoqda $m$ ta kabel bor. Hech kim aloqadan uzilib qolmasligi sharti bilan eng ko'pi nechta kabelni olib tashlash mumkin?"
+
+`unite(u, v)` `false` qaytarsa, $u$ va $v$ oldingi qirralar bilan bog'langan. Demak, bu qirra sikl yopadi va ortiqcha:
 
 ```cpp
-int extra = 0;  // sikl yopgan (ortiqcha) qirralar soni
+int extra = 0;
 for (int i = 0; i < m; i++) {
     int u, v;
     cin >> u >> v;
@@ -243,69 +256,91 @@ for (int i = 0; i < m; i++) {
 }
 ```
 
-$n=5$ va `1 2`, `2 3`, `3 1`, `4 5`, `5 4` qirralarida `3 1` va `5 4` ortiqcha: `extra = 2`. Umuman, muvaffaqiyatli birlashtirishlar soni $n-k$ ($k$ — oxirgi guruhlar soni), shuning uchun `extra` $=m-(n-k)$; bu yerda $5-(5-2)=2$. Vaqt $O(n+m\,\alpha(n))$.
+$n=5$ va `1 2`, `2 3`, `3 1`, `4 5`, `5 4` qirralarida ortiqchasi 2 ta: `3 1` va `5 4`.
 
-> [!TIP]
-> `unite` qaytargan `true`/`false` — keyingi darsdagi algoritmning yuragi: u qirra ikki guruhni bog'laydimi yoki behuda sikl yopadimi, shuni bir zumda aytadi.
+### Yo'llar buziladi: oxiridan boshlaymiz
+
+"$m$ ta yo'ldan $q$ tasi birma-bir buziladi. Har bir buzilishdan keyin guruhlar sonini ayting."
+
+DSU guruhni ikkiga ajrata olmaydi. Lekin buzilishlar oldindan ma'lum bo'lsa, vaqtni teskari yuritamiz: oxirgi holatdan boshlab, yo'llarni qaytadan quramiz. DSU — bu yerda yechimning bir qadami.
+
+```cpp
+// Avval buzilmaydigan hamma yo'llar unite qilinadi, comps — guruhlar soni.
+for (int i = q - 1; i >= 0; i--) {
+    ans[i] = comps;                            // i-buzilishdan keyingi holat
+    if (unite(broken[i].first, broken[i].second)) comps--;
+}
+```
 
 ## Ko'p uchraydigan xatolar
 
-### Ildizlarni emas, uchlarning o'zini ulash
+### Otani ildiz deb hisoblash
 
-`unite` ichida `parent[a] = b` deb yozish xato: $a$ ildiz bo'lmasa, u eski guruhidan uzilib qoladi. `union 1 2` dan keyin `parent[1] = 2`, `union 1 3` esa uni `parent[1] = 3` ga almashtiradi va `same 1 2` ga `NO` chiqadi. Doim avval `find`, keyin ildizlarni ulang.
-
-### `parent` ni ildiz deb hisoblash
-
-`parent[a] == parent[b]` tekshiruvi ham xato: ota ildiz bo'lishi shart emas. Namunada `union 2 4` dan keyin `parent[2] = 1`, `parent[4] = 3`, shuning uchun `same 2 4` ga noto'g'ri `NO` chiqadi. Guruhni faqat `find` aniqlaydi.
+`find` o'rniga `parent[a] == parent[b]` yoziladi. Namunada `union 2 4` dan keyin `parent[2] = 1`, `parent[4] = 3`. Shuning uchun `same 2 4` ga `YES` o'rniga `NO` chiqadi. Tuzatish: `find(a) == find(b)`.
 
 ### Boshlang'ich holatni unutish
 
-`parent.assign(n + 1, 0)` dan keyin `parent[v] = v` sikli unutilsa, har bir `find` 0 ga yetib, o'sha yerda to'xtaydi (`parent[0] == 0`). Hamma uchlarning ildizi 0 bo'ladi va namunada to'rtta `YES` chiqadi.
+`parent[v] = v` sikli yozilmasa, massivda faqat 0 lar turadi. Hamma `find` 0 ni qaytaradi, namunada to'rttala javob `YES` bo'ladi. Tuzatish: so'rovlardan oldin har bir uchni o'ziga ota qiling.
 
 ### O'lchamni ildiz bo'lmagan uchda o'qish
 
-`sz[v]` faqat $v$ ildiz bo'lsa ma'noli. Namuna oxirida `sz[6] = 1`, holbuki 6 yotgan guruhda 3 ta uch bor. Guruh o'lchami uchun `sz[find(v)]` yozing, `unite` da esa `sz` ni faqat yangi ildizga qo'shing.
+`sz[v]` faqat ildizda to'g'ri. Namuna oxirida `sz[6] = 1`, holbuki 6 ning guruhida 3 ta qishloq bor. Tuzatish: `sz[find(v)]`.
+
+### Ildizlarni emas, uchlarning o'zini ulash
 
 > [!WARNING]
-> DSU faqat birlashtiradi: yo'l buzilsa, guruhni ikkiga ajratib bo'lmaydi. Masalada qirralar o'chirilsa va barcha so'rovlar oldindan ma'lum bo'lsa, ularni teskari tartibda qayta ishlang — shunda o'chirish birlashtirishga aylanadi.
+> `unite` ichida `find` siz `parent[b] = a` deb yozilsa, ba'zi testlar baribir o'tadi. Qarshi misol: `union 1 2`, `union 3 2`, `same 1 2`. Ikkinchi so'rov 2 ning otasini 1 dan 3 ga o'zgartiradi, 1 esa guruhdan uzilib qoladi: `YES` o'rniga `NO`. Tuzatish: avval ikkala ildizni toping, keyin ildizlarni ulang.
 
 ## Xulosa
 
-- DSU har bir guruhni daraxt sifatida saqlaydi: `parent[v]` — ota, ildiz — guruh vakili; `same a b` $\Leftrightarrow$ `find(a) == find(b)`.
-- `unite` ikki ildizni ulaydi: bitta yozuv butun guruhni ko'chiradi.
-- O'lcham bo'yicha birlashtirish chuqurlikni $\log_2 n$ bilan cheklaydi, yo'lni siqish daraxtni yanada yassilaydi.
-- Ikkalasi birga — amortizatsiyalangan $O(\alpha(n))$, amalda $O(1)$; xotira $O(n)$.
-- Muvaffaqiyatli `unite` guruhlar sonini 1 ga kamaytiradi, muvaffaqiyatsizi esa qirra sikl yopganini bildiradi.
+- DSU har bir guruhni daraxt qilib saqlaydi, guruhning vakili — ildiz.
+- `find` ildizni topadi, `unite` ikki ildizni bitta yozuv bilan ulaydi.
+- O'lcham bo'yicha birlashtirish chuqurlikni $\log_2 n$ dan oshirmaydi, yo'lni siqish esa yo'llarni qisqartirib boradi.
+- `unite` `true` qaytarsa, guruhlar soni 1 ga kamaydi, `false` qaytarsa, qirra sikl yopdi.
 
-**Qachon kerak?** Shartda guruhlar faqat qo'shilib boradigan va "endi bog'langanmi?", "nechta guruh qoldi?", "eng katta guruh qancha?" kabi savollar bo'lsa. Keyingi darsda DSU yordamida grafning barcha uchlarini eng arzon qirralar bilan bog'laymiz.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "yo'l qo'shildi" va "bog'langanmi?" so'rovlari aralash keladi | DSU: `unite` va `find` |
+| "har bir qo'shilishdan keyin nechta guruh, eng kattasi qancha?" | `comps` va `sz` |
+| "qaysi qirra sikl yopadi?", "ortiqcha qirralar soni" | `unite` `false` qaytargan qirralar |
+| qirralar o'chiriladi, hamma so'rovlar oldindan ma'lum | teskari tartibda birlashtirish |
+| $n,q\le2\cdot10^5$, sodda usul har bir savolda DFS yurgizadi | DFS o'rniga DSU |
+
+**Ishlamaydi:** qirralar o'chirilsa va javob darhol talab qilinsa, teskari tartib yordam bermaydi. Bir tomonlama yo'llarda ham DSU mos emas: $a$ dan $b$ ga borish mumkinligi $b$ dan $a$ ga qaytishni bildirmaydi.
+
+**Adashtirmang:** hamma qirralar boshidan ma'lum bo'lsa, "Bog'liqlik komponentalari" darsidagi `comp` yetadi. DSU qirralar birma-bir qo'shilganda kerak.
+
+Keyingi darsda DSU yordamida grafning hamma uchlarini eng arzon qirralar bilan bog'laymiz.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
-| Kesishmaydigan to'plamlar tizimi | Disjoint set union (DSU), union–find | Guruhlarni birlashtirish va uch qaysi guruhda ekanini topish uchun tuzilma. |
-| Vakil | Representative | Guruhni ifodalovchi bitta uch; DSU da daraxt ildizi. |
+| Kesishmaydigan to'plamlar tizimi | Disjoint set union (DSU), union–find | Guruhlarni birlashtiradigan va uch qaysi guruhda ekanini topadigan tuzilma. |
+| Vakil | Representative | Guruhni ifodalovchi bitta uch, DSU da — ildiz. |
 | Ildiz | Root | Otasi o'zi bo'lgan uch: `parent[r] == r`. |
 | Chuqurlik | Depth | Uchdan ildizgacha bo'lgan qirralar soni. |
 | O'lcham bo'yicha birlashtirish | Union by size | Kichik daraxt ildizini katta daraxt ildiziga ulash. |
 | Yo'lni siqish | Path compression | `find` yo'lidagi uchlarni to'g'ridan-to'g'ri ildizga ulash. |
-| Teskari Akkerman funksiyasi | Inverse Ackermann function | $\alpha(n)$; juda sekin o'sadi, amalda 4 dan oshmaydi. |
+| Teskari Akkerman funksiyasi | Inverse Ackermann function | Juda sekin o'sadigan $\alpha(n)$, amalda 4 dan oshmaydi. |
 
 ### O'zingizni tekshiring
 
-1. $n=6$: `union 1 2`, `union 3 4`, `union 2 3`, `union 5 6`, `union 6 4`. Asosiy koddagi `unite` bilan oxirida `parent` massivi va `sz[1]` qanday bo'ladi?
-2. Faqat o'lcham bo'yicha birlashtirish ishlatilsa (yo'l siqishsiz), $n=1000$ da uchning chuqurligi eng ko'pi bilan qancha bo'lishi mumkin?
-3. $n=10$, 12 ta `union` so'rovidan 4 tasida `unite` `false` qaytardi. Nechta guruh qoldi?
-4. `if (sz[a] < sz[b]) swap(a, b);` qatori o'chirilsa, javoblar to'g'riligicha qoladimi? `union 2 1`, `union 3 2`, …, `union n n-1` ketma-ketligida nima bo'ladi?
-5. To'xtang-o'ylang savolidagi 8 uchli daraxtda (`parent` $=[1,1,1,3,1,5,5,7]$) `find(8)` chaqirilgach, `parent` qanday bo'ladi?
+1. Qo'lda bajaring: $n=6$, `union 1 2`, `union 3 4`, `union 2 3`, `union 5 6`, `union 6 4`. Asosiy koddagi `unite` bilan oxirida `parent` va `sz[1]` qanday bo'ladi?
+2. $n=10$, 12 ta `union` dan 4 tasida `unite` `false` qaytardi. Nechta guruh qoldi?
+3. Bu yerda shu usul ishlaydimi? "Yo'llar quriladi va buziladi, har bir savolga darhol javob berish kerak." "Yo'llar faqat buziladi, hamma so'rovlar oldindan berilgan."
+4. Xato qayerda? `if (sz[a] < sz[b]) swap(a, b);` qatori `a = find(a)` dan oldin turibdi.
+5. Yo'lni siqish bo'lmasa, o'lcham bo'yicha birlashtirish bilan $n=1000$ da chuqurlik eng ko'pi qancha?
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. `parent` $=[1,1,1,1,1,5]$, `sz[1] = 6`. Oxirgi so'rovda `find(4)` $4\to3\to1$ yo'lini siqib, `parent[4] = 1` qiladi; keyin `sz[5] = 2 < sz[1] = 4`, demak `parent[5] = 1`. 6 esa chuqurlik 2 da qoladi.
-2. 9, chunki $2^9=512\le1000<2^{10}$: uch yotgan daraxt ko'pi bilan 9 marta ikki baravar o'sa oladi.
-3. Muvaffaqiyatli birlashtirishlar $12-4=8$ ta, har biri guruhlar sonini 1 ga kamaytiradi: $10-8=2$.
-4. Javoblar to'g'ri: o'zgarmas shart qaysi ildiz pastga tushishiga bog'liq emas. Lekin har safar eski zanjir ildizi yangi uchga ulanib, $1\to2\to\dots\to n$ hosil bo'ladi va birinchi `find(1)` $n$ ta ichma-ich chaqiruv qiladi.
-5. $[1,1,1,3,1,5,1,1]$: yo'ldagi 8 va 7 to'g'ridan-to'g'ri 1 ga ulanadi, 5 esa allaqachon 1 ning bolasi edi.
+1. `parent`: 1, 1, 1, 1, 1, 5; `sz[1] = 6`. Oxirgi so'rovda `find(4)` yo'lni siqib `parent[4] = 1` qiladi, keyin 5 ning otasi 1 bo'ladi. 6 esa 5 ostida qoladi.
+2. $12-4=8$ marta guruh kamaydi: $10-8=2$.
+3. Birinchisiga yo'q. Ikkinchisiga ha: teskari tartibda yo'llar qo'shiladi.
+4. `sz` ildiz bo'lmagan uchlarda o'qiladi va katta daraxt kichigining ostiga tushishi mumkin. Javoblar to'g'ri qoladi, lekin chuqurlik bahosi buziladi.
+5. 9, chunki $2^9=512\le1000<1024$.
 
 </details>

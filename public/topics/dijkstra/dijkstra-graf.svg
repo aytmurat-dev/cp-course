@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" width="480" height="250" font-family="ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17">
+  <style>
+    .fon { fill: #0e0e14; stroke: #262632; }
+    .qirra { stroke: #6b6b7c; stroke-width: 2; }
+    .qirra.yol { stroke: #60a5fa; stroke-width: 3.5; }
+    .vazn rect { fill: #0e0e14; }
+    .vazn text { fill: #fbbf24; font-size: 15px; text-anchor: middle; }
+    .uch circle { fill: #1b1b24; stroke: #9a9aab; stroke-width: 2; }
+    .uch text { fill: #ececf1; font-weight: 700; text-anchor: middle; }
+    .uch.joriy circle { fill: #172554; stroke: #60a5fa; stroke-width: 3; }
+    .uch.tayyor circle { stroke: #34d399; stroke-width: 3; }
+    .uch.kutmoqda circle { stroke: #fbbf24; stroke-width: 3; }
+  </style>
+  <rect class="fon" x="0.5" y="0.5" width="479" height="249" rx="10"/>
+
+  <!-- 1. Qirralar: markazdan markazga. Uchlar keyin chiziladi va chiziq uchlarini yopadi. -->
+  <line class="qirra" x1="60" y1="130" x2="170" y2="55"/>
+  <line class="qirra yol" x1="60" y1="130" x2="170" y2="205"/>
+  <line class="qirra yol" x1="170" y1="55" x2="170" y2="205"/>
+  <line class="qirra yol" x1="170" y1="55" x2="290" y2="55"/>
+  <line class="qirra" x1="170" y1="205" x2="290" y2="205"/>
+  <line class="qirra yol" x1="290" y1="55" x2="290" y2="205"/>
+  <line class="qirra" x1="290" y1="55" x2="400" y2="130"/>
+  <line class="qirra yol" x1="290" y1="205" x2="400" y2="130"/>
+
+  <!-- 2. Vaznlar: qirra o'rtasida, fon rangidagi to'rtburchak ustida. -->
+  <g class="vazn"><rect x="103" y="81" width="24" height="22" rx="4"/><text x="115" y="92.5" dy=".35em">7</text></g>
+  <g class="vazn"><rect x="103" y="157" width="24" height="22" rx="4"/><text x="115" y="167.5" dy=".35em">2</text></g>
+  <g class="vazn"><rect x="158" y="119" width="24" height="22" rx="4"/><text x="170" y="130" dy=".35em">3</text></g>
+  <g class="vazn"><rect x="218" y="44" width="24" height="22" rx="4"/><text x="230" y="55" dy=".35em">1</text></g>
+  <g class="vazn"><rect x="218" y="194" width="24" height="22" rx="4"/><text x="230" y="205" dy=".35em">8</text></g>
+  <g class="vazn"><rect x="278" y="119" width="24" height="22" rx="4"/><text x="290" y="130" dy=".35em">2</text></g>
+  <g class="vazn"><rect x="333" y="81" width="24" height="22" rx="4"/><text x="345" y="92.5" dy=".35em">6</text></g>
+  <g class="vazn"><rect x="333" y="157" width="24" height="22" rx="4"/><text x="345" y="167.5" dy=".35em">3</text></g>
+
+  <!-- 3. Uchlar: radius 20. Holat klassi: joriy | tayyor | kutmoqda (yoki klasssiz). -->
+  <g class="uch"><circle cx="60" cy="130" r="20"/><text x="60" y="130" dy=".35em">1</text></g>
+  <g class="uch"><circle cx="170" cy="55" r="20"/><text x="170" y="55" dy=".35em">2</text></g>
+  <g class="uch"><circle cx="170" cy="205" r="20"/><text x="170" y="205" dy=".35em">3</text></g>
+  <g class="uch"><circle cx="290" cy="55" r="20"/><text x="290" y="55" dy=".35em">4</text></g>
+  <g class="uch"><circle cx="290" cy="205" r="20"/><text x="290" y="205" dy=".35em">5</text></g>
+  <g class="uch"><circle cx="400" cy="130" r="20"/><text x="400" y="130" dy=".35em">6</text></g>
+  <g class="uch"><circle cx="440" cy="40" r="20"/><text x="440" y="40" dy=".35em">7</text></g>
+
+</svg>

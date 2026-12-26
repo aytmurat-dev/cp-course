@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" width="480" height="250" font-family="ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17">
+  <style>
+    .fon { fill: #0e0e14; stroke: #262632; }
+    .qirra { stroke: #6b6b7c; stroke-width: 2; marker-end: url(#strelka); }
+    .qirra.sikl { stroke: #f87171; stroke-width: 3.5; marker-end: url(#strelka-sikl); }
+    .vazn rect { fill: #0e0e14; }
+    .vazn text { fill: #fbbf24; font-size: 15px; text-anchor: middle; }
+    .vazn.manfiy text { fill: #f87171; }
+    .uch circle { fill: #1b1b24; stroke: #9a9aab; stroke-width: 2; }
+    .uch text { fill: #ececf1; font-weight: 700; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="strelka" markerUnits="userSpaceOnUse" markerWidth="32" markerHeight="12" viewBox="0 0 32 12" refX="32" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 z" fill="#6b6b7c"/></marker>
+    <marker id="strelka-sikl" markerUnits="userSpaceOnUse" markerWidth="32" markerHeight="12" viewBox="0 0 32 12" refX="32" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 z" fill="#f87171"/></marker>
+  </defs>
+  <rect class="fon" x="0.5" y="0.5" width="479" height="249" rx="10"/>
+  <line class="qirra" x1="60" y1="125" x2="230" y2="50"/>
+  <line class="qirra" x1="60" y1="125" x2="230" y2="200"/>
+  <line class="qirra" x1="230" y1="50" x2="230" y2="200"/>
+  <line class="qirra" x1="230" y1="200" x2="400" y2="125"/>
+  <line class="qirra" x1="395.156" y1="135.979" x2="225.156" y2="60.979"/>
+  <line class="qirra" x1="234.844" y1="39.021" x2="404.844" y2="114.021"/>
+  <g class="vazn"><rect x="133" y="76.5" width="24" height="22" rx="4"/><text x="145" y="87.5" dy=".35em">3</text></g>
+  <g class="vazn"><rect x="133" y="151.5" width="24" height="22" rx="4"/><text x="145" y="162.5" dy=".35em">8</text></g>
+  <g class="vazn"><rect x="218" y="114" width="24" height="22" rx="4"/><text x="230" y="125" dy=".35em">2</text></g>
+  <g class="vazn"><rect x="303" y="151.5" width="24" height="22" rx="4"/><text x="315" y="162.5" dy=".35em">1</text></g>
+  <g class="vazn manfiy"><rect x="298.156" y="87.479" width="24" height="22" rx="4"/><text x="310.156" y="98.479" dy=".35em">−1</text></g>
+  <g class="vazn"><rect x="307.844" y="65.521" width="24" height="22" rx="4"/><text x="319.844" y="76.521" dy=".35em">7</text></g>
+  <g class="uch"><circle cx="60" cy="125" r="20"/><text x="60" y="125" dy=".35em">1</text></g>
+  <g class="uch"><circle cx="230" cy="50" r="20"/><text x="230" y="50" dy=".35em">2</text></g>
+  <g class="uch"><circle cx="230" cy="200" r="20"/><text x="230" y="200" dy=".35em">3</text></g>
+  <g class="uch"><circle cx="400" cy="125" r="20"/><text x="400" y="125" dy=".35em">4</text></g>
+</svg>

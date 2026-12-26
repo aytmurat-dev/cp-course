@@ -5,11 +5,13 @@ prerequisites: [binary-search]
 
 ## Kirish
 
-Ertaga ertalabgacha maktabga ming sahifalik test materiallari kerak. Bosmaxonada uchta printer bor, ularning tezligi har xil. Direktor so'raydi: "Eng kamida qancha vaqtda tayyor bo'ladi?" Bu savolga to'g'ridan-to'g'ri formula topish qiyin. Lekin "ikki soatda ulguramizmi?" degan savolga javob berish oson: har bir printer ikki soatda nechta sahifa chiqarishini qo'shib chiqamiz. Bu darsda javobning o'zini shunday "ulguramizmi?" savollari va ikkilik qidiruv yordamida topishni o'rganasiz.
+Ertalabgacha maktabga ming sahifalik test materiallari kerak. Bosmaxonada uchta printer bor, tezligi har xil. Direktor so'raydi: "Eng kamida qancha vaqtda tayyor bo'ladi?" Bunga birdan javob berish qiyin. Lekin "ikki soatda ulguramizmi?" degan savol oson: har bir printer ikki soatda nechta sahifa chiqarishini qo'shib chiqamiz.
+
+Bu darsda javobning o'zini shunday "ulguramizmi?" savollari bilan topishni o'rganasiz.
 
 ## Muammo
 
-Bosmaxonada $n$ ta printer bor. $i$-printer bitta sahifani aynan $k_i$ soniyada chop etadi va bir vaqtda faqat bitta sahifa ustida ishlaydi. Hamma printerlar 0-soniyada birga ishga tushadi va bir-biridan mustaqil ishlaydi. Sahifa faqat to'liq chop etilgandan keyin hisobga olinadi. Jami $m$ ta sahifa tayyor bo'lishi uchun kerak bo'ladigan eng kam vaqtni (butun soniyalarda) toping.
+Bosmaxonada $n$ ta printer bor. $i$-printer bitta sahifani $k_i$ soniyada chop etadi. Hamma printerlar bir vaqtda ishga tushadi va bir-biriga xalaqit bermaydi. Chala qolgan sahifa hisobga olinmaydi. Jami $m$ ta sahifa tayyor bo'lishi uchun eng kamida necha soniya (butun son) kerak?
 
 - **Kirish:** birinchi qatorda $n$ va $m$, ikkinchi qatorda $n$ ta son $k_1,\dots,k_n$.
 - **Chiqish:** bitta son — eng kam vaqt.
@@ -29,67 +31,78 @@ Chiqish:
 12
 ```
 
-12 soniyada printerlar $6+4+1=11$ ta sahifa chiqaradi: $12/2=6$, $12/3=4$, $\lfloor12/7\rfloor=1$. Bu 10 tadan kam emas. 11 soniyada esa $5+3+1=9$ ta, bu yetmaydi.
+12 soniyada birinchi printer 6 ta, ikkinchisi 4 ta, uchinchisi 1 ta sahifa chiqaradi. Jami 11 ta, bu yetadi. 11 soniyada esa $5+3+1=9$ ta, bu kam.
 
-Eng sodda usul — $T=1,2,3,\dots$ vaqtlarni ketma-ket tekshirib, birinchi yetarli $T$ da to'xtash. Ammo javob juda katta bo'lishi mumkin: bitta printer, $k_1=10^9$ va $m=10^9$ bo'lsa, javob $10^{18}$. "Brute force va Big-O" darsidagi $10^8$ amal/soniya mo'ljali bo'yicha $10^{18}$ ta tekshiruvga taxminan $10^{10}$ soniya, ya'ni 300 yildan ortiq vaqt kerak. Sahifalarni birma-bir taqsimlab simulyatsiya qilish ham kamida $m=10^9$ qadam oladi.
+Eng sodda usul — vaqtni bittadan oshirib borish. 1 soniya yetadimi? 2 soniya-chi? Birinchi yetgan vaqt — javob.
+
+Lekin javob juda katta bo'lishi mumkin. Bitta printer bitta sahifani $10^9$ soniyada chop etsa va $10^9$ ta sahifa kerak bo'lsa, javob $10^{18}$. Kompyuter soniyasiga taxminan $10^8$ ta amal bajaradi, demak bunga 300 yildan ortiq vaqt ketadi.
+
+Vaqt qayerga ketyapti? 10 soniya yetmasligini bilsak, 9 soniya ham yetmasligi aniq. Sodda usul esa har bir vaqtni alohida tekshiradi.
 
 ## G'oya
 
-### "Ulguramizmi?" savoli osonroq
+### Vaqtni taxmin qilamiz
 
-$T$ soniyada $i$-printer $\lfloor T/k_i\rfloor$ ta sahifa chop etadi: chala qolgan sahifa hisobga olinmaydi. Demak, $T$ soniyada jami
+Namunani qo'lda yechamiz. 0 soniyada hech narsa tayyor bo'lmaydi — yetmaydi. 20 soniyada eng tez printerning bir o'zi 10 ta sahifa chiqaradi — yetadi. Demak, javob 0 dan katta va 20 dan oshmaydi. Har safar qolgan vaqtlarning o'rtasini sinaymiz:
 
-$$
-f(T)=\left\lfloor\frac{T}{k_1}\right\rfloor+\left\lfloor\frac{T}{k_2}\right\rfloor+\dots+\left\lfloor\frac{T}{k_n}\right\rfloor
-$$
+| № | Vaqt | Sahifalar | Yetadimi? |
+|---|---|---|---|
+| 1 | $10$ | $5+3+1=9$ | yo'q |
+| 2 | $15$ | $7+5+2=14$ | ha |
+| 3 | $12$ | $6+4+1=11$ | ha |
+| 4 | $11$ | $5+3+1=9$ | yo'q |
 
-ta sahifa tayyor bo'ladi. $T$ soniya yetarli bo'lishi uchun $f(T)\ge m$ bo'lishi kerak. Bitta $T$ ni tekshirish — $n$ ta bo'lish, ya'ni $O(n)$. Namunadagi printerlar uchun:
+1. 10 soniya yetmadi. Undan kam vaqt ham yetmaydi, javob 10 bilan 20 orasida.
+2. 15 soniya yetdi. Undan ko'pini sinash shart emas, javob 15 dan oshmaydi.
+3. 12 soniya ham yetdi.
+4. 11 soniya yetmadi. 11 va 12 orasida butun son yo'q, javob — 12.
 
-| $T$ | 9 | 10 | 11 | 12 | 13 |
-|---|---|---|---|---|---|
-| $f(T)$ | $4+3+1=8$ | $5+3+1=9$ | $5+3+1=9$ | $6+4+1=11$ | $6+4+1=11$ |
-| $f(T)\ge10$? | yo'q | yo'q | yo'q | ha | ha |
-
-### Monoton tekshiruv
-
-Berilgan $x$ uchun "ha" yoki "yo'q" qaytaradigan `check(x)` funksiyasini **tekshiruv funksiyasi (check function)** deymiz. Bizda `check(T)` — "$f(T)\ge m$ mi?". U monoton: vaqt oshsa, birorta printer avvalgidan kam sahifa chiqarmaydi. Demak, $T$ yetarli bo'lsa, $T+1$ ham yetarli. Mumkin bo'lgan vaqtlar o'qida "Ikkilik qidiruv asoslari" darsidagi manzara hosil bo'ladi:
+Yigirmata vaqt o'rniga to'rttasini tekshirdik. Vaqtlarni bir qatorga qo'ysak, sababi ko'rinadi (ikkinchi qatorda — sahifalar soni):
 
 ```text
-yo'q yo'q ... yo'q | ha ha ... ha
+   9    10    11 |  12    13    14
+   8     9     9 |  11    11    13
+yo'q  yo'q  yo'q |  ha    ha    ha
 ```
 
-Birinchi "ha" — izlangan eng kam vaqt. Farqi shundaki, endi massiv indekslari bo'yicha emas, javobning mumkin bo'lgan qiymatlari bo'yicha qidiramiz. Bu usul **javob bo'yicha ikkilik qidiruv (binary search on the answer)** deyiladi.
+**Vaqt yetsa, undan kattasi ham yetadi; yetmasa, undan kichigi ham yetmaydi.** Shuning uchun bitta tekshiruv qolgan vaqtlarning yarmini chiqarib tashlaydi.
 
-### Chegaralarni tanlash
+### Javob bo'yicha ikkilik qidiruv
 
-Shablon o'sha-o'sha: `check(lo)` — "yo'q", `check(hi)` — "ha", sikl `hi - lo > 1` bo'lguncha. Endi `lo` va `hi` ni o'zimiz tanlaymiz va ularning guruhini isbotlashimiz kerak:
+Bu — "Ikkilik qidiruv asoslari" darsidagi manzara: avval faqat "yo'q", keyin faqat "ha". Farqi shuki, endi massiv o'rinlarini emas, javobning mumkin bo'lgan qiymatlarini ko'ramiz. Bu usul **javob bo'yicha ikkilik qidiruv (binary search on the answer)** deyiladi.
 
-- $lo=0$: 0 soniyada birorta ham sahifa chiqmaydi, $m\ge1$ esa — "yo'q".
-- $hi=m\cdot\min k_i$: eng tez printerning o'zi shu vaqtda $m$ ta sahifa chiqaradi — "ha".
+"Javob $x$ bo'la oladimi?" savoliga "ha" yoki "yo'q" qaytaradigan funksiya **tekshiruv funksiyasi (check function)** deyiladi. Bizda bu `check(T)`: "$T$ soniyada kamida $m$ ta sahifa chiqadimi?" Javoblar faqat bir marta, "yo'q"dan "ha"ga o'zgarishi **monotonlik (monotonicity)** deyiladi.
 
-$hi\le10^9\cdot10^9=10^{18}$. Bu son `int` ga (taxminan $2{,}1\cdot10^9$) sig'maydi, `long long` ga esa (taxminan $9{,}2\cdot10^{18}$) sig'adi.
+1. `check(x)` ni tuzamiz va u monoton ekaniga ishonch hosil qilamiz.
+2. `lo` ni javobi aniq "yo'q" bo'lgan qiymatga qo'yamiz. Bizda `lo = 0`.
+3. `hi` ni javobi aniq "ha" bo'lgan qiymatga qo'yamiz. Bizda bu eng tez printerning bir o'ziga kerak vaqt: $m\cdot\min k_i=10\cdot2=20$.
+4. `hi - lo > 1` ekan, `mid` ni tekshiramiz: "ha" bo'lsa `hi = mid`, "yo'q" bo'lsa `lo = mid`.
+5. Javob — `hi`, birinchi "ha".
 
 > [!NOTE]
-> To'xtang va o'ylang: $hi$ ni kerakligidan kattaroq olsak nima bo'ladi? Kichikroq olsak-chi?
+> To'xtang va o'ylang: `hi` ni kerakligidan ancha katta olsak nima bo'ladi? Kichikroq olsak-chi?
 
-Kattaroq $hi$ ham to'g'ri: o'zgarmas shart baribir bajariladi, qadamlar esa logarifmik o'sadi — chegarani ikki baravar oshirish ko'pi bilan bitta qadam qo'shadi. Faqat `check` ichidagi yig'indini to'lib ketishdan himoya qilish kerak bo'ladi (pastda ko'ramiz). Kichikroq $hi$ esa xavfli: aslida `check(hi)` "yo'q" bo'lsa, o'zgarmas shart boshidanoq buzilgan va dastur yetarli bo'lmagan vaqtni javob qilib chiqaradi.
+<details>
+<summary>Javobni ko'rish</summary>
 
-### Eng kichik yoki eng katta javob
+Katta `hi` zarar qilmaydi: u ham "ha" guruhida. Chegarani ikki baravar oshirsak, atigi bitta qadam qo'shiladi. Kichik `hi` esa xavfli. Masalan, `hi = 11` deb boshlasak, dastur 11 ni javob qilib chiqaradi, holbuki 11 soniya yetmaydi.
 
-Ba'zi masalalarda eng katta mumkin bo'lgan qiymat so'raladi. Unda `check` avval "ha", keyin "yo'q" beradi. Shablon o'zgarmaydi — `lo` chap guruhda, `hi` o'ng guruhda — faqat guruhlarning ma'nosi almashadi:
+</details>
 
-| Nima izlanadi | `check` ko'rinishi | `lo` | `hi` | `check(mid)` "ha" bo'lsa | Javob |
-|---|---|---|---|---|---|
-| Eng kichik $x$ | yo'q…yo'q ha…ha | "yo'q" | "ha" | `hi = mid` | `hi` |
-| Eng katta $x$ | ha…ha yo'q…yo'q | "ha" | "yo'q" | `lo = mid` | `lo` |
+`hi` ni kattaroq olish mumkin, kichikroq olish mumkin emas.
 
 ### Nega bu to'g'ri?
 
-Avval `check(T)` aynan "$T$ soniya yetarlimi?" savoliga javob berishini ko'raylik. Printerlar mustaqil, har biri 0-soniyadan to'xtamay ishlasa, $T$ gacha $\lfloor T/k_i\rfloor$ ta sahifani tugatadi va bundan ko'pini tugata olmaydi. Demak, $f(T)$ — $T$ soniyada mumkin bo'lgan eng ko'p sahifalar soni.
+$T$ soniyada $i$-printer $\lfloor T/k_i\rfloor$ ta sahifa chiqaradi ($\lfloor\ \rfloor$ — butun qismi, C++ dagi `/`). Vaqt oshsa, hech bir printer avvalgidan kam sahifa chiqarmaydi. Demak, `check` monoton.
 
-`check` monoton bo'lgani uchun $[lo,hi]$ oralig'idagi qiymatlar "yo'q…ha" ko'rinishida. "Ikkilik qidiruv asoslari" darsidagi isbot so'zma-so'z ishlaydi: o'zgarmas shart saqlanadi, sikl tugaydi va oxirida `hi` — birinchi "ha", ya'ni eng kam yetarli vaqt. Qadamlar soni $\lceil\log_2(hi-lo)\rceil\le\lceil\log_2 10^{18}\rceil=60$, chunki $2^{60}\approx1{,}15\cdot10^{18}$.
+Har qadamdan keyin `lo` da javob "yo'q", `hi` da "ha" bo'lib qoladi — oldingi darsdagi o'zgarmas shartning o'zi. Oxirida `lo = 11`, `hi = 12`: 11 yetmaydi, 12 yetadi.
 
 ## Amalga oshirish
+
+Jadvaldagi "Vaqt" kodda — `mid`, "Sahifalar" esa — `check` ichidagi `pages`.
+
+> [!NOTE] C++ eslatma: `min_element`
+> `min_element(k.begin(), k.end())` eng kichik element turgan joyni ko'rsatadi. Oldidagi `*` shu joydagi qiymatni oladi. Eng katta element uchun xuddi shunday `max_element` bor.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -100,7 +113,7 @@ bool check(long long T, const vector<long long>& k, long long m) {
     long long pages = 0;
     for (long long ki : k) {
         pages += T / ki;
-        if (pages >= m) return true;  // erta to'xtash: yig'indi to'lib ketmaydi
+        if (pages >= m) return true;  // yetdi: qolganlarini qo'shish shart emas
     }
     return false;
 }
@@ -115,8 +128,8 @@ int main() {
     vector<long long> k(n);
     for (int i = 0; i < n; i++) cin >> k[i];
 
-    long long lo = 0;                                     // check(lo) = "yo'q"
-    long long hi = *min_element(k.begin(), k.end()) * m;  // check(hi) = "ha"
+    long long lo = 0;                                     // aniq "yo'q"
+    long long hi = *min_element(k.begin(), k.end()) * m;  // aniq "ha"
     while (hi - lo > 1) {
         long long mid = lo + (hi - lo) / 2;
         if (check(mid, k, m)) hi = mid;
@@ -128,45 +141,61 @@ int main() {
 }
 ```
 
-- Javob $10^{18}$ gacha yetadi, shuning uchun `lo`, `hi`, `mid`, `pages` — `long long`. `k` va `m` ham `long long` bo'lgani uchun `min_element(...) * m` ko'paytmasi `long long` da bajariladi.
-- **Erta to'xtash (early exit)**: `pages >= m` bo'lishi bilan qaytamiz. Bizning $hi$ bilan $T<m\cdot\min k_i$, shuning uchun har bir had $m$ dan kichik va yig'indi sig'adi. Lekin $hi$ ni "zaxira bilan" $10^{18}$ deb olsangiz, $T\approx5\cdot10^{17}$ da $k_i=1$ bo'lgan $2\cdot10^5$ ta printer $10^{23}$ ta sahifa "chiqaradi" — bu `long long` ga sig'maydi. Erta to'xtashda qo'shishdan oldin `pages` $<m\le10^9$, shuning uchun yig'indi $10^{18}+10^9$ dan oshmaydi.
-- `check` alohida funksiya: uni qo'lda sinash oson ($f(11)=9$, $f(12)=11$).
-- Sikl — "Ikkilik qidiruv asoslari" darsidagi `firstAtLeast` ning aynan o'zi, faqat `a[mid] >= x` o'rniga `check(mid, k, m)`.
+- Sikl — oldingi darsdagi `firstAtLeast` ning o'zi. Faqat `a[mid] >= x` o'rnida `check(mid, k, m)` turibdi.
+- Javob $10^{18}$ gacha yetadi, shuning uchun hamma sonlar `long long`.
+- Natija aniq bo'lishi bilan hisobni to'xtatish **erta to'xtash (early exit)** deyiladi. U vaqtni tejaydi va `pages` ni kichik saqlaydi. Usiz, `hi` "zaxira bilan" $10^{18}$ qilib olinsa, yig'indi `long long` ga ham sig'masligi mumkin.
 
 ## Misol
 
-Namuna: $k=[2,3,7]$, $m=10$. Boshida $lo=0$, $hi=2\cdot10=20$.
+Ikkita bir xil printer: $k=[3,3]$, $m=5$. Boshida `lo = 0`, `hi = 15`. `pages` — `check` to'xtagan paytdagi qiymat.
 
-| Qadam | `lo` | `hi` | `mid` | $f(\text{mid})$ | `check` | O'zgarish |
-|---|---|---|---|---|---|---|
-| 1 | 0 | 20 | 10 | $5+3+1=9$ | yo'q | `lo = 10` |
-| 2 | 10 | 20 | 15 | $7+5+2=14$ | ha | `hi = 15` |
-| 3 | 10 | 15 | 12 | $6+4+1=11$ | ha | `hi = 12` |
-| 4 | 10 | 12 | 11 | $5+3+1=9$ | yo'q | `lo = 11` |
+| № | $\mathtt{lo}$ | $\mathtt{hi}$ | $\mathtt{mid}$ | $\mathtt{pages}$ | Harakat |
+|---|---|---|---|---|---|
+| 1 | $0$ | $15$ | $7$ | $4$ | `lo = 7` |
+| 2 | $7$ | $15$ | $11$ | $6$ | `hi = 11` |
+| 3 | ? | ? | ? | ? | ? |
+| 4 | ? | ? | ? | ? | ? |
 
-Endi $hi-lo=1$, javob 12. Jadvalda tushunarli bo'lishi uchun to'liq yig'indilar yozilgan. Aslida 2-qadamda `check` uchinchi printerga yetmaydi: $7+5=12\ge10$ bo'lgan zahoti "ha" qaytaradi. 3-qadamda ham $6+4=10$ yetarli.
+1-qadamda har bir printer 7 soniyada 2 ta sahifa chiqaradi: $2+2=4$, kam. 2-qadamda $3+3=6$, yetadi.
+
+Oxirgi ikki qadamni o'zingiz to'ldiring. Bu printerlardan aynan 5 ta sahifa chiqadigan payt bormi?
+
+<details>
+<summary>Tekshirish</summary>
+
+3-qadam: `lo = 7`, `hi = 11`, `mid = 9`, `pages = 6` — `hi = 9`.
+
+4-qadam: `lo = 7`, `hi = 9`, `mid = 8`, `pages = 4` — `lo = 8`.
+
+Javob 9. Aynan 5 ta sahifa hech qachon chiqmaydi: 8 soniyada 4 ta, 9 soniyada birdaniga 6 ta. Shuning uchun `check` da "aynan" emas, "kamida" deb so'raymiz.
+
+</details>
 
 ## Murakkablik
 
-`check` $O(n)$, qadamlar soni $O(\log(m\cdot\min k_i))$. Umumiy vaqt **$O(n\log(m\cdot\min k_i))$**, xotira **$O(n)$**. Umuman, javob bo'yicha ikkilik qidiruvning vaqti — bitta `check` vaqtining $\log_2(hi-lo)$ ga ko'paytmasi.
+Bitta `check` — ko'pi bilan $n$ ta bo'lish, ya'ni $O(n)$. Qadamlar soni boshlang'ich oraliqqa bog'liq: eng yomon holatda u $10^{18}$ va 60 qadam yetadi, chunki $2^{60}>10^{18}$.
 
-Eng yomon holatda $hi-lo=10^{18}$: ko'pi bilan 60 qadam, har birida $2\cdot10^5$ ta bo'lish, jami $60\cdot2\cdot10^5=1{,}2\cdot10^7$ amal. Xotira: $2\cdot10^5$ ta `long long`, taxminan 1,6 MB.
+Umumiy vaqt **$O(n\log(m\cdot\min k_i))$**. Eng katta cheklovda bu $60\cdot2\cdot10^5=1{,}2\cdot10^7$ ta amal. Sodda usulda esa $10^{18}$ ta vaqtni tekshirish kerak edi. Xotira $O(n)$.
+
+Qoida: umumiy vaqt — bitta `check` vaqti ko'paytirilgan qadamlar soni.
 
 ## Variantlar
 
-Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Kirish ma'lumotlari o'qilgan deb hisoblaymiz; ikkilik qidiruv sikli asosiy koddagidek, faqat `check` va chegaralar o'zgaradi.
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Kirish o'qilgan, hamma sonlar `long long`.
 
-### Sigirlarni joylashtirish: eng kichik masofani maksimallashtirish
+### Sigirlarni joylashtirish
 
-To'g'ri chiziqda $n$ ta oxur $x_1,\dots,x_n$ nuqtalarda turibdi. $c$ ta sigirni ($2\le c\le n$) turli oxurlarga joylashtirib, eng yaqin ikki sigir orasidagi masofani iloji boricha katta qilish kerak. `check(d)`: "har qanday ikki sigir orasi kamida $d$ bo'ladigan qilib joylashtirsa bo'ladimi?" $d$ oshgan sari shart qiyinlashadi: avval "ha", keyin "yo'q". Bizga eng katta "ha" kerak.
+"To'g'ri chiziqdagi $n$ ta oxur o'rni berilgan. $c$ ta sigirni ($2\le c\le n$) shunday joylashtiringki, eng yaqin ikki sigir orasidagi masofa iloji boricha katta bo'lsin."
 
-Tekshirish uchun oxurlarni saralab, birinchi sigirni eng chapdagi oxurga qo'yamiz. Keyingi har bir sigirni oxirgisidan kamida $d$ uzoqlikdagi eng chap oxurga qo'yamiz. Har qadamda hozircha eng yaxshi ko'ringan tanlovni qiladigan bunday usul **ochko'z (greedy) algoritm** deyiladi. Sigirni imkon qadar chapga qo'yish keyingilarga ko'proq joy qoldiradi, shuning uchun bu usul boshqa har qanday joylashtirishdan kam sigir sig'dirmaydi.
+`canPlace(d)`: "har ikki sigir orasi kamida $d$ bo'lsa, $c$ ta sigir sig'adimi?" $d$ oshsa, joylashtirish qiyinlashadi: avval "ha", keyin "yo'q". Demak, `lo` "ha" guruhida turadi, javob ham `lo`.
+
+Ikkilik qidiruv bu yerda — yechimning bir qadami. Undan oldin oxurlarni saralaymiz, tekshiruvda esa har bir sigirni mumkin bo'lgan eng chap oxurga qo'yamiz. Shunda keyingilarga ko'proq joy qoladi. Har qadamda hozir eng yaxshi ko'ringan tanlovni qiladigan bunday usul **greedy algoritm (greedy algorithm)** deyiladi, u haqda keyingi darsda gaplashamiz.
 
 ```cpp
-// x saralangan; har ikki sigir orasi kamida d bo'lsa, c ta sigir sig'adimi?
+// x saralangan
 bool canPlace(const vector<long long>& x, int c, long long d) {
     int placed = 1;
-    long long last = x[0];
+    long long last = x[0];  // oxirgi sigir turgan joy
     for (int i = 1; i < (int)x.size(); i++) {
         if (x[i] - last >= d) {
             placed++;
@@ -176,30 +205,28 @@ bool canPlace(const vector<long long>& x, int c, long long d) {
     return placed >= c;
 }
 
-// sort(x.begin(), x.end()) bajarilgan, c >= 2
-long long lo = 0;                        // canPlace(lo) = "ha"
-long long hi = x.back() - x.front() + 1; // canPlace(hi) = "yo'q"
+long long lo = 0;                         // "ha"
+long long hi = x.back() - x.front() + 1;  // "yo'q": bunday masofa yo'q
 while (hi - lo > 1) {
     long long mid = lo + (hi - lo) / 2;
-    if (canPlace(x, c, mid)) lo = mid;
+    if (canPlace(x, c, mid)) lo = mid;    // endi "ha" chapda
     else hi = mid;
 }
 // javob — lo
 ```
 
-$d=0$ har doim mumkin, $d=x_{\max}-x_{\min}+1$ esa hech qachon: ikki sigir bundan uzoqda tura olmaydi. Masalan, $x=[1,2,8,4,9]$, $c=3$ uchun javob 3 (sigirlar 1, 4, 8 da); $d=4$ da faqat 1 va 8 ga sig'adi. Vaqt $O(n\log n+n\log(x_{\max}-x_{\min}))$.
+Oxurlar 1, 2, 4, 8, 9 va $c=3$ bo'lsa, javob 3: sigirlar 1, 4, 8 da.
 
-### Massivni $k$ qismga bo'lish: eng katta yig'indini minimallashtirish
+### Massivni $k$ qismga bo'lish
 
-$n$ ta musbat son berilgan. Massivni ko'pi bilan $k$ ta uzluksiz qismga bo'lib, qismlar yig'indilarining eng kattasini iloji boricha kichik qilish kerak. `check(S)`: "har bir qism yig'indisi $S$ dan oshmaydigan qilib, ko'pi bilan $k$ qismga bo'lsa bo'ladimi?" $S$ oshsa, shart yengillashadi: "yo'q…ha", eng kichik "ha" kerak.
+"Musbat sonlar massivini ko'pi bilan $k$ ta uzluksiz qismga bo'ling. Qismlar yig'indilarining eng kattasi iloji boricha kichik bo'lsin."
 
-Tekshirishda chapdan yuramiz va joriy qismga navbatdagi son sig'masa, yangi qism ochamiz:
+`canSplit(S)`: "har bir qism yig'indisi $S$ dan oshmasa, $k$ ta qism yetadimi?" $S$ oshsa, shart yengillashadi: "yo'q", keyin "ha". Chapdan yuramiz va son joriy qismga sig'masa, yangi qism ochamiz:
 
 ```cpp
-// S >= max(a) deb hisoblaymiz: har bir element alohida qismga sig'adi.
 bool canSplit(const vector<long long>& a, int k, long long S) {
     int parts = 1;
-    long long cur = 0;
+    long long cur = 0;  // joriy qism yig'indisi
     for (long long v : a) {
         if (cur + v > S) {
             parts++;
@@ -209,78 +236,75 @@ bool canSplit(const vector<long long>& a, int k, long long S) {
     }
     return parts <= k;
 }
-
-long long lo = *max_element(a.begin(), a.end()) - 1;  // canSplit(lo) = "yo'q"
-long long hi = accumulate(a.begin(), a.end(), 0LL);   // canSplit(hi) = "ha"
-while (hi - lo > 1) {
-    long long mid = lo + (hi - lo) / 2;
-    if (canSplit(a, k, mid)) hi = mid;
-    else lo = mid;
-}
-// javob — hi
 ```
 
-Eng katta element bitta qismga sig'ishi shart, shuning uchun $S=\max a_i-1$ "yo'q". Butun massiv bitta qism bo'lsa, $S$ yig'indiga teng — "ha". Sikl faqat $lo<mid<hi$ ni tekshirgani uchun `canSplit` doim $S\ge\max a_i$ bilan chaqiriladi. Masalan, $a=[7,2,5,10,8]$, $k=2$ uchun javob 18: $[7,2,5]$ va $[10,8]$. Yig'indi $2\cdot10^5\cdot10^9=2\cdot10^{14}$ gacha yetgani uchun `long long` kerak. $n\ge k$ bo'lsa, "aynan $k$ qism" talabi ham shu javobni beradi: qismni yana bo'lish eng katta yig'indini oshirmaydi.
-
-> [!TIP]
-> Shartda "maksimumni minimallashtiring", "minimumni maksimallashtiring" yoki "eng kam vaqt" degan iboralar bo'lsa, avval javob bo'yicha ikkilik qidiruvni o'ylab ko'ring: "javob $x$ bo'lishi mumkinmi?" savoli ko'pincha osonroq.
+`lo` — eng katta elementdan bitta kam ("yo'q": u element hech qaysi qismga sig'maydi). `hi` — butun massiv yig'indisi ("ha": bitta qism yetadi). Sikl asosiy koddagidek, javob — `hi`. $a=[7,2,5,10,8]$, $k=2$ da javob 18: $7+2+5$ va $10+8$.
 
 ## Ko'p uchraydigan xatolar
 
 ### Monoton bo'lmagan tekshiruv
 
-"$T$ soniyada aynan $m$ ta sahifa chiqadimi?" degan shart monoton emas. Namunada $f(11)=9$, $f(12)=11$: aynan 10 hech qachon chiqmaydi, demak bunday `check` hech qayerda "ha" demaydi. Shartni doim "kamida" yoki "ko'pi bilan" ko'rinishida tuzing va tekshiring: "$x$ da «ha» bo'lsa, $x+1$ da ham «ha»mi?"
+"Aynan $m$ ta sahifa chiqadimi?" deb so'rasak, namunada javob hech qachon "ha" bo'lmaydi: 11 soniyada 9 ta, 12 soniyada 11 ta. Dastur 12 o'rniga boshlang'ich `hi`, ya'ni 20 ni chiqaradi. Tuzatish: shartni "kamida" yoki "ko'pi bilan" deb tuzing.
 
-### Chegaralarni asoslamaslik
+### Chegarani tekshirmasdan tanlash
 
-`check(lo)` va `check(hi)` sikl ichida hech qachon chaqirilmaydi, shuning uchun noto'g'ri chegara jimgina noto'g'ri javob beradi. Masalan, `lo = 1` deb olsak, $k=[1,1]$, $m=2$ uchun $hi=2$, sikl umuman ishlamaydi va 2 chiqadi. To'g'ri javob 1: ikki printer 1 soniyada bittadan sahifa chiqaradi. Har bir chegara uchun "nega aynan shu guruhda?" degan savolga javob yozing.
+`lo = 1` deb boshlasak, $k=[1,1]$, $m=2$ da `hi = 2` bo'ladi va sikl umuman ishlamaydi. 1 o'rniga 2 chiqadi. Tuzatish: `lo` va `hi` ning har biri uchun "nega aynan shu guruhda?" savoliga javob bering.
 
-### `check` ichida to'lib ketish
+### `lo` va `hi` ni almashtirib yuborish
 
-Erta to'xtashsiz va $hi=10^{18}$ bilan yig'indi `long long` dan oshib ketadi va natija ishonchsiz bo'ladi: masalan, manfiy son chiqib, `check` "yo'q" deyishi mumkin. Boshqa masalalarda xuddi shu xavf ko'paytirishda chiqadi: `mid * mid` yoki `mid * k[i]` ni hisoblashdan oldin uning sig'ishini baholang yoki bo'lish orqali solishtiring.
+Sigirlar masalasida odatdagidek "ha" da `hi = mid` deb yozilsa, dastur 3 o'rniga `lo = 8` ni chiqaradi. Tuzatish: avval qaysi guruh chapda ekanini yozib oling. `lo` doim chapdagi guruhda yuradi.
 
-### Eng kichik va eng kattani adashtirish
-
-Sigirlar masalasida "odatdagidek" `if (canPlace(...)) hi = mid; else lo = mid;` deb yozsangiz, `hi` "ha" guruhiga o'tib qoladi va o'zgarmas shart buziladi. Namunada bu kod 3 o'rniga 8 chiqaradi. Avval qaysi guruh chapda ekanini yozib oling (yuqoridagi jadvaldek), yangilash qatorlarini shundan chiqaring.
+### Ko'paytmani `int` da hisoblash
 
 > [!WARNING]
-> `int mn, m;` bo'lsa, `long long hi = mn * m;` qatori himoya qilmaydi: ko'paytirish avval `int` da bajariladi, $10^9\cdot10^9$ to'lib ketadi va `long long` ga allaqachon buzilgan son yoziladi. `1LL * mn * m` deb yozing yoki qiymatlarni boshidanoq `long long` da saqlang.
+> `int mn, m;` bo'lsa, `long long hi = mn * m;` yozuvi yordam bermaydi: ko'paytirish avval `int` da bajariladi. $10^5\cdot10^5=10^{10}$ o'rniga odatda $1410065408$ chiqadi. `hi` noto'g'ri guruhga tushib qoladi va javob ham noto'g'ri bo'ladi. Tuzatish: `1LL * mn * m` yoki o'zgaruvchilarni boshidan `long long` qilish.
 
 ## Xulosa
 
-- Javobni topish qiyin, lekin "javob $x$ bo'la oladimi?" ni tekshirish oson bo'lsa — javob bo'yicha ikkilik qidiruv.
-- `check` monoton bo'lishi shart: uni "kamida"/"ko'pi bilan" ko'rinishida tuzing va monotonlikni isbotlang.
-- Shablon o'sha: `lo` chap guruhda, `hi` o'ng guruhda, `hi - lo > 1`. Eng kichik javob — `hi`, eng katta javob — `lo`.
-- `check(lo)` va `check(hi)` chaqirilmaydi — ularni mantiqan asoslang. Chegarani kattaroq olish xavfsiz, kichikroq olish — yo'q.
-- Vaqt $O(\text{check}\cdot\log(hi-lo))$. Katta sonlarda `long long` va erta to'xtashni unutmang.
+- Javobni topish qiyin, lekin "javob $x$ bo'la oladimi?" ni tekshirish oson bo'lsa, javobni ikkilik qidiruv bilan topamiz.
+- `check` monoton bo'lishi shart.
+- `lo` chap guruhda, `hi` o'ng guruhda. Eng kichik "ha" kerak bo'lsa, javob `hi`; eng katta "ha" kerak bo'lsa, javob `lo`.
+- Vaqt — bitta `check` vaqti ko'paytirilgan qadamlar soni.
 
-**Qachon kerak?** "Eng kam vaqt", "eng katta minimal masofa", "eng katta yig'indini minimallashtiring" kabi talablar, javob katta diapazonda ($10^9$–$10^{18}$) va berilgan javobni $O(n)$ da tekshirish mumkin bo'lganda. Kasr javoblar uchun ikkilik qidiruvni kursning keyingi qismida ko'ramiz. Keyingi darsda esa greedy algoritmlarni o'rganamiz — sigirlarni joylashtirishdagi tekshiruv ham shunday algoritm edi.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "eng kam vaqt", ko'p ishchi yoki printer birga ishlaydi | `check(T)`: $T$ vaqtda ulgurish mumkinmi |
+| "eng yaqin masofa iloji boricha katta" | eng katta "ha", javob `lo` |
+| "$k$ qismga bo'ling, eng katta yig'indi iloji boricha kichik" | eng kichik "ha", javob `hi` |
+| javob $10^9$ yoki $10^{18}$ gacha, $n\le2\cdot10^5$ | 30–60 marta $O(n)$ tekshiruv sig'adi |
+| sodda usul javobni 1, 2, 3, … deb bittadan sinaydi | tekshiruv monotonmi, qarang |
+
+**Ishlamaydi:** `check` monoton bo'lmasa. Masalan, "$x$ soni $m$ ning bo'luvchisimi?" degan savolda "ha" va "yo'q" aralash keladi, bitta tekshiruv yarmini chiqarib tashlamaydi.
+
+**Adashtirmang:** oldingi darsda tayyor saralangan massivdan o'rin qidirgan edik. Bu yerda qidiriladigan massiv yo'q: `lo`, `mid`, `hi` — javobga nomzodlar. Printerlar ro'yxatini saralash ham shart emas.
+
+Kasr javoblarni kursning keyingi qismida qidiramiz. Keyingi darsda esa greedy algoritmlarni o'rganamiz.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
-| Javob bo'yicha ikkilik qidiruv | Binary search on the answer | Javobning mumkin bo'lgan qiymatlari bo'yicha monoton tekshiruv yordamida ikkilik qidiruv. |
+| Javob bo'yicha ikkilik qidiruv | Binary search on the answer | Javobga nomzodlarni tekshirib, har safar yarmini tashlash usuli. |
 | Tekshiruv funksiyasi | Check function | "Javob $x$ bo'la oladimi?" savoliga "ha" yoki "yo'q" qaytaradigan funksiya. |
-| Monotonlik | Monotonicity | $x$ da "ha" bo'lsa, undan kattalarda ham "ha" bo'lish xossasi (yoki aksincha). |
+| Monotonlik | Monotonicity | $x$ oshganda javob faqat bir marta, bir tomonga o'zgarishi. |
 | Erta to'xtash | Early exit | Natija aniq bo'lishi bilan hisobni to'xtatish. |
-| Greedy algoritm | Greedy algorithm | Har qadamda hozircha eng yaxshi ko'ringan tanlovni qiladigan usul (ochko'z algoritm). |
+| Greedy algoritm | Greedy algorithm | Har qadamda hozir eng yaxshi ko'ringan tanlovni qiladigan usul. |
 
 ### O'zingizni tekshiring
 
-1. $k=[2,3,7]$, $m=4$ bo'lsa, eng kam vaqt qancha?
-2. Printerlar masalasida `check` nega monoton? Bir-ikki jumlada asoslang.
-3. $n=1$, $k_1=10^9$, $m=10^9$. Javob nechaga teng va sikl ko'pi bilan necha qadam bajaradi?
-4. Sigirlar: $x=[1,5,10]$. $c=2$ va $c=3$ uchun javoblar qanday?
-5. Massivni bo'lish variantida `lo = max(a) - 1` o'rniga `lo = 0` yozildi. $a=[10]$, $k=2$ uchun nima chiqadi va nega?
+1. Qo'lda hisoblang: $k=[2,3,7]$, $m=4$. Eng kam vaqt qancha?
+2. Oxurlar 1, 5, 10 da. $c=2$ va $c=3$ uchun eng katta masofa nechaga teng?
+3. Xato qayerda? Massivni bo'lish masalasida `lo = 0` deb boshlandi. $a=[10]$, $k=2$ uchun 1 chiqdi.
+4. Bu yerda shu usul ishlaydimi? "$n$ ta taxtadan ($n\le2\cdot10^5$) bir xil butun uzunlikdagi kamida $k$ ta bo'lak kesib oling. Bo'lak uzunligi eng ko'pi bilan qancha bo'ladi?"
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. 6. $f(5)=2+1+0=3<4$, $f(6)=3+2+0=5\ge4$.
-2. $T$ oshganda har bir $\lfloor T/k_i\rfloor$ kamaymaydi, demak $f(T)$ ham kamaymaydi. $f(T)\ge m$ bo'lsa, $f(T+1)\ge f(T)\ge m$.
-3. Javob $10^{18}$ (`long long` ga sig'adi). $hi-lo=10^{18}$, shuning uchun ko'pi bilan $\lceil\log_2 10^{18}\rceil=60$ qadam.
-4. $c=2$: 9 (sigirlar 1 va 10 da). $c=3$: 4 (1, 5, 10 — eng yaqin juftlik orasi 4).
-5. 1 chiqadi, to'g'risi 10. `canSplit` $S\ge\max a_i$ deb faraz qiladi. $S<10$ da u 10 ni "yangi qismga" qo'yadi, 2 ta qism sanaydi va $2\le k$ bo'lgani uchun noto'g'ri "ha" qaytaradi.
+1. 6. 5 soniyada $2+1+0=3$ ta, 6 soniyada $3+2+0=5$ ta sahifa.
+2. $c=2$: 9 (1 va 10). $c=3$: 4 (1, 5, 10).
+3. $S<10$ da 10 hech qaysi qismga sig'maydi, lekin `canSplit` buni sezmaydi: 2 ta qism sanaydi va "ha" deydi. To'g'risi — `lo` eng katta elementdan bitta kam, shunda 10 chiqadi.
+4. Ishlaydi. Uzunlik oshsa, bo'laklar kamayadi: avval "ha", keyin "yo'q". Eng katta "ha" kerak, javob `lo`.
 
 </details>

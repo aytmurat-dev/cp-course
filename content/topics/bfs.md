@@ -5,11 +5,13 @@ prerequisites: [dfs, connected-components]
 
 ## Kirish
 
-Labirint o'yinida qahramon `S` katakdan chiqish `T` ga eng kam qadam bilan yetishi kerak. Tasavvur qiling, `S` katakka bir chelak suv to'kildi: birinchi soniyada suv qo'shni kataklarga, ikkinchisida ularning qo'shnilariga tarqaladi va hokazo. Suv katakka yetib kelgan soniya — aynan o'sha katakkacha bo'lgan eng kam qadamlar soni. "Chuqurlik bo'yicha qidiruv (DFS)" darsidagi DFS biror yo'lni topardi, lekin eng qisqasini emas. Bu darsda grafni shu suv kabi qatlamma-qatlam aylanib chiqishni, bu usul eng qisqa yo'lni berishini isbotlashni, yo'lni tiklashni va bir nechta manbadan tarqalishni o'rganasiz.
+Labirint o'yinida qahramon `S` katakdan chiqish `T` ga eng kam qadam bilan yetishi kerak. Tasavvur qiling, `S` ga bir chelak suv quyildi. Suv har soniyada qo'shni kataklarga tarqaladi. U `T` ga nechanchi soniyada yetsa, eng kam qadamlar soni ham shuncha.
+
+Bu darsda suvning tarqalishini dasturda takrorlab, eng qisqa yo'l uzunligini va yo'lning o'zini topishni o'rganasiz.
 
 ## Muammo
 
-Labirint `h` ta qator va `w` ta ustundan iborat: `.` — bo'sh katak, `#` — devor, `S` — boshlang'ich katak, `T` — chiqish. Bir qadamda yuqoriga, pastga, chapga yoki o'ngga qo'shni bo'sh katakka o'tish mumkin; labirintdan tashqariga chiqib bo'lmaydi. Bu — "Graflar va ularni saqlash" darsidagi yashirin graf. Vaznsiz grafda yo'lning **uzunligi (length)** — undagi qirralar soni, $s$ dan $v$ gacha eng qisqa yo'l uzunligi esa **masofa (distance)** deyiladi. `S` dan `T` gacha masofani va shunday uzunlikdagi bitta yo'lni toping.
+Labirint `h` ta qator va `w` ta ustundan iborat: `.` — bo'sh katak, `#` — devor, `S` — boshlang'ich katak, `T` — chiqish. Bir qadamda yuqoriga, pastga, chapga yoki o'ngga, devor bo'lmagan qo'shni katakka o'tiladi. Bu — "Graflar va ularni saqlash" darsidagi yashirin graf. `S` dan `T` gacha eng kam qadam bilan boradigan yo'lni toping.
 
 - **Kirish:** birinchi qatorda $h$ va $w$; keyingi $h$ ta qatorda $w$ ta belgidan iborat satr.
 - **Chiqish:** `T` ga yetib bo'lmasa, $-1$. Aks holda birinchi qatorda eng kam qadamlar soni $d$, ikkinchi qatorda $d$ ta harfdan iborat yo'l: `U` — yuqoriga, `D` — pastga, `L` — chapga, `R` — o'ngga. Bir nechta eng qisqa yo'l bo'lsa, istalganini chiqaring.
@@ -34,41 +36,98 @@ Chiqish:
 RRDDRRR
 ```
 
-Yuqori yo'lak orqali: ikki marta o'ngga, ikki marta pastga, uch marta o'ngga. Chap ustun va pastki qator bo'ylab aylanib o'tsak, 11 qadam kerak bo'ladi.
+Yo'l: ikki marta o'ngga, ikki marta pastga, uch marta o'ngga. Chap ustun va pastki qator orqali aylanib o'tsak, 11 qadam kerak bo'lardi.
 
-DFS darsida ko'rdik: DFS topgan yo'l qo'shnilar tartibiga bog'liq va eng qisqasi bo'lishi shart emas. Barcha yo'llarni "Backtracking" darsidagidek sanab chiqib, eng qisqasini tanlash ham mumkin emas. Biz sanaganimizda devorsiz $6\times6$ panjarada burchakdan qarama-qarshi burchakka uchlari takrorlanmaydigan $1\,262\,816$ ta yo'l bor ekan, $7\times7$ da esa $575\,780\,564$ ta — ularni sanash dasturimizga ikki yarim daqiqa kerak bo'ldi. $1000\times1000$ haqida gapirmasa ham bo'ladi.
+Sodda usul — "Backtracking" darsidagidek hamma yo'llarni sanab, eng qisqasini tanlash. Biz devorsiz panjarada burchakdan burchakka uchlari takrorlanmaydigan yo'llarni sanab ko'rdik. $6\times6$ da ular $1\,262\,816$ ta, $7\times7$ da esa $575\,780\,564$ ta. $1000\times1000$ panjarada bu usulning iloji yo'q.
+
+Vaqt qayerga ketyapti? Sodda usul bitta katakka turli yo'llar bilan qayta-qayta kiradi. Eng qisqa yo'l uchun esa katakka *birinchi* yetib kelgan payt kerak, xolos.
 
 ## G'oya
 
-### Suv kabi tarqalish: qatlamlar
+### Suv qanday tarqaladi
 
-Suvni kuzatamiz. 0-soniyada faqat `S` ho'l. 1-soniyada `S` ning qo'shnilari, 2-soniyada ularning hali quruq qo'shnilari ho'l bo'ladi. Umuman, har soniyada oldingi soniyada ho'llangan kataklarning quruq qo'shnilari ho'llanadi. Masofasi $k$ ga teng uchlar to'plami $k$-**qatlam (layer)** deyiladi va $L_k$ deb belgilanadi: $L_0=\{s\}$, $L_{k+1}$ esa $L_k$ ning hali ko'rilmagan qo'shnilari. Bu tabiiy: $k+1$ qadamda yetiladigan katakka oxirgi qadam $k$ qadamda yetiladigan katakdan keladi.
+Namunadagi `S` ga suv quyamiz va har bir katakka u yetib kelgan soniyani yozamiz. Birinchi ikki soniyadan keyin labirint shunday ko'rinadi (`#` — devor, `.` — hali quruq):
 
-### Navbat qatlamlarni tartib bilan beradi
+```text
+ 0  1  2  #  .  .
+ 1  #  .  #  .  #
+ 2  #  .  .  .  .
+ .  #  #  .  #  .
+ .  .  .  .  .  .
+```
 
-Qatlamlarni ketma-ket qayta ishlash uchun **navbat (queue)** kerak: birinchi qo'yilgan element birinchi olinadi. C++ da `queue` ning `push` amali elementni oxiriga qo'shadi, `front` boshidagisini qaytaradi, `pop` uni olib tashlaydi.
+0-soniyada faqat `S` ho'l. 1-soniyada uning ikki qo'shnisi, 2-soniyada esa shularning quruq qo'shnilari ho'l bo'ldi. 3-soniyada 2 yozilgan kataklarning quruq qo'shnilariga 3 yoziladi va hokazo:
 
-Algoritm: `dist[s] = 0`, $s$ ni navbatga qo'yamiz. Navbat bo'shaguncha boshidagi $v$ ni olamiz va har bir hali ko'rilmagan qo'shni `to` uchun `dist[to] = dist[v] + 1` yozib, uni navbat oxiriga qo'yamiz. Bu usul **kenglik bo'yicha qidiruv (breadth-first search, BFS)** deyiladi: avval eng yaqin uchlarni "keng" qamrab olamiz, keyin uzoqroqqa o'tamiz. Navbat nega qatlamlarni buzmaydi? $L_k$ ning birinchi uchi olinganda $L_k$ ning hammasi allaqachon navbatda turadi, ularning qo'shnilari esa orqaga — navbat oxiriga qo'shiladi. Shuning uchun navbatda doim avval masofasi $d$ bo'lgan uchlar, keyin masofasi $d+1$ bo'lganlar turadi.
+```text
+ 0  1  2  #  8  9
+ 1  #  3  #  7  #
+ 2  #  4  5  6  7
+ 3  #  #  6  #  8
+ 4  5  6  7  8  9
+```
+
+`T` (3-qatorning oxirgi katagi) ga suv 7-soniyada yetdi: javob 7.
+
+Yo'lni ham shu sonlardan o'qiymiz. `T` da 7, uning yonida 6, keyin 5, 4, 3, 2, 1 va `S` dagi 0. Har bir ho'l katakka suv sonidan bittaga kichik qo'shnidan kelgan.
+
+**Suv kataklarga masofa tartibida yetadi: avval hamma 1 lar, keyin hamma 2 lar, keyin 3 lar.**
+
+### Navbat
+
+Bu tartibni dasturda qanday saqlaymiz? Yangi ho'llangan katakni ro'yxat oxiriga yozamiz, keyingi katakni esa ro'yxat boshidan olamiz. Bunday ro'yxat **navbat (queue)** deyiladi: birinchi kelgan birinchi ketadi, xuddi do'kondagi navbat kabi.
+
+Quyida katak (qator, ustun) ko'rinishida, 0 dan sanaladi:
+
+| № | Olindi | Qo'shildi | Navbat |
+|---|---|---|---|
+| 1 | $(0,0)$ | $(0,1),(1,0)$ | $(0,1),(1,0)$ |
+| 2 | $(0,1)$ | $(0,2)$ | $(1,0),(0,2)$ |
+| 3 | $(1,0)$ | $(2,0)$ | $(0,2),(2,0)$ |
+| 4 | $(0,2)$ | $(1,2)$ | $(2,0),(1,2)$ |
+| 5 | $(2,0)$ | $(3,0)$ | $(1,2),(3,0)$ |
+
+1–3-qadamlarda 0 va 1 yozilgan kataklar olindi, navbatda faqat 2 lar qoldi. 4–5-qadamlardan keyin faqat 3 lar qoldi. Navbat tartibni o'zi saqlaydi.
+
+### Usulning nomi
+
+Bu usul **kenglik bo'yicha qidiruv (breadth-first search, BFS)** deyiladi. Eng qisqa yo'ldagi qirralar soni — **masofa (distance)**. Masofasi bir xil uchlar bitta **qatlam (layer)** hosil qiladi. Masalan, 2-qatlam — $(0,2)$ va $(2,0)$.
+
+1. Hamma masofalarga $-1$ yozamiz, bu — "hali yetilmagan". `S` ga 0 yozib, uni navbatga qo'yamiz.
+2. Navbat boshidagi katakni olamiz.
+3. Uning yetilmagan har bir qo'shnisiga bittaga katta masofa yozamiz va uni navbat oxiriga qo'yamiz.
+4. Navbat bo'shaguncha 2-qadamga qaytamiz.
 
 > [!NOTE]
-> To'xtang va o'ylang: navbat o'rniga stek ishlatsak (oxirgi qo'yilgan birinchi olinadi), masofalar to'g'ri chiqadimi?
+> To'xtang va o'ylang: navbat o'rniga DFS darsidagi stekni ishlatsak, ya'ni oxirgi qo'yilganini birinchi olsak, masofalar to'g'ri chiqadimi?
 
-Yo'q. 1–2–3–4–5–1 yopiq yo'lida `adj[1] = {2, 5}` bo'lsin. Stekdan avval 5 olinadi, 4 ga masofa 2 yoziladi, keyin 4 dan 3 ga masofa 3 yoziladi. Haqiqiy masofa esa 2 ($1\to2\to3$). Stek chuqurlikka ketadi, qatlamlar aralashadi.
+<details>
+<summary>Javobni ko'rish</summary>
 
-### Yo'lni tiklash
+Yo'q. Uchlar 1–2–3–4–5–1 aylana bo'lsin, 1 dan boshlaymiz. Stekka 2 va 5 tushadi. Avval 5 olinadi va 4 ga 2 yoziladi, keyin 4 olinadi va 3 ga 3 yoziladi. Haqiqatda esa 3 gacha masofa 2: 1–2–3.
 
-DFS darsidagidek, uch birinchi marta qaysi uchdan topilganini eslaymiz: oddiy grafda `parent[to] = v`. Panjarada ota katakni saqlash o'rniga unga qaysi yo'nalishdagi qadam bilan kelganimizni saqlash qulay: `from[nx][ny] = d`. Ota katak — $(x-dx_d,\;y-dy_d)$. `T` dan boshlab orqaga yuramiz, har qadamda $d$ ga mos harfni yozamiz va oxirida satrni teskari o'giramiz. Har bir orqaga qadamda masofa aynan bittaga kamayadi, demak yo'l uzunligi `dist[T]` ga teng.
+</details>
+
+Demak, eng qisqa yo'lni aynan navbat ta'minlaydi.
 
 ### Nega bu to'g'ri?
 
-$\delta(v)$ — haqiqiy masofa, $D(v)$ — BFS `dist[v]` ga yozgan son bo'lsin. Ikki kuzatuv:
+Navbatda bir vaqtda ko'pi bilan ikki xil masofa turadi: oldinda $d$ lar, orqada $d+1$ lar. $d$ li katak olinganda oxiriga faqat $d+1$ li kataklar qo'shiladi, tartib buzilmaydi. Shuning uchun katakni birinchi bo'lib eng yaqin qo'shnisi topadi va unga eng kichik masofa yoziladi. Namunada $(2,3)$ ni 4 li qo'shnisi topdi, 6 li qo'shnilari esa keyin olindi.
 
-1. **Navbatdan olinadigan $D$ qiymatlari kamaymaydi.** Navbatda doim $d,\dots,d,d+1,\dots,d+1$ ko'rinishidagi qiymatlar turadi: $d$ li uchni olib, faqat $d+1$ li uchlarni oxiriga qo'shamiz.
-2. **$D(v)$ — haqiqiy yo'l uzunligi.** Ota zanjiri $D(v)$ ta qirradan iborat, shuning uchun $D(v)\ge\delta(v)$.
+<details>
+<summary>To'liq isbot</summary>
 
-Faraz qilaylik, ba'zi uchlarda $D(v)>\delta(v)$ (yoki $v$ ga umuman yetilmagan). Ular orasidan $\delta(v)$ eng kichigini olamiz. Eng qisqa yo'lda $v$ dan oldingi uch $u$ bo'lsin: $\delta(u)=\delta(v)-1$, tanlovimiz bo'yicha $D(u)=\delta(u)$. $u$ navbatdan olinganda $v$ yo hali ko'rilmagan edi — unda $D(v)=D(u)+1=\delta(v)$; yo undan oldin olingan biror $w$ orqali ko'rilgan edi — unda 1-kuzatuv bo'yicha $D(v)=D(w)+1\le D(u)+1=\delta(v)$. Ikkala holat ham farazga zid.
+Har bir uchga yozilgan son — haqiqiy yo'l uzunligi, demak u masofadan kichik emas. Ba'zi uchlarga masofadan katta son yozilgan yoki hech narsa yozilmagan bo'lsin. Ular ichidan masofasi eng kichigi $v$, masofasi $k$ bo'lsin. Eng qisqa yo'lda $v$ dan oldingi uch $u$ ning masofasi $k-1$ va unga to'g'ri son yozilgan.
+
+$u$ olinganda $v$ yetilmagan bo'lsa, unga $k$ yoziladi. Yetilgan bo'lsa, uni $u$ dan oldin olingan biror $w$ topgan. Navbatdan olinadigan sonlar kamaymaydi, demak $w$ dagi son ko'pi bilan $k-1$, $v$ ga yozilgani ko'pi bilan $k$. Ikkala holda ham $v$ dagi son to'g'ri — ziddiyat.
+
+</details>
 
 ## Amalga oshirish
+
+Katakdagi son — `dist[x][y]`. `from[x][y]` esa shu katakka qaysi yo'nalishdagi qadam bilan kelganimizni eslaydi. U DFS dagi `parent` vazifasini bajaradi.
+
+> [!NOTE] C++ eslatma: `queue`
+> `queue<int> q;` — navbat. `q.push(x)` oxiriga qo'shadi, `q.front()` boshidagini ko'rsatadi, `q.pop()` boshidagini olib tashlaydi, `q.empty()` navbat bo'shligini aytadi.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -85,20 +144,17 @@ int main() {
     int h, w;
     cin >> h >> w;
     vector<string> grid(h);
-    for (auto& row : grid) cin >> row;
-
     int sx = 0, sy = 0, tx = 0, ty = 0;
     for (int x = 0; x < h; x++) {
+        cin >> grid[x];
         for (int y = 0; y < w; y++) {
             if (grid[x][y] == 'S') { sx = x; sy = y; }
             if (grid[x][y] == 'T') { tx = x; ty = y; }
         }
     }
 
-    // dist[x][y] = -1 — katakka hali yetib kelinmagan.
-    vector<vector<int>> dist(h, vector<int>(w, -1));
-    // from[x][y] — katakka qaysi yo'nalishdagi qadam bilan kelganimiz.
-    vector<vector<int>> from(h, vector<int>(w, -1));
+    vector<vector<int>> dist(h, vector<int>(w, -1));  // -1 — yetilmagan
+    vector<vector<int>> from(h, vector<int>(w, -1));  // kelgan yo'nalish
     queue<pair<int, int>> q;
     dist[sx][sy] = 0;
     q.push({sx, sy});
@@ -115,89 +171,82 @@ int main() {
         }
     }
 
-    if (dist[tx][ty] == -1) {
-        cout << -1 << '\n';
-        return 0;
-    }
-    // T dan orqaga yuramiz: har qadamda kelgan yo'nalishga teskari siljiymiz.
+    cout << dist[tx][ty] << '\n';
+    if (dist[tx][ty] == -1) return 0;
+
     string path;
     int x = tx, y = ty;
     while (x != sx || y != sy) {
         int d = from[x][y];
         path += letter[d];
-        x -= dx[d];
+        x -= dx[d];  // kelgan qadamga teskari yuramiz
         y -= dy[d];
     }
     reverse(path.begin(), path.end());
-    cout << dist[tx][ty] << '\n' << path << '\n';
+    cout << path << '\n';
 
     return 0;
 }
 ```
 
-- Kataklar 0-indeksli: `x` — qator, `y` — ustun. `dx`/`dy` tartibi "Murakkab implementatsiyali masalalar" darsidagidek (yuqori, o'ng, past, chap), `letter` ham shu tartibda.
-- `dist` $-1$ bilan to'ldiriladi: 0 "ko'rilmagan" belgisi bo'la olmaydi, chunki `dist[sx][sy] = 0`. `dist` ham masofa, ham `visited` vazifasini bajaradi.
-- Belgi navbatga qo'yishda qo'yiladi, shuning uchun har bir katak navbatga ko'pi bilan bir marta tushadi.
-- Chegara tekshiruvi `grid[nx][ny]` ga murojaatdan oldin turadi. `int` yetadi: masofa $hw\le10^6$ dan kichik.
+- `dx`, `dy` va `letter` bir xil tartibda: yuqori, o'ng, past, chap.
+- `dist` ikki ish qiladi: masofani saqlaydi va `visited` o'rnini bosadi.
+- Yo'l `T` dan orqaga yig'iladi, shuning uchun oxirida `reverse` kerak.
 
 ## Misol
 
-Navbatdan olinish tartibida qatlamlar ((qator, ustun) ko'rinishida):
+Boshqa labirintni olamiz. Unda $(0,2)$ — boshi berk joy:
 
-| Qatlam $d$ | Kataklar |
-|---|---|
-| 0 | (0,0) `S` |
-| 1 | (0,1), (1,0) |
-| 2 | (0,2), (2,0) |
-| 3 | (1,2), (3,0) |
-| 4 | (2,2), (4,0) |
-| 5 | (2,3), (4,1) |
-| 6 | (2,4), (3,3), (4,2) |
-| 7 | (1,4), (2,5) `T`, (4,3) |
-| 8 | (0,4), (3,5), (4,4) |
-| 9 | (0,5), (4,5) |
+```text
+S..
+#.#
+T..
+```
 
-BFS tugagach, `dist` massivi:
+Har bir qatorda navbatdan bitta katak olinadi. $d$ — uning `dist` qiymati:
 
-| | 0 | 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|---|
-| **0** | 0 | 1 | 2 | # | 8 | 9 |
-| **1** | 1 | # | 3 | # | 7 | # |
-| **2** | 2 | # | 4 | 5 | 6 | 7 |
-| **3** | 3 | # | # | 6 | # | 8 |
-| **4** | 4 | 5 | 6 | 7 | 8 | 9 |
-
-0 dan boshqa har bir son qo'shnilaridan birining sonidan aynan bittaga katta — qatlamlar shunday tuziladi. `dist[2][5] = 7`. Endi `T` dan orqaga yuramiz:
-
-| Katak | `from` | Harf | Oldingi katak |
+| № | Olindi | $d$ | Qo'shildi |
 |---|---|---|---|
-| (2,5) | 1 (o'ng) | `R` | (2,4) |
-| (2,4) | 1 (o'ng) | `R` | (2,3) |
-| (2,3) | 1 (o'ng) | `R` | (2,2) |
-| (2,2) | 2 (past) | `D` | (1,2) |
-| (1,2) | 2 (past) | `D` | (0,2) |
-| (0,2) | 1 (o'ng) | `R` | (0,1) |
-| (0,1) | 1 (o'ng) | `R` | (0,0) `S` |
+| 1 | $(0,0)$ | $0$ | $(0,1)$ |
+| 2 | $(0,1)$ | $1$ | $(0,2),(1,1)$ |
+| 3 | $(0,2)$ | $2$ | — |
+| 4 | ? | ? | ? |
+| 5 | ? | ? | ? |
 
-Yig'ilgan satr `RRRDDRR`, teskari o'girilgach `RRDDRRR` — kutilgan javob. (0,4) va (0,5) kataklari `T` dan uzoqroq turgan boshi berk yo'lak: BFS ularni ham aylanadi, lekin yo'lga kirmaydi.
+2-qadamda avval o'ngdagi $(0,2)$, keyin pastdagi $(1,1)$ qo'shiladi: yo'nalishlar tartibi shunday.
+
+4- va 5-qadamlarni o'zingiz to'ldiring. Undan keyin `T` dan orqaga yurib, yo'l harflarini yozing. $(1,1)$ devor bo'lsa, dastur nima chiqarardi?
+
+<details>
+<summary>Tekshirish</summary>
+
+| № | Olindi | $d$ | Qo'shildi |
+|---|---|---|---|
+| 4 | $(1,1)$ | $2$ | $(2,1)$ |
+| 5 | $(2,1)$ | $3$ | $(2,2),(2,0)$ |
+
+`T`, ya'ni $(2,0)$ ga masofa 4. Orqaga yurganda `L`, `D`, `D`, `R` yig'iladi, teskarisi — `RDDL`. $(1,1)$ devor bo'lsa, `T` ga yetib bo'lmaydi: `-1`.
+
+</details>
 
 ## Murakkablik
 
-Har bir katak navbatga ko'pi bilan bir marta tushadi va bir marta olinadi, har birida 4 ta qo'shni tekshiriladi. Vaqt **$O(hw)$**: $1000\times1000$ panjarada ko'pi bilan $4\cdot10^6$ ta tekshiruv. Ro'yxat bilan berilgan grafda xuddi shu mulohaza **$O(n+m)$** beradi.
+Har bir katak navbatga ko'pi bilan bir marta tushadi va olinganda 4 ta qo'shnisi tekshiriladi. Vaqt **$O(hw)$**: $1000\times1000$ panjarada ko'pi bilan $4\cdot10^6$ ta tekshiruv. `adj` bilan berilgan grafda xuddi shu hisob $O(n+m)$ beradi.
 
-Xotira **$O(hw)$**: `grid` 1 MB, `dist` va `from` 4 MB dan, navbat eng yomon holatda $10^6$ ta juftlik — 8 MB. Biz o'lchaganimizda bo'sh $1000\times1000$ labirintda dastur 0,05 soniya ishladi va 13 MB atrofida xotira ishlatdi.
+Xotira **$O(hw)$**: `grid`, `dist`, `from` va navbat. Biz bo'sh $1000\times1000$ labirintda o'lchadik: 0,03 soniya va 13 MB atrofida xotira.
 
 ## Variantlar
 
-Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Oddiy grafda `n`, `adj`, `s`, `t` (DFS darsidagidek), panjarada `h`, `w`, `grid`, `dx`, `dy` tayyor deb hisoblaymiz.
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Oddiy grafda `n`, `adj`, `s`, `t`, panjarada `h`, `w`, `grid`, `dx`, `dy` tayyor.
 
 ### Ro'yxat bilan berilgan graf
 
-Uchlar 1 dan $n$ gacha, qo'shnilar `adj` da. Kod labirintdagidan faqat qo'shnilarni olish usuli bilan farq qiladi:
+"$n$ ta shahar va $m$ ta yo'l bor. $s$ dan $t$ ga eng kam yo'ldan o'tib boring."
+
+Faqat qo'shnilarni olish o'zgaradi: `dx`/`dy` o'rniga `adj[v]`. Yo'nalish o'rniga ota uchning o'zi saqlanadi:
 
 ```cpp
-vector<int> dist(n + 1, -1);  // dist[v] = -1 — v ga yetib borilmagan
-vector<int> parent(n + 1, 0); // parent[v] = 0 — otasi yo'q
+vector<int> dist(n + 1, -1), parent(n + 1, 0);
 queue<int> q;
 dist[s] = 0;
 q.push(s);
@@ -205,49 +254,46 @@ while (!q.empty()) {
     int v = q.front();
     q.pop();
     for (int to : adj[v]) {
-        if (dist[to] == -1) {
-            dist[to] = dist[v] + 1;
-            parent[to] = v;
-            q.push(to);
-        }
+        if (dist[to] != -1) continue;
+        dist[to] = dist[v] + 1;
+        parent[to] = v;
+        q.push(to);
     }
 }
-// s dan t gacha eng qisqa yo'l (dist[t] != -1 bo'lsa):
-vector<int> path;
-for (int v = t; v != 0; v = parent[v]) path.push_back(v);
-reverse(path.begin(), path.end());
 ```
 
-DFS darsidagi namunada ($s=1$) masofalar: `0 1 1 2 2 3 -1 -1`. $t=3$ uchun endi `1 3` chiqadi — DFS bergan `1 2 5 3` o'rniga.
+DFS darsidagi namunada 1 dan 3 ga endi `1 3` yo'li chiqadi, DFS esa `1 2 5 3` ni topgan edi.
 
 > [!IMPORTANT]
-> Keyingi darslarda ham shu belgilashlar ishlatiladi: `dist[v] = -1` — $v$ ga yetib borilmagan, `parent[v] = 0` — otasi yo'q (uchlar 1 dan raqamlangan). Yo'l $t$ dan otalar bo'ylab yurib, teskari o'girib olinadi.
+> Keyingi darslarda ham `dist[v] = -1` — $v$ ga yetilmagan, `parent[v] = 0` — otasi yo'q. Yo'l DFS darsidagidek $t$ dan otalar bo'ylab yurib, teskari o'girib olinadi.
 
 ### Bir nechta manbadan BFS
 
-Labirintda bir nechta `M` (masalan, metro bekati) bor. Har bir katakdan eng yaqin bekatgacha masofani toping. Har bir bekatdan alohida BFS qilish bekatlar soniga ko'paytirilgan vaqt oladi. O'rniga barcha bekatlarni boshidanoq 0-qatlamga qo'yamiz:
+"Shaharda bir nechta metro bekati (`M`) bor. Eng yaqin bekatigacha eng ko'p qadam yuradigan katakni toping."
+
+Avval har bir katakdan eng yaqin bekatgacha masofa kerak, keyin ularning eng kattasini olamiz. Buning uchun har bir bekatdan alohida BFS qilish shart emas. Hamma bekatlarga boshidanoq suv quyamiz, ya'ni ularning hammasi 0-qatlamda. Bu — **ko'p manbali BFS (multi-source BFS)**.
 
 ```cpp
-vector<vector<int>> dist(h, vector<int>(w, -1));
-queue<pair<int, int>> q;
 for (int x = 0; x < h; x++)
     for (int y = 0; y < w; y++)
-        if (grid[x][y] == 'M') {  // har bir manba — 0-qatlamda
+        if (grid[x][y] == 'M') {  // har bir manba 0-qatlamda
             dist[x][y] = 0;
             q.push({x, y});
         }
-// so'ng asosiy koddagi while sikli o'zgarishsiz
+// Keyin asosiy dasturdagi while sikli o'zgarishsiz.
+// Javob — dist ning eng katta qiymati turgan katak
 ```
 
-Bu barcha bekatlarga 0 uzunlikdagi qirra bilan tutashgan bitta xayoliy manbadan BFS qilish bilan bir xil, shuning uchun to'g'riligi yuqoridagi isbotdan kelib chiqadi. `M....`, `.##..`, `....M` labirintida masofalar qatorma-qator: `0 1 2 3 2`, `1 # # 2 1`, `2 3 2 1 0`. Vaqt yana $O(hw)$.
+Har bir katakka suv eng yaqin bekatdan birinchi yetadi. Vaqt yana $O(hw)$.
 
 ### 0-1 BFS
 
-Endi devorni buzib o'tish mumkin, lekin har bir buzilgan devor 1 ball turadi; bo'sh katakka o'tish bepul. Kamida nechta devor buzish kerak? Qirralar vazni 0 yoki 1. Navbat o'rniga ikki tomonli `deque` olamiz: 0 vaznli qirra bo'ylab topilgan uch boshiga, 1 vaznli bo'ylab topilgan uch oxiriga qo'yiladi — shunda boshida doim eng kichik masofa turadi.
+"Devorni buzib o'tsa bo'ladi. `S` dan `T` ga borish uchun kamida nechta devor buzish kerak?"
+
+Endi qadam narxi 0 (bo'sh katak) yoki 1 (devor). `deque` — ikki uchidan ham qo'shsa va olsa bo'ladigan navbat. Narxi 0 bo'lgan qadam masofani o'zgartirmaydi, shuning uchun katakni navbat **boshiga** qo'yamiz. Narxi 1 bo'lsa, oxiriga. Bu — **0-1 BFS**.
 
 ```cpp
-const int INF = INT_MAX;
-vector<vector<int>> dist(h, vector<int>(w, INF));
+vector<vector<int>> dist(h, vector<int>(w, 1000000000));
 deque<pair<int, int>> dq;
 dist[sx][sy] = 0;
 dq.push_back({sx, sy});
@@ -257,71 +303,85 @@ while (!dq.empty()) {
     for (int d = 0; d < 4; d++) {
         int nx = x + dx[d], ny = y + dy[d];
         if (nx < 0 || nx >= h || ny < 0 || ny >= w) continue;
-        int cost = (grid[nx][ny] == '#') ? 1 : 0;  // devorni buzish — 1
-        if (dist[x][y] + cost < dist[nx][ny]) {
-            dist[nx][ny] = dist[x][y] + cost;
-            if (cost == 0) dq.push_front({nx, ny});
-            else dq.push_back({nx, ny});
-        }
+        int cost = (grid[nx][ny] == '#') ? 1 : 0;
+        if (dist[x][y] + cost >= dist[nx][ny]) continue;
+        dist[nx][ny] = dist[x][y] + cost;
+        if (cost == 0) dq.push_front({nx, ny});
+        else dq.push_back({nx, ny});
     }
 }
 ```
 
-Endi uch birinchi topilganda masofasi hali yakuniy bo'lmasligi mumkin, shuning uchun `dist == -1` o'rniga "masofa kamaydimi?" tekshiruvi turadi. Har bir katak navbatga ko'pi bilan ikki marta tushadi, vaqt $O(hw)$. `S#..#`, `.#.#.`, `.##.T` labirintida javob 2.
+Bu yerda birinchi topilgan masofa keyin kamayishi mumkin, shuning uchun $-1$ o'rniga "kamaydimi?" tekshiruvi turadi. `S#..#`, `.#.#.`, `.##.T` labirintida javob 2.
 
 ## Ko'p uchraydigan xatolar
 
 ### Belgini navbatdan olishda qo'yish
 
-Ba'zan uch navbatdan olinganda "ko'rilgan" deb belgilanadi, qo'shnilarga esa `dist[to] = dist[v] + 1` faqat "hali olinmagan" sharti bilan yoziladi. Shunda bitta uch navbatga bir necha marta tushadi, masofa esa ustidan yoziladi. 1–2, 1–3, 2–3 uchburchagida $s=1$ bo'lsa, 2 olinganda 3 hali olinmagan, shuning uchun `dist[3]` 1 dan 2 ga o'zgaradi. Belgini doim navbatga qo'yishda qo'ying.
+Uchni navbatga qo'yishda emas, olishda "ko'rilgan" desak, u navbatga bir necha marta tushadi va masofasi buziladi. Qarshi misol: qirralar `1 2`, `1 3`, `2 3`, $s=1$. 2 olinganda 3 hali belgilanmagan, shuning uchun `dist[3]` 1 dan 2 ga o'zgaradi. Tuzatish: masofani `push` bilan birga yozing.
 
 ### Yo'lni tiklashda ishorani adashtirish
 
-Orqaga yurishda `x -= dx[d]` kerak: `from` — kelgan qadamning yo'nalishi. `+=` yozilsa, dastur `T` dan uzoqlashadi va sikl tugamasligi mumkin. Satrni teskari o'girishni unutsangiz, namunada `RRRDDRR` chiqadi.
+`x -= dx[d]` o'rniga `x += dx[d]` yozilsa, `T` dan `S` ga emas, teskari tomonga ketamiz. `ST` labirintida dastur panjaradan chiqib ketadi. Tuzatish: `from` — kelgan qadam, orqaga yurish uchun u ayiriladi.
 
 ### `dist` ni 0 bilan to'ldirish
 
-0 — `S` ning haqiqiy masofasi, shuning uchun "ko'rilmagan" belgisi bo'la olmaydi: namunada `S` qo'shnisidan "yangi" katak sifatida qayta topilib, `dist[0][0]` ga 2 yoziladi. Butun masofalar jadvali so'ralgan masalada bu xato javob. Belgi sifatida haqiqiy masofa bo'la olmaydigan $-1$ ni oling.
+0 — `S` ning haqiqiy masofasi, u "yetilmagan" belgisi bo'la olmaydi. Qarshi misol: `ST` labirinti. `T` olinganda `S` yangi katak bo'lib ko'rinadi va `dist` da unga 0 o'rniga 2 yoziladi. Tuzatish: $-1$ bilan to'ldiring.
+
+### Vaznli grafda BFS ishlatish
 
 > [!WARNING]
-> BFS qirralar sonini kamaytiradi, vaznlar yig'indisini emas. Yo'llarning uzunligi har xil bo'lgan (vaznli) grafda BFS noto'g'ri javob beradi: 0 va 1 vaznlar uchun 0-1 BFS yetadi, umumiy manfiy bo'lmagan vaznlar uchun esa kursning keyingi qismidagi algoritm kerak.
+> BFS qirralar *sonini* kamaytiradi, vaznlar yig'indisini emas. Qarshi misol: 1–2 yo'li 10 daqiqa, 1–3 va 3–2 yo'llari 1 daqiqadan. BFS 1 dan 2 ga bitta qirrali, 10 daqiqalik yo'lni tanlaydi, holbuki 3 orqali 2 daqiqa. Tuzatish: vaznlar 0 va 1 bo'lsa — 0-1 BFS, boshqa musbat vaznlarda "Deykstra algoritmi" darsidagi usul.
 
 ## Xulosa
 
-- BFS grafni qatlamlar bo'yicha aylanadi: $L_0=\{s\}$, $L_{k+1}$ — $L_k$ ning ko'rilmagan qo'shnilari. Navbat qatlamlar tartibini saqlaydi.
-- Vaznsiz grafda `dist[v]` — eng qisqa yo'l uzunligi; isbot navbatdagi masofalar kamaymasligiga tayanadi.
-- Belgi (`dist[to] = dist[v] + 1`) navbatga qo'yishda yoziladi; $-1$ — "yetilmagan". Vaqt $O(n+m)$, panjarada $O(hw)$.
-- Yo'l `parent` (panjarada `from`) bo'ylab $t$ dan orqaga yurib, teskari o'girib olinadi.
-- Ko'p manba — hammasini 0-qatlamga qo'yamiz; 0/1 vaznlar — `deque` bilan 0-1 BFS.
+- BFS grafni qatlamma-qatlam aylanadi, tartibni navbat saqlaydi.
+- Har bir qadam narxi bir xil bo'lsa, `dist` — eng qisqa yo'l uzunligi.
+- Masofa uch navbatga qo'yilayotganda yoziladi, $-1$ — "yetilmagan". Vaqt $O(n+m)$, panjarada $O(hw)$.
+- Yo'l `parent` yoki `from` bo'ylab oxiridan boshiga qarab tiklanadi.
 
-**Qachon kerak?** "Eng kam qadam", "eng kam ko'chish", "eng yaqin … gacha masofa" so'ralsa va har bir qadam bir xil narxda bo'lsa. Keyingi darsda BFS (yoki DFS) yordamida grafni ikki rangga bo'yashni ko'ramiz.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "eng kam qadam", "eng qisqa yo'l", labirint | panjarada BFS |
+| "$s$ dan $t$ ga eng kam yo'ldan o'tib", vaznsiz graf | `adj` bilan BFS, `parent` |
+| "eng yaqin … gacha masofa", "olov hamma joydan tarqaladi" | ko'p manbali BFS |
+| qadam narxi 0 yoki 1, "kamida nechta devor buzish" | 0-1 BFS, `deque` |
+| $h,w\le1000$, sodda usul hamma yo'llarni sanaydi | har bir katakka bir marta kiradigan BFS |
+
+**Ishlamaydi:** yo'llarning uzunligi har xil bo'lsa (xatolar bo'limidagi 10 daqiqalik yo'l misoli). Buning uchun "Deykstra algoritmi" darsi bor.
+
+**Adashtirmang:** faqat "yetib borsa bo'ladimi?" so'ralsa, DFS ham, BFS ham to'g'ri. "Eng kam qadam" so'ralsa, faqat BFS.
+
+Keyingi darsda BFS yordamida graf uchlarini ikki rangga bo'yaymiz.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
 | Kenglik bo'yicha qidiruv | Breadth-first search (BFS) | Grafni masofa bo'yicha qatlamma-qatlam aylanib chiqish. |
-| Navbat | Queue | Birinchi qo'yilgan element birinchi olinadigan tuzilma. |
+| Navbat | Queue | Birinchi qo'yilgan element birinchi olinadigan ro'yxat. |
 | Masofa | Distance | Ikki uch orasidagi eng qisqa yo'ldagi qirralar soni. |
-| Qatlam | Layer | Masofasi bir xil bo'lgan uchlar to'plami. |
-| Ko'p manbali BFS | Multi-source BFS | Bir nechta boshlang'ich uchni birdaniga 0-qatlamga qo'yib BFS qilish. |
-| 0-1 BFS | 0-1 BFS | Qirralar vazni 0 yoki 1 bo'lganda `deque` bilan eng qisqa yo'l. |
+| Qatlam | Layer | Boshlang'ich uchdan masofasi bir xil uchlar. |
+| Ko'p manbali BFS | Multi-source BFS | Hamma boshlang'ich uchlarni birdaniga 0-qatlamga qo'yib boshlangan BFS. |
+| 0-1 BFS | 0-1 BFS | Qadam narxi 0 yoki 1 bo'lganda `deque` bilan eng arzon yo'l. |
 
 ### O'zingizni tekshiring
 
-1. Namunada (2,3) katak devorga aylansa (uchinchi qator `.#.#.T`), dastur nima chiqaradi?
-2. Devorsiz $1000\times1000$ panjarada `S` chap yuqori burchakda. Eng uzoq katakkacha masofa qancha? Eng katta qatlamda nechta katak bor?
-3. Qirralar kiritish tartibida: 1–2, 2–3, 3–4, 4–1, 3–5. $s=1$ dan BFS qiling: `dist` massivi qanday? `parent[3]` nechaga teng va $t=5$ uchun qaysi yo'l chiqadi?
-4. Labirintda $k$ ta bekat bor. Har biridan alohida BFS qilish va ko'p manbali BFS qancha vaqt oladi?
-5. `from` o'rniga ota katakning o'zini saqlamoqchisiz. Uni qanday bitta son bilan ifodalash mumkin va "otasi yo'q" belgisi qanday bo'ladi?
+1. Qo'lda bajaring: qirralar `1 2`, `2 3`, `3 4`, `4 1`, `3 5`, $s=1$. Hamma masofalarni va 5 ga eng qisqa yo'lni toping.
+2. Namunada $(2,3)$ katak devorga aylansa, javob nechta bo'ladi?
+3. Bu yerda shu usul ishlaydimi? "Shaharlar orasidagi yo'llar uzunligi kilometrda berilgan, eng qisqa yo'lni toping." Uzunliklarning hammasi teng bo'lsa-chi?
+4. Xato qayerda? Yo'lni tiklashdan keyin `reverse` yozilmagan. Namunada nima chiqadi?
+5. Devorsiz $1000\times1000$ panjarada `S` chap yuqori burchakda. Eng uzoq katakkacha masofa qancha?
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. `11` va `DDDDRRRRRUU`: yuqori yo'lak endi berk, yagona eng qisqa yo'l chap ustun va pastki qator orqali o'tadi.
-2. O'ng pastki burchakkacha $999+999=1998$. $d$-qatlam $x+y=d$ bo'lgan kataklardan iborat; eng kattasi $d=999$ da — 1000 ta katak.
-3. `adj[1] = {2, 4}`, shuning uchun 2 navbatdan 4 dan oldin olinadi va 3 ni birinchi bo'lib topadi. `dist`: `0 1 2 1 3`, `parent[3] = 2`, yo'l: `1 2 3 5`.
-4. Alohida BFS'lar $O(k\cdot hw)$ — $k$ katta bo'lsa juda sekin. Ko'p manbali BFS bitta BFS, ya'ni $O(hw)$.
-5. $(x,y)$ katakni `x * w + y` raqami bilan saqlash mumkin; "otasi yo'q" uchun $-1$, chunki 0 — (0,0) katakning haqiqiy raqami.
+1. 1–5 uchlar uchun 0, 1, 2, 1, 3. Yo'l: `1 2 3 5`.
+2. 11: `DDDDRRRRRUU`, chap ustun va pastki qator orqali.
+3. Birinchisiga yo'q, BFS uzunliklarni hisobga olmaydi. Hammasi teng bo'lsa, ha: qirralar soni eng kam yo'l eng qisqasi ham bo'ladi.
+4. `RRDDRRR` o'rniga `RRRDDRR`.
+5. $999+999=1998$, o'ng pastki burchak.
 
 </details>

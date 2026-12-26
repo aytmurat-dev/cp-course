@@ -1,19 +1,21 @@
 ---
-summary: "Raqamlar yig'indisi va Hanoi minoralari misolida rekursiyani tuzish hamda vaqt va xotira cheklovlariga qarab sikl yoki rekursiyani tanlash."
+summary: "O'zini o'zi chaqiradigan funksiya yozish: asos holati, rekursiv qadam, chaqiruvlar steki va Hanoi minoralari."
 prerequisites: [brute-force]
 ---
 
 ## Kirish
 
-4096 sonining raqamlari yig'indisini topmoqchimiz. Oxirgi raqam 6 ekanini bilsak, qolgan ish — 409 sonining raqamlari yig'indisini topish. Kichraygan sonda ham ayni savol takrorlanadi. Shu darsda siz bunday bog'lanishni funksiyaga aylantirasiz, chaqiruvlar qayerda to'xtashi va javob qanday qaytishini kuzatasiz.
+Doskada 4096 soni yozilgan. Uning raqamlari yig'indisini topish kerak. O'quvchi oxirgi raqam 6 ni eslab qoladi va qolgan 409 ni yonidagi o'rtog'iga beradi: "Sen buning yig'indisini top, men 6 ni qo'shaman." O'rtog'i ham xuddi shunday qiladi.
+
+Bu darsda shu fikrni funksiyaga aylantirasiz: u ishning kichik qismini bajarib, qolganini o'ziga topshiradi.
 
 ## Muammo
 
-Manfiy bo'lmagan $n$ butun son berilgan. Uning o'nlik yozuvidagi raqamlar yig'indisini chiqaring.
+Butun $n$ soni berilgan. Uning raqamlari yig'indisini toping.
 
 - **Kirish:** bitta butun son $n$.
 - **Chiqish:** raqamlar yig'indisi.
-- **Cheklovlar:** $0 \le n \le 10^{18}$.
+- **Cheklovlar:** $0\le n\le10^{18}$.
 - Vaqt chegarasi: 1 soniya. Xotira chegarasi: 256 MB.
 
 Kirish:
@@ -28,79 +30,112 @@ Chiqish:
 19
 ```
 
-Chunki $4+0+9+6=19$. Buni sikl bilan ham yechish mumkin: oxirgi raqamni yig'indiga qo'shib, sondan olib tashlaymiz. Bu darsda xuddi shu ishni kichikroq son uchun javob qaytaradigan funksiya orqali ifodalaymiz. Maqsad — rekursiya qanday ishlashini ko'rish; bu masalada sikl ham yaxshi yechim.
+$4+0+9+6=19$.
+
+C++ da `4096 % 10` — 10 ga bo'lgandagi qoldiq, ya'ni oxirgi raqam 6. `4096 / 10` esa 409: butun sonlarni bo'lganda kasr qismi tashlanadi. Shu ikki amal bilan sodda usul — sikl — tayyor:
+
+```cpp
+int sum = 0;
+while (n > 0) {
+    sum += n % 10;  // oxirgi raqam
+    n /= 10;        // uni o'chiramiz
+}
+```
+
+$10^{18}$ da 19 ta raqam bor, demak sikl ko'pi bilan 19 marta aylanadi. Bu juda tez, sikl shu masalaga bemalol yetadi.
+
+Unda nega boshqa usul kerak? Ba'zi masalalarda bitta kichik ishdan qaytib, keyin ikkinchisini bajarish kerak bo'ladi. Ularni bitta sikl bilan yozish qiyin, bunday masalani Variantlar bo'limida ko'rasiz. Yangi usulni esa javobini sikl bilan tekshirsa bo'ladigan sodda masalada o'rganamiz.
 
 ## G'oya
 
-### Javobni kichikroq masalaga bog'lash
+### O'quvchilar zanjiri
 
-C++ da `4096 % 10` natijasi 6, `4096 / 10` natijasi esa 409 bo'ladi. Butun sonlarni bo'lishda kasr qismi tashlab yuboriladi. Demak, `% 10` bilan oxirgi raqamni olamiz, `/ 10` bilan uni olib tashlaymiz.
+O'quvchilar bir qatorda turibdi. Har biri qo'liga son oladi, oxirgi raqamini eslab qoladi va qolganini keyingisiga uzatadi. Keyin javobni kutadi.
 
-Raqamlar yig'indisini qaytaradigan funksiyani `digitSum` deb ataymiz. `digitSum(409)` natijasi 13 bo'lsa, `digitSum(4096)` natijasi $6+13=19$ bo'lishi kerak.
-
-**Sonning raqamlari yig'indisi — uning oxirgi raqami va qolgan son raqamlari yig'indisining yig'indisi.** Buni quyidagicha yozamiz:
+Chizmada o'ngga surilish — son keyingi o'quvchiga uzatildi. Chapga qaytish — javob orqaga ketyapti.
 
 ```text
-digitSum(4096) = 6 + digitSum(409)
-digitSum(409)  = 9 + digitSum(40)
-digitSum(40)   = 0 + digitSum(4)
-digitSum(4)    = 4 + digitSum(0)
+4096: 6 ni eslaydi, 409 ni uzatadi
+  409: 9 ni eslaydi, 40 ni uzatadi
+    40: 0 ni eslaydi, 4 ni uzatadi
+      4: 4 ni eslaydi, 0 ni uzatadi
+        0: raqam yo'q, javob 0
+      4: javob 4 + 0 = 4
+    40: javob 0 + 4 = 4
+  409: javob 9 + 4 = 13
+4096: javob 6 + 13 = 19
 ```
 
-Funksiyaning o'zini o'zi chaqirishi **rekursiya (recursion)** deyiladi. Bu yerda `digitSum` o'zidan kichikroq son uchun yana `digitSum` ni chaqiradi.
+1. Son yo'lda qisqarib boradi: 4096, 409, 40, 4, 0.
+2. 0 da uzatadigan narsa qolmadi. Oxirgi o'quvchi hech kimni kutmaydi va darhol 0 deydi.
+3. Javoblar teskari tartibda qaytadi. Har bir o'quvchi o'zi eslagan raqamni qo'shadi.
 
-### Qayerda to'xtaymiz?
+Birinchi o'quvchi ishni birinchi boshladi, lekin eng oxirida tugatdi. U o'rtog'ining javobi 13 ni bilmaguncha o'z javobini aytolmaydi.
 
-0 sonining raqamlari yig'indisi 0. Bu javobni yana funksiya chaqirmasdan qaytaramiz. **Asos holati (base case)** — javobi bevosita qaytariladigan, yangi rekursiv chaqiruv kerak bo'lmagan holat.
+**Hamma bir xil ish qiladi: oxirgi raqamga qolgan sonning javobini qo'shadi. Faqat son har safar kichikroq.**
 
-Qolgan sonlarda oxirgi raqamni olib, funksiyani qolgan qism uchun chaqiramiz. Bu **rekursiv qadam (recursive step)** — javobni kichikroq masalaning javobidan quradigan qism.
+### Rekursiya
+
+Hamma bir xil ish qilgani uchun bitta funksiya yetadi. Uni `digitSum` deb ataymiz. U qolgan son uchun yana o'zini chaqiradi:
+
+```cpp
+int digitSum(long long n) {
+    if (n == 0) return 0;
+    return n % 10 + digitSum(n / 10);
+}
+```
+
+Funksiyaning o'zini o'zi chaqirishi **rekursiya (recursion)** deyiladi. Unda ikki qism bor:
+
+- **Asos holati (base case)** — javob yangi chaqiruvsiz ma'lum bo'lgan holat. Bizda `n == 0`, javob 0.
+- **Rekursiv qadam (recursive step)** — javobni kichikroq masala javobidan yig'ish. Bizda `n % 10 + digitSum(n / 10)`.
+
+Rekursiv funksiyani shu tartibda yozamiz:
+
+1. Funksiya nimani qaytarishini bir jumlada aytamiz: "`digitSum(n)` — $n$ ning raqamlari yig'indisi".
+2. Eng kichik holatni topib, javobini yozamiz.
+3. Kichikroq masala javobi tayyor deb olamiz va undan katta javobni yig'amiz.
+4. Har bir chaqiruv eng kichik holatga yaqinlashishini tekshiramiz.
+
+### Kutib turgan chaqiruvlar
+
+Kompyuter kutib turgan chaqiruvlarni **chaqiruvlar steki (call stack)** da saqlaydi. Buni ustma-ust qo'yilgan daftarlar deb tasavvur qiling. Yangi chaqiruv ustiga yangi daftar qo'yadi. Ish tugasa, eng ustki daftar olinadi va ostidagisi davom etadi.
+
+Har bir chaqiruvning o'z daftari, demak o'z `n` qiymati bor. Ichki chaqiruvda `n` 409 bo'lsa ham, tashqisida u 4096 ligicha turadi.
+
+Bir vaqtda kutib turgan chaqiruvlarning eng ko'p soni **rekursiya chuqurligi (recursion depth)** deyiladi, hozir ishlayotgani ham sanaladi. 4096 uchun bu 5: 4096, 409, 40, 4 va 0.
 
 > [!NOTE]
-> To'xtang va o'ylang: `n == 0` tekshiruvini yozmasak, chaqiruvlar qayergacha davom etadi?
+> To'xtang va o'ylang: `if (n == 0) return 0;` qatorini o'chirsak, `digitSum(4)` qanday ishlaydi?
 
-`digitSum(0)` ham `digitSum(0 / 10)`, ya'ni yana `digitSum(0)` ni chaqiradi. Argument o'zgarmaydi va hech bir chaqiruv javob qaytarishga yetib bormaydi. Demak, faqat sonni kichraytirish yetmaydi: to'xtash holati ham zarur.
+<details>
+<summary>Javobni ko'rish</summary>
 
-Musbat $n$ uchun `n / 10` doim $n$ dan kichik. Har safar oxirgi raqam olib tashlangani uchun bir payt 0 ga yetamiz. Masala faqat manfiy bo'lmagan sonlarni qabul qiladi; funksiyaning ishlashini ham shu sohada asoslaymiz.
+`digitSum(4)` → `digitSum(0)` → `digitSum(0)` → … $0/10$ yana 0, shuning uchun son boshqa kichraymaydi. Chaqiruvlar cheksiz ko'payadi, hech biri javob qaytarmaydi.
 
-### Chaqirish va qaytish
+</details>
 
-`digitSum(4096)` natijani darhol bilmaydi: avval `digitSum(409)` tugashi kerak. U tugamaguncha tashqi chaqiruv kutadi. Ichki chaqiruv tugagach, tashqi chaqiruv ishini qolgan joyidan davom ettiradi.
+Demak, asos holatisiz rekursiya to'xtamaydi.
 
-```text
-digitSum(4096)  6 + ? ni kutadi
-  digitSum(409) 9 + ? ni kutadi
-    digitSum(40) 0 + ? ni kutadi
-      digitSum(4) 4 + ? ni kutadi
-        digitSum(0) → 0
-      digitSum(4) → 4 + 0 = 4
-    digitSum(40) → 0 + 4 = 4
-  digitSum(409) → 9 + 4 = 13
-digitSum(4096) → 6 + 13 = 19
-```
+### Nega bu to'g'ri?
 
-Bu chaqiruvlarning har biri o'zining `n` qiymatiga ega. Ichki chaqiruvda `n=409` bo'lishi tashqi chaqiruvdagi `n=4096` ni o'zgartirmaydi. Bu kodda parametr qiymat bo'yicha uzatiladi.
-
-Kompyuter tugamagan chaqiruvlarning davom etish joyi va mahalliy ma'lumotlarini **chaqiruvlar steki (call stack)** orqali saqlaydi. Oxirgi boshlangan chaqiruv birinchi tugaydi. Bir vaqtda faol turgan rekursiv chaqiruvlarning eng katta sonini shu darsda **rekursiya chuqurligi (recursion depth)** deb hisoblaymiz. Yuqoridagi misolda `digitSum(0)` ham qo'shilganda chuqurlik 5.
-
-### Nega javob to'g'ri?
-
-0 uchun funksiya to'g'ri javob — 0 ni qaytaradi. Endi kichikroq sonning raqamlari yig'indisi to'g'ri hisoblangan deb olaylik. Har qanday musbat sonni $n=10q+r$ ko'rinishida yozish mumkin. Bu yerda $r$ oxirgi raqam, $q$ esa qolgan raqamlardan tuzilgan son. Demak, $q$ ning raqamlari yig'indisiga $r$ ni qo'shish bilan har bir raqamni aynan bir marta hisobga olamiz.
-
-Bizning funksiya aynan shu ishni qiladi: `n % 10` ni `digitSum(n / 10)` natijasiga qo'shadi. Har bir musbat son kichrayib asos holatiga yetgani uchun hisob qaytishda ham to'g'ri davom etadi. Bu yerda to'g'rilik uch narsaga tayanadi: asos holati, kichikroq masalaga o'tish va javoblarni to'g'ri birlashtirish.
+0 uchun javob to'g'ri. 4 ning javobi 0 ning to'g'ri javobiga tayanadi, 40 niki — 4 nikiga, 409 niki — 40 nikiga. Har bir qadamda bitta raqam qo'shiladi: 409 da 9 ga 40 ning yig'indisi 4 qo'shilib, 13 chiqadi. $n>0$ bo'lsa, `n / 10` doim $n$ dan kichik. Shuning uchun 0 ga albatta yetamiz.
 
 ## Amalga oshirish
+
+To'liq dasturda har bir qadam alohida o'zgaruvchida turadi. `last` — o'quvchi eslab qolgan raqam, `rest` — u kutgan javob.
 
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
 
+// n sonining raqamlari yig'indisini qaytaradi.
 int digitSum(long long n) {
-    // Asos holati: boshqa raqam qolmadi.
+    // Asos holati: raqam qolmadi.
     if (n == 0) return 0;
 
     int last = n % 10;
-    // Kichikroq sonning javobini kutamiz.
-    int rest = digitSum(n / 10);
+    int rest = digitSum(n / 10);  // shu yerda javobni kutamiz
     return last + rest;
 }
 
@@ -115,53 +150,76 @@ int main() {
 }
 ```
 
-- `n` uchun `long long` kerak: kiruvchi son $10^{18}$ gacha boradi.
-- Javob uchun `int` yetadi. Ko'pi bilan 19 ta raqam bor; hatto har birini 9 deb baholasak ham yig'indi 171 dan oshmaydi.
-- `rest` ichki chaqiruv qaytargan natijani saqlaydi. Uning qiymati olinmaguncha keyingi `return` bajarilmaydi.
-- `return` faqat joriy chaqiruvni tugatadi. Uni chaqirgan funksiya o'z ishini davom ettiradi.
+- `n` uchun `long long` kerak: u $10^{18}$ gacha boradi.
+- Javobga `int` yetadi: ko'pi bilan 19 ta raqam, yig'indi $19\cdot9=171$ dan oshmaydi.
+- `return` faqat joriy chaqiruvni tugatadi. Uni kutib turgan chaqiruv o'z ishini davom ettiradi.
 
 ## Misol
 
-Kirishdagi 4096 soni uchun qaytish bosqichini jadvalda kuzataylik. `last` va `rest` har bir chaqiruvning o'ziga tegishli.
+Endi $n=905$. Jadval voqealarni tartib bilan ko'rsatadi: avval ichkariga kiramiz, keyin qaytamiz. "—" — qiymat hali yo'q yoki kerak emas.
 
-| Tugayotgan chaqiruv | `last` | Ichki chaqiruv qaytargan `rest` | Qaytadigan qiymat |
-|---|---|---|---|
-| `digitSum(0)` | Hisoblanmaydi | Chaqiruv yo'q | 0 |
-| `digitSum(4)` | 4 | 0 | 4 |
-| `digitSum(40)` | 0 | 4 | 4 |
-| `digitSum(409)` | 9 | 4 | 13 |
-| `digitSum(4096)` | 6 | 13 | 19 |
+| № | `n` | $\mathtt{last}$ | $\mathtt{rest}$ | Harakat |
+|---|---|---|---|---|
+| 1 | $905$ | $5$ | — | 90 ni chaqiradi |
+| 2 | $90$ | $0$ | — | 9 ni chaqiradi |
+| 3 | $9$ | $9$ | — | 0 ni chaqiradi |
+| 4 | $0$ | — | — | javob 0 |
+| 5 | $9$ | $9$ | $0$ | javob 9 |
+| 6 | $90$ | $0$ | ? | ? |
+| 7 | $905$ | $5$ | ? | ? |
 
-Oxirgi 19 qiymati `main` ga qaytadi va ekranga chiqariladi. O'rtadagi 0 raqami ham yo'qolmagan: u yig'indiga 0 qo'shgan. Kirishning o'zi 0 bo'lsa, funksiya darhol 0 qaytaradi.
+5-qatorda `last` hali ham 9. Chaqiruv kutib turgan paytda uning o'zgaruvchilari stekda saqlangan.
+
+$n=0$ berilsa, birinchi chaqiruvning o'zi asos holatiga tushadi va dastur 0 chiqaradi.
+
+Oxirgi ikki qatorni o'zingiz to'ldiring.
+
+<details>
+<summary>Tekshirish</summary>
+
+| № | `n` | $\mathtt{last}$ | $\mathtt{rest}$ | Harakat |
+|---|---|---|---|---|
+| 6 | $90$ | $0$ | $9$ | javob 9 |
+| 7 | $905$ | $5$ | $9$ | javob 14 |
+
+Tekshiramiz: $9+0+5=14$.
+
+</details>
 
 ## Murakkablik
 
-Musbat sonning o'nlik yozuvida $d$ ta raqam bo'lsin. Har chaqiruv bitta raqamni ajratadi. Oxirida yana bitta chaqiruv 0 ni qaytaradi. Har bir qadam $O(1)$ vaqt oladi, demak jami vaqt $O(d)$. Eng chuqur nuqtada barcha $d+1$ ta chaqiruv faol bo'lgani uchun stekka $O(d)$ joy kerak. Berilgan cheklovda son ko'pi bilan 19 raqamli, ya'ni chuqurlik ko'pi bilan 20.
+Sonda $d$ ta raqam bo'lsin. Har bir raqamga bitta chaqiruv, oxirida 0 uchun yana bittasi: jami $d+1$ ta. Har birida ish o'zgarmas, vaqt **$O(d)$**. $n=10^{18}$ da bu 20 ta chaqiruv.
 
-### Shu hisobni sikl bilan bajarsak-chi?
+Rekursiya stekda joy oladi. Eng chuqur joyda hamma $d+1$ ta chaqiruv kutib turadi, xotira $O(d)$.
 
-```cpp
-int digitSumLoop(long long n) {
-    int sum = 0;
-    while (n > 0) {
-        sum += n % 10;
-        n /= 10;
-    }
-    return sum;
-}
-```
+| | Vaqt | Qo'shimcha xotira |
+|---|---|---|
+| Sikl | $O(d)$ | $O(1)$ |
+| Rekursiya | $O(d)$ | $O(d)$ |
 
-4096 uchun sikl 6, 9, 0, 4 raqamlarini shu tartibda oladi. Har qadamdan keyin `sum` qiymati mos ravishda 6, 15, 15, 19 bo'ladi. Rekursiv funksiya ajratilgan raqamlarni qaytishda qo'shgan edi. Siklda esa yig'indi darhol yangilanadi, shuning uchun oldingi qadamlarni saqlashga hojat yo'q. Kirishda 0 berilsa, siklga kirmaymiz va boshlang'ich yig'indi 0 qaytadi.
-
-**Vaqt limiti (time limit).** Ikkala yechim ham har bir raqamga bir marta murojaat qiladi va $O(d)$ vaqt oladi. Funksiyani chaqirish va undan qaytish qo'shimcha vaqt olishi mumkin. Bitta 19 raqamli son uchun bu farq juda kichik. Tarmoqlanuvchi masalada esa vaqtni baholash uchun barcha shoxlarda bajariladigan ishni qo'shib chiqing.
-
-**Xotira limiti (memory limit).** Siklga son va joriy yig'indini saqlash kifoya, ya'ni qo'shimcha xotira $O(1)$. Rekursiyada esa eng chuqur nuqtada nechta chaqiruv faol bo'lishini va har birida nima saqlanishini tekshiring. Masaladagi 256 MB butun dastur uchun berilgan. Chaqiruvlar stekining o'z chegarasi bo'lishi mumkin, shuning uchun umumiy xotira hali yetarli bo'lsa ham, chuqur rekursiya dasturni bajarilish xatosi bilan to'xtatishi mumkin.
+Chuqurlik 20 bo'lsa, farq sezilmaydi. Million bo'lsa, stekka sig'may qolishi mumkin.
 
 ## Variantlar
 
-### Amalni chaqiruvdan oldin yoki keyin bajarish
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar.
 
-123 sonining raqamlarini chapdan o'ngga chiqarish uchun avval 12 ning raqamlarini chiqaramiz, keyin 3 ni. Bunda chiqarish amali rekursiv chaqiruvdan keyin turadi. Quyidagi funksiya $0\le n\le10^{18}$ uchun ishlaydi:
+### Bir xonali son qolguncha
+
+"$n$ ning raqamlarini qo'shing. Natija bir xonali bo'lmasa, yana qo'shing. Oxirida qaysi raqam qoladi?"
+
+Bu yerda `digitSum` — yechimning bir qadami, uni siklda takrorlaymiz:
+
+```cpp
+while (n >= 10) n = digitSum(n);
+```
+
+$4096\to19\to10\to1$, javob 1.
+
+### Amal chaqiruvdan oldinmi yoki keyin?
+
+"$n$ ning raqamlarini chapdan o'ngga, bo'sh joy bilan chiqaring."
+
+Oxirgi raqamni topish oson, lekin u eng oxirida chiqishi kerak. Avval qolgan qismni chiqaramiz, keyin uni:
 
 ```cpp
 void printDigits(long long n) {
@@ -170,126 +228,108 @@ void printDigits(long long n) {
 }
 ```
 
-`printDigits(123)` avval `printDigits(12)`, u esa `printDigits(1)` ni chaqiradi. So'ng 1, 2, 3 shu tartibda chiqadi. `printDigits(0)` esa 0 chiqaradi: asos holati har doim alohida `return` bilan yozilishi shart emas.
-
-`cout` ni `if` dan oldinga ko'chirsak, 3, 2, 1 chiqadi. Demak, chaqiruvning oldidagi ish ichkariga kirishda, keyingisi esa qaytishda bajariladi. Bu funksiya qiymat qaytarmaydi, chiqarish amalini bajaradi.
+`printDigits(123)` da `1 2 3` chiqadi. `cout` ni `if` dan oldinga ko'chirsak, `3 2 1` chiqadi. Chaqiruvdan oldingi ish kirishda bajariladi, keyingisi — qaytishda.
 
 ### Hanoi minoralari
 
-**Masala sharti.** Uchta qoziq 1, 2 va 3 raqamlari bilan belgilangan. Dastlab 1-qoziqda har xil kattalikdagi $k$ ta disk bor. Eng katta disk pastda, qolganlari esa kattaligiga qarab kichrayib boradigan tartibda uning ustiga terilgan. 2- va 3-qoziqlar bo'sh.
+"Uchta qoziq bor. 1-qoziqda $k$ ta har xil disk turibdi, eng kattasi pastda. Bir yurishda bitta ustki diskni ko'chirish mumkin. Kattani kichikning ustiga qo'yib bo'lmaydi. Hammasini 3-qoziqqa eng kam yurishda ko'chiring, $0\le k\le15$."
 
-Barcha disklarni 1-qoziqdan 3-qoziqqa **eng kam yurish bilan** ko'chiring. 2-qoziqdan yordamchi sifatida foydalanishingiz mumkin. Har bir yurishda quyidagi ikki qoidaga rioya qiling:
+Eng katta diskni ko'chirish uchun ustidagi $k-1$ ta disk 2-qoziqda turishi kerak. Reja:
 
-1. Istalgan qoziqning faqat eng yuqoridagi bitta diskini olib, boshqa qoziqqa ko'chiring.
-2. Olingan diskni bo'sh qoziqqa yoki o'zidan kattaroq diskning ustiga qo'ying.
+1. $k-1$ ta diskni yordamchi qoziqqa ko'chiramiz.
+2. Eng katta diskni kerakli qoziqqa o'tkazamiz.
+3. $k-1$ ta diskni uning ustiga ko'chiramiz.
 
-**Kirish.** Bitta butun son $k$ ($0 le k le 15$) — disklar soni.
-
-**Chiqish.** Har bir yurish uchun alohida satrda bo'sh joy bilan ajratilgan ikkita son `a b` chiqaring. Bu yurishda disk `a` raqamli qoziqdan `b` raqamli qoziqqa ko'chiriladi. Satrlarni yurishlar bajariladigan tartibda chiqaring. Agar $k=0$ bo'lsa, chiqish bo'sh bo'ladi.
-
-**Kirish namunasi**
-
-```text
-2
-```
-
-**Chiqish namunasi**
-
-```text
-1 2
-1 3
-2 3
-```
-
-Katta diskni 3-qoziqqa o'tkazish uchun avval uning ustidagi kichik diskni 2-qoziqqa olib turamiz (`1 2`). Endi katta diskning yo'li ochiq (`1 3`). Oxirida kichik diskni uning ustiga qo'yamiz (`2 3`).
-
-**Rekursiv yechim.** Eng katta diskni boshlang'ich qoziqdan maqsad qoziqqa o'tkazish paytida qolgan $k-1$ ta disk yordamchi qoziqda turishi kerak. Shuning uchun avval $k-1$ ta diskni yordamchi qoziqqa ko'chiramiz. Keyin eng katta diskni maqsad qoziqqa o'tkazamiz. Oxirida yordamchi qoziqdagi $k-1$ ta diskni uning ustiga ko'chiramiz. Birinchi va oxirgi qadamda yana o'sha masalani yechamiz, faqat disklar soni va qoziqlarning vazifalari o'zgaradi.
-
-`from` — boshlang'ich qoziq, `to` — maqsad qoziq, `via` — yordamchi qoziq. Kirishdan `k` ni o'qigach, `hanoi(k, 1, 3, 2)` ni chaqiramiz.
+1- va 3-qadam — xuddi shu masala, faqat disk bitta kam:
 
 ```cpp
+// k ta diskni from dan to ga, via yordamida ko'chiradi
 void hanoi(int k, int from, int to, int via) {
     if (k == 0) return;
-
     hanoi(k - 1, from, via, to);
     cout << from << ' ' << to << '\n';
     hanoi(k - 1, via, to, from);
 }
 ```
 
-Birinchi ichki chaqiruv **to'liq tugagach**, o'rtadagi yurish chiqariladi. Shundan keyingina ikkinchi chaqiruv boshlanadi. Ikki shox bir vaqtda bajarilmaydi. Yuqoridagi disklar kichik bo'lgani uchun ularni eng katta disk ustiga qo'yish qoidani buzmaydi; $k=0$ holatida ko'chirish kerak emas.
+`hanoi(2, 1, 3, 2)` uchta yurish chiqaradi: `1 2`, `1 3`, `2 3`.
 
-Yurishlar soni 0 diskda 0, 1 diskda 1, 2 diskda 3, 3 diskda 7. Har safar oldingi sondan ikki baravar ko'p va yana bitta yurish bajariladi: $M(k)=2M(k-1)+1$. Kichikroq qiymatlar orqali berilgan bunday bog'lanish **rekursiv munosabat (recurrence relation)** deyiladi. Undan $M(k)=2^k-1$ kelib chiqadi.
+Yurishlar soni $M(k)$ bo'lsin. Ikki marta $M(k-1)$ va o'rtada yana bitta yurish: $M(k)=2M(k-1)+1$. Qiymatni kichikroq qiymatlar orqali beradigan bunday formula **rekursiv munosabat (recurrence relation)** deyiladi.
 
-Bu kodda asos holatlari bilan jami $2^{k+1}-1$ ta chaqiruv bor, vaqt $O(2^k)$. Ammo bir vaqtda ko'pi bilan $k+1$ ta `hanoi` chaqiruvi faol: stek $O(k)$. Yurishlarni ro'yxatga yig'may, darhol chiqarayotganimiz uchun ularni saqlashga qo'shimcha joy ketmaydi.
+| $k$ | $0$ | $1$ | $2$ | $3$ | $4$ | $15$ |
+|---|---|---|---|---|---|---|
+| $M(k)$ | $0$ | $1$ | $3$ | $7$ | $15$ | $32767$ |
 
-### Qachon sikl, qachon rekursiya qulay?
-
-| Masalaning tuzilishi | Tanlov va sababi |
-|---|---|
-| Massiv yig'indisi kabi har qadamda faqat navbatdagi elementga o'tamiz. | Sikl qulay. Indeks va joriy yig'indi kifoya, hatto millionta elementda ham qo'shimcha xotira $O(1)$. |
-| Hanoi minoralaridagi kabi bir kichik masaladan qaytib, amal bajarib, keyin boshqasiga o'tamiz. | Chuqurlik kichik bo'lsa, rekursiya qulay. Har bir chaqiruv qaysi qoziqlar bilan ishlayotganini va qaytgach qayerdan davom etishini saqlaydi. |
-| Daraxt shoxlarini ko'rish kerak, lekin daraxt bitta uzun zanjir bo'lishi ham mumkin. | Sikl va alohida stek ishlating. Ko'rilishi kerak bo'lgan tugunlarni o'zingiz saqlaysiz. Bu funksiya stekiga tushadigan yukni kamaytiradi, alohida stekdagi tugunlar esa umumiy xotiradan joy oladi. |
-
-Hanoi misolida 15 ta disk uchun eng chuqur nuqtada atigi 16 ta chaqiruv faol, lekin dastur 32 767 ta yurishni chiqaradi. Agar vaqtning asosiy qismi chiqarishga ketsa, siklga o'tish bilan bu xarajatni yo'qota olmaymiz. Avval masala barcha yurishlarni so'rayaptimi yoki faqat ularning soninimi, shuni aniqlang.
+Jadvaldan ko'rinadi: $M(k)=2^k-1$. Vaqt $O(2^k)$, chuqurlik esa atigi $k+1$.
 
 ## Ko'p uchraydigan xatolar
 
-### Kichrayish bilan to'xtashni bir xil deb o'ylash
-
-Argument kamayishi asos holatiga yetishni kafolatlamaydi. Masalan, faqat `n == 0` da to'xtab, har safar `n - 2` ni chaqirsak, 5 dan $5,3,1,-1,\dots$ ketma-ketligi hosil bo'ladi. To'xtash sharti bilan qadamni birga tekshiring. Shartni shunchaki `n <= 0` ga almashtirishdan oldin manfiy holat uchun qanday javob kerakligini aniqlang.
-
-### O'sha argumentni yana uzatish
-
-`digitSum(n)` ichida yana `digitSum(n)` chaqirilsa, masala kichraymaydi. To'g'ri qadam — `digitSum(n / 10)`. Shuningdek, `f(n--)` eski qiymatni uzatadi; kichraygan argument kerak bo'lsa, uni aniq `f(n - 1)` deb yozing.
-
-### Hisoblangan natijani qaytarmaslik
-
-`last + rest;` ifodasi natijani hisoblaydi, ammo chaqiruvchiga bermaydi. Qiymat qaytaruvchi funksiyada `return last + rest;` kerak. C++ da bunday funksiyaning oxiriga qiymat qaytarmasdan yetish noto'g'ri ishlashga olib keladi.
-
-### Chuqurlikni tekshirmaslik
+### Asos holatini unutish
 
 > [!WARNING]
-> Stek uchun ajratilgan xotira cheklangan. Chaqiruvlar unga sig'may qolishi **stekning to'lib ketishi (stack overflow)** deyiladi. Barcha muhitlar uchun xavfsiz bitta chuqurlik yo'q: u stek hajmi va har bir chaqiruvdagi ma'lumotga bog'liq.
+> `if (n == 0) return 0;` yozilmasa, `n = 0` ning o'zidayoq chaqiruvlar cheksiz ko'payadi. Stekda joy tugaydi va dastur xato bilan to'xtaydi. Bu **stekning to'lib ketishi (stack overflow)** deyiladi. Tuzatish: funksiyani asos holatidan boshlab yozing.
 
-Eng katta kirish qiymati uchun asos holatigacha necha qadam borligini hisoblang. Masalan, 1 000 000 dan 0 gacha bittadan kamayish 1 000 001 ta faol chaqiruvga olib kelishi mumkin. C++ kompilyatori bunday chaqiruvlarni siklga aylantirishiga kafolat yo'q.
+### Asos holatidan sakrab o'tish
+
+Funksiya `n == 0` da to'xtaydi, o'zini esa `n - 2` bilan chaqiradi. $n=5$ da $5,3,1,-1,-3,\dots$ — 0 ga hech qachon tushmaymiz, stek to'ladi. Tuzatish: qadam bilan asos holatini birga tekshiring, bu yerda `n == 1` ham kerak.
+
+### Natijani qaytarmaslik
+
+`return last + rest;` o'rniga `last + rest;` yozilsa, yig'indi hisoblanadi, lekin hech kimga berilmaydi. $n=7$ da ham tasodifiy son chiqishi mumkin. Tuzatish: `return` ni yozing va kompilyator ogohlantirishlarini o'qing.
+
+### Juda chuqur rekursiya
+
+Million elementni `f(i + 1)` bilan bittalab qo'shsak, chuqurlik ham million bo'ladi. Bunday dastur stekka sig'may to'xtashi mumkin. Tuzatish: bitta yo'nalishda yuradigan ishni sikl bilan yozing.
 
 ## Xulosa
 
-- Funksiya nimani qaytarishini yoki qanday amal bajarishini oldindan aniq ayting.
-- Asos holatini belgilang va har bir chaqiruv shu holatga yetishini tekshiring.
-- Ichki chaqiruv tugagach, tashqi chaqiruv qolgan ishini davom ettiradi.
-- Vaqt uchun jami ishni, stek uchun bir vaqtdagi chaqiruvlar va ulardagi ma'lumotni hisoblang.
+- Rekursiv funksiya masalani o'zining kichikroq nusxasiga bog'laydi.
+- Asos holati bo'lishi va har bir chaqiruv unga yaqinlashishi shart.
+- Tashqi chaqiruv ichkisi tugashini kutadi, uning o'zgaruvchilari stekda saqlanadi.
+- Vaqt — jami chaqiruvlar, xotira — chuqurlik bo'yicha hisoblanadi.
 
-**Qachon rekursiyani o'ylab ko'rish kerak?** Katta masalani xuddi shu turdagi kichikroq masalalarga ajratish mumkin bo'lsa. Keyingi backtracking darsida bu xususiyatdan tanlovlarni qadamma-qadam qurishda foydalanamiz.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| javob "bitta bo'lak + qolganining javobi" ko'rinishida | asos holati va bitta chaqiruv |
+| ishning tartibi teskari: oxirgi topilgani birinchi kerak | amalni chaqiruvdan keyin yozing |
+| "$k$ ta uchun qilish uchun avval $k-1$ ta uchun qil, keyin yana" | ikki chaqiruv, Hanoi kabi |
+| amal natija ustida yana takrorlanadi | rekursiv funksiya sikl ichida |
+
+**Ishlamaydi:** chuqurlik juda katta bo'lsa, masalan $10^6$. Stekning chegarasi har bir tizimda har xil, shuning uchun bunga tayanib bo'lmaydi.
+
+**Adashtirmang:** har qadamda faqat bitta keyingi ish bo'lsa, oddiy sikl ham yetadi va xotira olmaydi. Rekursiya bir ishdan qaytib, boshqasini davom ettirish kerak bo'lganda qulay.
+
+Keyingi darsda rekursiya bilan tanlovlarni qadam-baqadam quramiz va yaramaydiganlaridan erta qaytamiz.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
 | Rekursiya | Recursion | Funksiyaning o'zini o'zi chaqirishi. |
-| Asos holati | Base case | Yangi rekursiv chaqiruvsiz hal qilinadigan holat. |
-| Rekursiv qadam | Recursive step | Javobni kichikroq masalaning javobidan qurish qismi. |
-| Chaqiruvlar steki | Call stack | Tugamagan chaqiruvlarning davom etish joyi va mahalliy ma'lumotlari saqlanadigan tuzilma. |
-| Rekursiya chuqurligi | Recursion depth | Bir vaqtda faol turgan rekursiv chaqiruvlarning eng katta soni. |
-| Rekursiv munosabat | Recurrence relation | Qiymatni kichikroq holatlarning qiymatlari orqali ifodalovchi bog'lanish. |
-| Stekning to'lib ketishi | Stack overflow | Chaqiruvlar uchun kerakli xotiraning ajratilgan stekka sig'may qolishi. |
+| Asos holati | Base case | Javobi yangi chaqiruvsiz ma'lum holat. |
+| Rekursiv qadam | Recursive step | Javobni kichikroq masala javobidan yig'ish. |
+| Chaqiruvlar steki | Call stack | Kutib turgan chaqiruvlar va ularning o'zgaruvchilari saqlanadigan joy. |
+| Rekursiya chuqurligi | Recursion depth | Bir vaqtda tugamay turgan chaqiruvlarning eng ko'p soni. |
+| Rekursiv munosabat | Recurrence relation | Qiymatni kichikroq qiymatlar orqali beradigan formula. |
+| Stekning to'lib ketishi | Stack overflow | Chaqiruvlarning stekka sig'may qolishi. |
 
 ### O'zingizni tekshiring
 
-1. `digitSum(1000)` qanday javob qaytaradi? Asos holati bilan nechta chaqiruv bajariladi?
-2. Ichki `digitSum(40)` chaqiruvi tashqi `digitSum(409)` ning `n` qiymatini 40 ga almashtiradimi?
-3. `printDigits(507)` nimani chiqaradi? `cout` rekursiv chaqiruvdan oldinga o'tkazilsa-chi?
-4. `hanoi(3, 1, 3, 2)` uchun yurishlar soni, jami chaqiruvlar soni va eng katta chuqurlik nechta?
-5. 200 000 ta element yig'indisini topishda sikl va elementlarni bittadan qo'shadigan rekursiya vaqt va qo'shimcha xotira bo'yicha qanday farq qiladi?
+1. Qo'lda hisoblang: `digitSum(1000)` nechaga teng? Jami nechta chaqiruv bo'ladi?
+2. `printDigits(507)` nima chiqaradi? `cout` chaqiruvdan oldin tursa-chi?
+3. Xato qayerda? Rekursiv qadam `return n % 10 + digitSum(n);` deb yozilgan.
+4. Bu yerda shu usul ishlaydimi? $200\,000$ ta sonning yig'indisi kerak, funksiya har safar bitta elementni qo'shib, keyingisi uchun o'zini chaqiradi.
+5. `hanoi(3, 1, 3, 2)` nechta yurish chiqaradi? Chuqurlik qancha?
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. Javob 1. Chaqiruvlar: 1000, 100, 10, 1, 0 — jami 5 ta.
-2. Yo'q. Bu kodda har bir chaqiruv o'zining qiymat bo'yicha uzatilgan parametriga ega. Ichki chaqiruv qaytgach, tashqisida `n` hamon 409.
-3. Avvalgi kod `5 0 7` chiqaradi. `cout` oldinga o'tsa, `7 0 5` chiqadi.
-4. 7 ta yurish, asos holatlari bilan 15 ta chaqiruv. Eng katta chuqurlik 4: $k=3,2,1,0$ holatlari bir vaqtda faol bo'ladi.
-5. Ikkalasi ham har bir elementni bir marta o'qiydi va $O(n)$ vaqt oladi. Siklga $O(1)$ qo'shimcha xotira yetadi. Rekursiyada chuqurlik 200 000 ga yaqinlashadi va stek to'lishi mumkin. Shu cheklovda siklni tanlaymiz.
+1. 1. Beshta chaqiruv: 1000, 100, 10, 1, 0.
+2. `5 0 7`. `cout` oldin tursa, `7 0 5`.
+3. Son kichraymaydi: `digitSum(4)` yana `digitSum(4)` ni chaqiradi. `n / 10` uzatish kerak.
+4. Javob to'g'ri chiqadi, lekin chuqurlik $200\,000$ ga yetadi va stek to'lishi mumkin. Bu yerda sikl yaxshiroq.
+5. 7 ta yurish. Chuqurlik 4: $k=3,2,1,0$.
 
 </details>

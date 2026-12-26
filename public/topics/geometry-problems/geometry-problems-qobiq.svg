@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 275" width="480" height="275" font-family="ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17">
+  <style>
+    .fon { fill: #0e0e14; stroke: #262632; }
+    .tor { stroke: #1f1f2a; stroke-width: 1; }
+    .oq { stroke: #5b5b6b; stroke-width: 1.5; marker-end: url(#oq-uchi); }
+    .yuz { fill: #60a5fa; opacity: 0.14; }
+    .yuz.qizil { fill: #f87171; }
+    .tomon { stroke: #6b6b7c; stroke-width: 2; }
+    .vektor { stroke: #60a5fa; stroke-width: 3; marker-end: url(#v1); }
+    .vektor.ikkinchi { stroke: #a78bfa; marker-end: url(#v2); }
+    .vektor.erkin { marker-end: url(#v3); }
+    .vektor.ikkinchi.erkin { marker-end: url(#v4); }
+    .burilish { fill: none; stroke: #34d399; stroke-width: 2.5; }
+    .burilish.uch-bor { marker-end: url(#b1); }
+    .burilish.qizil { stroke: #f87171; }
+    .burilish.qizil.uch-bor { marker-end: url(#b2); }
+    .nuqta { fill: #ececf1; }
+    .yorliq { fill: #ececf1; font-weight: 700; }
+    .son { fill: #9a9aab; font-size: 15px; text-anchor: middle; }
+    .orta { text-anchor: middle; }
+    .yashil { fill: #34d399; } .qizil-y { fill: #f87171; } .kok { fill: #60a5fa; } .binafsha { fill: #a78bfa; }
+    .ab { stroke: #60a5fa; stroke-width: 4; stroke-linecap: round; }
+    .cd { stroke: #a78bfa; stroke-width: 4; stroke-linecap: round; }
+    .n1 { fill: #60a5fa; } .n2 { fill: #a78bfa; }
+    .nur { stroke: #fbbf24; stroke-width: 2.5; stroke-dasharray: 7 5; }
+    .kesik { fill: #fbbf24; }
+    .qobiq { fill: none; stroke: #34d399; stroke-width: 3.5; }
+    .chet { fill: #34d399; }
+  </style>
+  <defs>
+    <marker id="oq-uchi" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M0 1 L9 5 L0 9 z" fill="#5b5b6b"/></marker>
+    <marker id="v1" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="12" viewBox="0 0 20 12" refX="20" refY="6" orient="auto"><path d="M0 0 L14 6 L0 12 z" fill="#60a5fa"/></marker>
+    <marker id="v2" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="12" viewBox="0 0 20 12" refX="20" refY="6" orient="auto"><path d="M0 0 L14 6 L0 12 z" fill="#a78bfa"/></marker>
+    <marker id="v3" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" viewBox="0 0 14 12" refX="13" refY="6" orient="auto"><path d="M0 0 L14 6 L0 12 z" fill="#60a5fa"/></marker>
+    <marker id="v4" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" viewBox="0 0 14 12" refX="13" refY="6" orient="auto"><path d="M0 0 L14 6 L0 12 z" fill="#a78bfa"/></marker>
+    <marker id="b1" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto"><path d="M0 1 L10 6 L0 11 z" fill="#34d399"/></marker>
+    <marker id="b2" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto"><path d="M0 1 L10 6 L0 11 z" fill="#f87171"/></marker>
+  </defs>
+  <rect class="fon" x="0.5" y="0.5" width="479" height="274" rx="10"/>
+  <!-- ekran_x = 130 + 50x, ekran_y = 240 - 50y -->
+  <line class="tor" x1="130" y1="240" x2="130" y2="40"/>
+  <line class="tor" x1="180" y1="240" x2="180" y2="40"/>
+  <line class="tor" x1="230" y1="240" x2="230" y2="40"/>
+  <line class="tor" x1="280" y1="240" x2="280" y2="40"/>
+  <line class="tor" x1="330" y1="240" x2="330" y2="40"/>
+  <line class="tor" x1="130" y1="240" x2="330" y2="240"/>
+  <line class="tor" x1="130" y1="190" x2="330" y2="190"/>
+  <line class="tor" x1="130" y1="140" x2="330" y2="140"/>
+  <line class="tor" x1="130" y1="90" x2="330" y2="90"/>
+  <line class="tor" x1="130" y1="40" x2="330" y2="40"/>
+  <polygon class="qobiq" points="130,240 330,240 330,40 130,40"/>
+  <circle class="chet" cx="130" cy="240" r="6"/>
+  <circle class="nuqta" cx="230" cy="190" r="5"/>
+  <circle class="chet" cx="330" cy="240" r="6"/>
+  <circle class="nuqta" cx="280" cy="140" r="5"/>
+  <circle class="chet" cx="330" cy="40" r="6"/>
+  <circle class="nuqta" cx="180" cy="90" r="5"/>
+  <circle class="chet" cx="130" cy="40" r="6"/>
+  <circle class="nuqta" cx="230" cy="140" r="5"/>
+  <circle class="nuqta" cx="230" cy="240" r="5"/>
+</svg>

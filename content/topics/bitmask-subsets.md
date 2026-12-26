@@ -5,13 +5,15 @@ prerequisites: [complete-search, binary-numbers, bit-operations]
 
 ## Kirish
 
-1, 2, 3 qiymatli uchta kartochkadan yig'indisi 3 bo'ladiganlarini tanlaymiz. Birinchi va ikkinchi kartochkani yoki faqat uchinchisini olish mumkin. Har bir kartochka uchun "olindi yoki olinmadi" degan bitta belgi yetadi. Bu darsda siz shu belgilarni bitta butun sonning bitlarida saqlab, barcha tanlovlarni sikl orqali tekshirasiz.
+Do'konda uchta sovg'a bor: 1, 2 va 3 ming so'mlik. Cho'ntagingizda 3 ming so'm. Pulni qoldirmay sarflashning necha xil yo'li bor? Birinchi va ikkinchi sovg'ani yoki faqat uchinchisini olish mumkin: ikki xil.
+
+Har bir sovg'a uchun savol bitta: olamizmi yoki yo'q? Javob — bitta bit. Bu darsda butun tanlovni bitta sonda saqlab, hamma tanlovlarni oddiy `for` sikli bilan ko'rib chiqishni o'rganasiz.
 
 ## Muammo
 
-$n$ ta manfiy bo'lmagan butun son va $S$ maqsad yig'indi berilgan. Yig'indisi aynan $S$ bo'ladigan qism to'plamlar sonini toping. Har bir elementni ko'pi bilan bir marta tanlash mumkin, tanlash tartibi muhim emas.
+$n$ ta manfiy bo'lmagan butun son va $S$ berilgan. Yig'indisi aynan $S$ ga teng qism to'plamlar sonini toping. Har bir elementni ko'pi bilan bir marta olish mumkin, olish tartibi muhim emas.
 
-Elementlar **indekslari bo'yicha farqlanadi**. Masalan, $[2,2]$ massivida yig'indisi 2 bo'lgan ikkita tanlov bor: birinchi element yoki ikkinchi element. Bo'sh tanlov ham ruxsat etiladi va uning yig'indisi 0.
+Teng sonlar ham alohida elementlar: $[2,2]$ da yig'indisi 2 bo'lgan ikkita tanlov bor. Hech narsa olmaslik ham tanlov, uning yig'indisi 0.
 
 - **Kirish:** birinchi qatorda $n$ va $S$, ikkinchi qatorda $n$ ta son.
 - **Chiqish:** mos qism to'plamlar soni.
@@ -31,67 +33,83 @@ Chiqish:
 2
 ```
 
-"To'liq qidiruv" darsida har bir tanlovni alohida 0/1 massiv bilan yozganmiz. Uni qo'lda hisoblagich kabi o'zgartirib, barcha $2^n$ holatni olganmiz. Endi "Ikkilik sonlar" va "Bit amallari" darslaridagi bilimlar bilan shu hisoblagichni bitta sonda saqlaymiz. Tanlovlar soni kamaymaydi, ularni ifodalash va sanash qulaylashadi.
+Mos tanlovlar: $1+2$ va $3$.
+
+Eng sodda usul — har bir elementga bittadan sikl. `x0 = 1` bo'lsa, `a[0]` olinadi, 0 bo'lsa, olinmaydi:
+
+```cpp
+for (int x2 = 0; x2 <= 1; x2++)
+    for (int x1 = 0; x1 <= 1; x1++)
+        for (int x0 = 0; x0 <= 1; x0++)
+            if (x0 * a[0] + x1 * a[1] + x2 * a[2] == S) answer++;
+```
+
+$n=20$ da $2^{20}=1\,048\,576$ ta tanlov bor. Har birida 20 ta element ko'rilsa, taxminan $2{,}1\cdot10^7$ ta amal chiqadi. Bu 2 soniyaga sig'adi.
+
+Muammo vaqtda emas, yozuvda: 20 ta element uchun 20 ta ichma-ich sikl kerak. $n$ esa oldindan ma'lum emas. "To'liq qidiruv: permutatsiyalar va qism to'plamlar" darsida buni `chosen` massivi va qo'lda yozilgan hisoblagich hal qilgan. Unda ham ortiqcha ish bor: 0 va 1 larni o'zimiz ko'chirib yurdik. Kompyuter esa `mask++` da bitlarni o'zi ko'chiradi.
 
 ## G'oya
 
-### Element bilan bitni moslashtirish
+### Sikllar nimani sanayapti
 
-Elementlarni $a_0,a_1,a_2$ deb raqamlaymiz. 0-bit $a_0$ uchun, 1-bit $a_1$ uchun, 2-bit $a_2$ uchun javob beradi. Bit 1 bo'lsa, tegishli element tanlangan; 0 bo'lsa, tanlanmagan.
+Namunadagi uchta siklni qo'lda yurgizamiz. Eng ichki sikl — `x0`, shuning uchun u eng tez o'zgaradi. Har bir qatorda `x2`, `x1`, `x0` ni yonma-yon yozamiz:
 
-Masalan, $5=101_2$. Unda 0- va 2-bitlar 1, demak $a_0$ va $a_2$ tanlangan. Bizning massivda bu 1 va 3 qiymatlari; yig'indi 4.
+| № | Bitlar | Olindi | Yig'indi |
+|---|---|---|---|
+| 0 | `000` | — | $0$ |
+| 1 | `001` | $1$ | $1$ |
+| 2 | `010` | $2$ | $2$ |
+| 3 | `011` | $1,2$ | $3$ |
+| 4 | `100` | $3$ | $3$ |
+| 5 | `101` | $1,3$ | $4$ |
+| 6 | `110` | $2,3$ | $5$ |
+| 7 | `111` | $1,2,3$ | $6$ |
 
-Har bir biti bir elementning tanlanganini bildiradigan butun sonni **bitmask (bitmask)** deb ataymiz. Oldingi darsdagi bit niqobi endi butun qism to'plamni ifodalayapti.
+Yig'indisi 3 bo'lgan qatorlar — 3 va 4. Javob 2.
+
+Endi birinchi ikki ustunga qarang. 3 ning ikkilik yozuvi — `011`, 5 niki — `101`, 6 niki — `110`. "Bitlar" ustuni — qator raqamining o'zi, faqat ikkilikda.
+
+**0 dan $2^n-1$ gacha sonlar $n$ ta elementning hamma tanlovini beradi, har birini bir martadan.**
+
+Demak, ichma-ich sikllar kerak emas: bitta sikl shu sonlarni birma-bir oladi.
+
+### Bitmask
+
+Har bir biti bitta elementning olingan-olinmaganini bildiradigan son **bitmask (bitmask)** deyiladi. Qisqacha *maska* deymiz, kodda u — `mask`. $i$-bit $a_i$ elementga tegishli: 0-bit $a_0$ ga, 1-bit $a_1$ ga.
+
+Masalan, `mask = 5` ni o'qiymiz. $5=101_2$: 0-bit va 2-bit yoqilgan. Demak, $a_0=1$ va $a_2=3$ olingan, yig'indi 4. Maskaning o'zi 5 ekaniga qaramang: u yig'indi emas, tanlov raqami.
 
 > [!IMPORTANT]
-> Sonning bitlari o'ngdan 0 dan boshlanadi. `101` yozuvida o'ngdagi belgi $a_0$ ga, chapdagi belgi $a_2$ ga tegishli. Jadvalda ustunlar $a_2,a_1,a_0$ tartibida turadi.
+> Bitlar o'ngdan sanaladi, massiv esa chapdan yoziladi. `110` yozuvida o'ngdagi 0 — $a_0$ ga, chapdagi 1 — $a_2$ ga tegishli.
 
-### Barcha tanlovlarni qaysi sonlar beradi?
+$i$-bitni "Bit amallari" darsidagi ifoda bilan o'qiymiz: `(mask >> i) & 1`. Siljitish kerakli bitni eng o'ngga keltiradi, AND qolganlarini olib tashlaydi.
 
-Uchta element uchun 0 dan 7 gacha sonlar yetadi:
-
-| Son | Bitlar: $a_2,a_1,a_0$ | Tanlangan indekslar |
-|---|---|---|
-| 0 | `000` | Yo'q |
-| 1 | `001` | 0 |
-| 2 | `010` | 1 |
-| 3 | `011` | 0, 1 |
-| 4 | `100` | 2 |
-| 5 | `101` | 0, 2 |
-| 6 | `110` | 1, 2 |
-| 7 | `111` | 0, 1, 2 |
-
-Har bir element uchun ikkita imkoniyat bor. $n$ ta elementda $2^n$ ta tanlov hosil bo'ladi. $n$ ta bitning barcha ko'rinishlari esa aynan 0 dan $2^n-1$ gacha sonlar.
-
-**`mask` ni 0 dan $2^n-1$ gacha oshirish barcha qism to'plamlarni bir martadan ko'rib chiqadi.** `mask = 0` bo'sh tanlovni, `mask = 2^n-1` hamma elementlarni bildiradi.
-
-Bu yerda har bir bitning o'rni oldindan belgilangan. Shu sababli $a_0$ va $a_1$ ni tanlash ularni qanday tartibda olganimizdan qat'i nazar bitta maskka mos keladi. Permutatsiyalarni alohida sanash kerak emas.
-
-### Bitta tanlovning yig'indisi
-
-$\text{mask}=3=011_2$ bo'lsin. 0-bit 1 — $a_0=1$ ni qo'shamiz. 1-bit ham 1 — $a_1=2$ ni qo'shamiz. 2-bit 0 — $a_2=3$ ni olmaymiz. Yig'indi 3 bo'ldi.
-
-Bitni tekshirish uchun oldingi darsdagi `(mask >> i) & uint64_t{1}` ifodasini ishlatamiz. Siljitish $i$-bitni eng o'ngga olib keladi, AND esa boshqa bitlarni olib tashlaydi. Natija 0 yoki 1.
-
-1. `limit` ni $2^n$ ga tenglaymiz.
-2. Har bir `mask < limit` uchun yig'indini 0 dan boshlaymiz.
-3. Barcha $i=0,1,\dots,n-1$ bitlarni tekshiramiz va tanlangan elementlarni qo'shamiz.
-4. Yig'indi $S$ ga teng bo'lsa, javobni bittaga oshiramiz.
+1. `mask` ni 0 dan $2^n-1$ gacha oshiramiz.
+2. Har bir maskada yig'indini 0 dan boshlaymiz.
+3. $i=0,\dots,n-1$ bitlarni tekshiramiz. $i$-bit 1 bo'lsa, $a_i$ ni qo'shamiz.
+4. Yig'indi $S$ ga teng bo'lsa, javobni 1 ga oshiramiz.
 
 > [!NOTE]
-> To'xtang va o'ylang: $a=[2,2]$, $S=2$ bo'lsa, `01` va `10` ni bir xil tanlov deb hisoblash kerakmi?
+> To'xtang va o'ylang: jadvalga to'rtinchi element qo'shilsa, nechta qator bo'ladi? Yangi elementni olmagan tanlovlar qaysi qatorlarda turadi?
 
-Yo'q. `01` birinchi elementni, `10` ikkinchi elementni tanlaydi. Qiymatlar teng, lekin indekslar boshqa. Masala sharti bo'yicha ular ikkita yechim.
+<details>
+<summary>Javobni ko'rish</summary>
 
-### Nega sanash to'g'ri?
+16 ta qator: eski 8 ta tanlovning har birida yangi element olinmaydi yoki olinadi. Olinmagan tanlovlarda 3-bit 0, ular 0–7-qatorlarda. 8–15-qatorlarda esa yangi element olingan.
 
-Har qanday tanlov uchun olingan elementlarning bitlarini 1 qilsak, yagona mask hosil bo'ladi. Aksincha, maskning bitlari tanlangan indekslarni to'liq belgilaydi. Ikki xil mask kamida bitta bitda farq qiladi, demak kamida bitta element tanlovi ham farq qiladi.
+</details>
 
-Sikl barcha masklarni bir martadan oladi. Ichki sikl aynan 1 bitlarga mos elementlarni qo'shadi. Javob faqat yig'indi mos kelganda oshgani uchun kerakli tanlovlar qolib ketmaydi va takror sanalmaydi.
+Har bir yangi element qatorlar sonini ikki baravar oshiradi.
+
+### Nega bu to'g'ri?
+
+Tanlovni bilsak, bitlarini yozib, bitta maska hosil qilamiz. Maskani bilsak, bitlaridan bitta tanlovni o'qiymiz. Masalan, 1 va 3 ni olish — faqat `101`, `101` esa — faqat 1 va 3 ni olish. Demak, maskalar va tanlovlar juft-juft mos keladi.
+
+Sikl har bir maskani bir marta oladi. Shuning uchun hech bir tanlov qolib ketmaydi va ikki marta sanalmaydi.
 
 ## Amalga oshirish
 
-Mask uchun oldingi darsdagidek `uint64_t` ishlatamiz. Yig'indilar esa `long long` da saqlanadi.
+Jadvaldagi "№" ustuni — `mask`, "Yig'indi" — `sum`. Qatorlar soni $2^n$ — `limit`, shartdagi $S$ esa — `target`. `uint64_t` turi "Bit amallari" darsida kiritilgan.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -111,12 +129,10 @@ int main() {
     long long answer = 0;
 
     for (uint64_t mask = 0; mask < limit; mask++) {
-        // Har bir yangi tanlovning yig'indisi alohida hisoblanadi.
+        // Har bir tanlovning yig'indisi noldan hisoblanadi.
         long long sum = 0;
         for (int i = 0; i < n; i++) {
-            if (((mask >> i) & uint64_t{1}) != 0) {
-                sum += a[i];
-            }
+            if ((mask >> i) & 1) sum += a[i];
         }
         if (sum == target) answer++;
     }
@@ -126,61 +142,70 @@ int main() {
 }
 ```
 
-- `uint64_t{1} << n` $2^n$ ni beradi. Bu yerda $n\le20$, shuning uchun siljitish 64 bitli tur uchun ruxsat etilgan oraliqda.
-- `mask < limit`: `limit` ning o'zi qism to'plam emas, siklning yuqori chegarasi.
-- `sum` ko'pi bilan $20\cdot10^9=2\cdot10^{10}$ bo'ladi. Shu sababli uni `long long` da hisoblaymiz.
-- `answer` ko'pi bilan $2^{20}=1\,048\,576$. Barcha elementlar 0 va maqsad ham 0 bo'lsa, barcha masklar mos keladi.
+- `uint64_t{1} << n` — $2^n$. 1 ni $n$ xona chapga surdik.
+- `if` ichida 1 — rost, 0 — yolg'on. Shuning uchun `!= 0` yozish shart emas.
+- `mask < limit`: `limit` ning o'zi tanlov emas. $n=3$ da oxirgi maska 7, `limit` esa 8.
+- `answer` ko'pi bilan $2^{20}$ bo'ladi. Hamma son 0 va $S=0$ bo'lsa, shunday chiqadi.
+- Yig'indi $20\cdot10^9=2\cdot10^{10}$ gacha yetadi, `sum` va `target` uchun `long long` kerak.
 
 ## Misol
 
-$a=[1,2,3]$, $S=3$ uchun barcha tanlovlar:
+$a=[0,5,5]$, $S=5$. Bu yerda nol ham, teng elementlar ham bor. "Bitlar" ustuni $a_2,a_1,a_0$ tartibida.
 
-| `mask` | Ikkilik yozuv | Tanlangan qiymatlar | Yig'indi | Tekshiruvdan keyingi `answer` |
-|---|---|---|---|---|
-| 0 | `000` | Bo'sh | 0 | 0 |
-| 1 | `001` | 1 | 1 | 0 |
-| 2 | `010` | 2 | 2 | 0 |
-| 3 | `011` | 1, 2 | 3 | 1 |
-| 4 | `100` | 3 | 3 | 2 |
-| 5 | `101` | 1, 3 | 4 | 2 |
-| 6 | `110` | 2, 3 | 5 | 2 |
-| 7 | `111` | 1, 2, 3 | 6 | 2 |
+| `mask` | Bitlar | `sum` | `answer` |
+|---|---|---|---|
+| 0 | `000` | $0$ | $0$ |
+| 1 | `001` | $0$ | $0$ |
+| 2 | `010` | $5$ | $1$ |
+| 3 | `011` | $5$ | $2$ |
+| 4 | `100` | $5$ | $3$ |
+| 5 | `101` | $5$ | $4$ |
+| 6 | `110` | ? | ? |
+| 7 | `111` | ? | ? |
 
-Mos masklar 3 va 4. Birinchisi ikkita elementni, ikkinchisi bitta elementni bildiradi. Dastur 2 chiqaradi.
+2 va 4-maskalar turli 5 larni oladi, shuning uchun ikkalasi ham sanaldi. 2 va 3-maskalar esa faqat nol bilan farq qiladi. Nol yig'indini o'zgartirmaydi, lekin uni olish yoki olmaslik — baribir ikki xil tanlov.
 
-Mask soni elementlar yig'indisi emas. Masalan, `mask = 4` ning ma'nosi "2-bit yoqilgan"; yig'indi esa o'sha indeksdagi $a_2=3$ qiymatidan olinadi.
+Oxirgi ikki qatorni o'zingiz to'ldiring. Dastur nima chiqaradi?
+
+<details>
+<summary>Tekshirish</summary>
+
+| `mask` | Bitlar | `sum` | `answer` |
+|---|---|---|---|
+| 6 | `110` | $10$ | $4$ |
+| 7 | `111` | $10$ | $4$ |
+
+Ikkala maskada ham ikkita 5 olingan, yig'indi 10. Dastur 4 chiqaradi. Boshqacha sanasak ham shu: bitta 5 ni ikki xil, nolni ikki xil tanlash mumkin, $2\cdot2=4$.
+
+</details>
 
 ## Murakkablik
 
-Tashqi sikl $2^n$ marta, ichki sikl har safar $n$ marta ishlaydi. Vaqt **$O(n2^n)$**. Maskning bitta sonda saqlanishi barcha qism to'plamlarni tekshirish ishini yo'qotmaydi.
+Tashqi sikl $2^n$ marta, ichkisi har safar $n$ marta aylanadi. Vaqt **$O(n2^n)$**. Bitmask tanlovlar sonini kamaytirmaydi, faqat ularni sanashni osonlashtiradi. Xotira $O(n)$: maskalar saqlanmaydi, bittasi tekshirilib, keyingisiga o'tiladi.
 
-| $n$ | Masklar soni $2^n$ | Ichki sikl qadamlari $n2^n$ |
+| $n$ | Maskalar | Bit tekshiruvlari |
 |---|---|---|
-| 10 | 1 024 | 10 240 |
-| 20 | 1 048 576 | 20 971 520 |
-| 25 | 33 554 432 | 838 860 800 |
-| 30 | 1 073 741 824 | 32 212 254 720 |
+| $10$ | $1\,024$ | $10\,240$ |
+| $20$ | $1\,048\,576$ | $\approx2{,}1\cdot10^7$ |
+| $25$ | $\approx3{,}4\cdot10^7$ | $\approx8{,}4\cdot10^8$ |
+| $30$ | $\approx1{,}1\cdot10^9$ | $\approx3{,}2\cdot10^{10}$ |
 
-$n=20$ uchun yigirma bir millionga yaqin bit tekshiruvi bajariladi. $n=30$ da ish hajmi keskin oshadi. Jadval aniq ishlash vaqtini bermaydi: muhit, kompilyator va har bir tanlovdagi ish ham muhim.
-
-Massiv $O(n)$ xotira oladi. Mask, yig'indi va hisoblagich uchun qo'shimcha xotira $O(1)$. Barcha qism to'plamlarni alohida saqlamaganimiz uchun umumiy xotira $O(n)$.
-
-> [!IMPORTANT]
-> 64 bitli turga tanlovni sig'dirish va barcha tanlovlarni vaqtida tekshirish boshqa-boshqa masalalar. 60 elementning bitta maski sig'adi, lekin $2^{60}$ ta maskni birma-bir ko'rish amaliy emas.
+$n=20$ bemalol sig'adi, $n=30$ sig'maydi. 60 ta elementning tanlovi ham bitta `uint64_t` ga joylashadi, lekin $2^{60}$ ta maskani sanab chiqib bo'lmaydi.
 
 ## Variantlar
 
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. `mask`, `limit`, `a` va `n` asosiy dasturdagidek.
+
 ### Aynan $k$ ta elementni tanlash
 
-Maskdagi birlar soni tanlangan elementlar soniga teng. Masalan, $13=1101_2$ uchta elementni bildiradi. "Bit amallari" darsidagi `countOnes` funksiyasi bilan sonini tekshirish mumkin.
+"$n$ ta sondan aynan $k$ tasini oling, yig'indisi $S$ bo'lsin. Necha xil yo'l bor?"
 
-Yoki asosiy dasturdagi ichki siklda yig'indi bilan birga elementlar sonini ham sanaymiz:
+Olingan elementlar soni — maskadagi 1 lar soni. Ichki siklda uni ham sanaymiz:
 
 ```cpp
-long long sum = 0;
 int selected = 0;
 for (int i = 0; i < n; i++) {
-    if (((mask >> i) & uint64_t{1}) != 0) {
+    if ((mask >> i) & 1) {
         sum += a[i];
         selected++;
     }
@@ -188,68 +213,113 @@ for (int i = 0; i < n; i++) {
 if (selected == k && sum == target) answer++;
 ```
 
-Bu parcha asosiy dasturdagi bitta maskni tekshirish qismining o'rniga qo'yiladi; $k$ qo'shimcha kirish qiymati bo'ladi. Barcha masklar baribir ko'riladi, vaqt bahosi $O(n2^n)$ bo'lib qoladi.
+"Bit amallari" darsidagi `countOnes(mask)` ham shu sonni beradi.
 
 ### Ikki guruhga ajratish
 
-Mask birinchi guruhni bildirsa, olinmagan elementlar ikkinchi guruhga tushadi. Berilgan barcha elementlar ichida tanlanmaganlar **to'ldiruvchi qism to'plam (complement)** deyiladi.
+"Bolalarni ikki jamoaga ajrating, kuchlari farqi eng kichik bo'lsin."
 
-Masalan, uchta elementda `001` ning to'ldiruvchisi `110`. Kodda `full = limit - 1` deb olsak, `full ^ mask` faqat pastki $n$ bitni almashtiradi. `~mask` esa 64 bitning hammasini almashtiradi va bizda yo'q elementlarning bitlarini ham yoqadi.
+Maska birinchi jamoani bildiradi. Qolganlar ikkinchi jamoa — **to'ldiruvchi qism to'plam (complement)**. Uning maskasini ham XOR beradi:
 
-Guruhlar og'irligi farqini izlashda to'ldiruvchi maskni hisoblash shart emas: barcha qiymatlar yig'indisi $T$, tanlanganlar yig'indisi $S_1$ bo'lsa, qolganlar yig'indisi $T-S_1$. Farq $|S_1-(T-S_1)|$ bo'ladi.
+```cpp
+uint64_t full = limit - 1;        // n ta bitning hammasi 1
+uint64_t other = full ^ mask;     // olinganlar o'chadi, qolganlar yonadi
+```
 
-Eng kichik farqni topishda guruhlar o'rnini almashtirib qayta ko'rish natijani buzmaydi. Ammo nomlanmagan ikki guruhga bo'lish usullarini sanashda bunday juft holatlar takror hisoblanishini alohida hal qilish kerak.
+$n=3$ da `001` ning to'ldiruvchisi `110`. Bu yerda `~mask` to'g'ri kelmaydi: u 64 ta bitning hammasini almashtiradi, yo'q elementlarni ham "oladi".
+
+Yig'indini esa ikki marta hisoblash shart emas: ikkinchi jamoa kuchi — umumiy yig'indidan `sum` ni ayirgani.
+
+### Eng kam kalit
+
+"$n\le15$ ta kalit bor, har biri ayrim qulflarni ochadi, qulflar 60 tagacha. Hamma qulfni ochish uchun eng kami bilan nechta kalit kerak?"
+
+Bu yerda kalitlarni sanash — yechimning bir qadami. Har bir kalit ochadigan qulflarni ham maskada saqlaymiz: `locks[i]`. Tanlangan kalitlarning qulflari OR bilan birlashadi:
+
+```cpp
+uint64_t opened = 0;
+for (int i = 0; i < n; i++) {
+    if ((mask >> i) & 1) opened |= locks[i];
+}
+if (opened == allLocks) best = min(best, countOnes(mask));
+```
+
+`allLocks` — hamma qulfning biti yoqilgan son, `best` boshida $n+1$.
+
+### Maskaning o'z qism maskalari
+
+"Ayrim sovg'alar allaqachon tanlangan: `mask`. Faqat ularning ichidan olinadigan hamma tanlovlarni ko'ring."
+
+Hamma maskalarni sanab, keraksizini tashlash shart emas. `sub - 1` keyingi kichik songa o'tadi, `& mask` esa ortiqcha bitlarni o'chiradi:
+
+```cpp
+for (uint64_t sub = mask; sub > 0; sub = (sub - 1) & mask) {
+    // sub — mask ning bo'sh bo'lmagan qism maskasi
+}
+```
+
+`mask = 5`, ya'ni `101` da `sub` ketma-ket `101`, `100`, `001` bo'ladi. Bo'sh tanlov, ya'ni 0 bu siklga kirmaydi. U kerak bo'lsa, alohida ko'riladi.
 
 ## Ko'p uchraydigan xatolar
 
-### Bitta ortiqcha maskni tekshirish
+### Bitta ortiqcha maska
 
-`mask <= limit` yozilsa, $2^n$ ham kiradi. Uning faqat $n$-biti yoqilgan, ichki sikl esa 0–$n-1$ bitlarni tekshiradi. Natijada ortiqcha holat yig'indisi 0 bo'lib, $S=0$ da noto'g'ri qo'shimcha javob beradi. To'g'ri chegara — `mask < limit`.
+`mask <= limit` yozilsa, $2^n$ ham tekshiriladi. Uning pastki $n$ ta biti 0, shuning uchun bo'sh tanlov ikki marta sanaladi. Qarshi misol: $a=[1]$, $S=0$ — 1 o'rniga 2 chiqadi. Tuzatish: `mask < limit`.
 
-### Bo'sh tanlovni tasodifan chiqarib tashlash
+### Yig'indini nollamaslik
 
-Bizning masalada `mask = 0` ham ruxsat etilgan. $S=0$ bo'lsa, uni sanash kerak. Agar boshqa masalada faqat bo'sh bo'lmagan tanlovlar so'ralsa, siklni 1 dan boshlash mumkin.
+> [!WARNING]
+> `long long sum = 0;` tashqi sikldan oldin yozilsa, oldingi tanlovlar yig'indisi yangisiga qo'shilib ketadi. Qarshi misol: namunada `sum` 0, 1, 3, 6, … bo'lib o'sadi va 2 o'rniga 1 chiqadi. Tuzatish: `sum` ni tashqi sikl ichida e'lon qiling.
 
-### Yig'indini eski maskdan olib qolish
+### Bo'sh tanlovni tashlab ketish
 
-`sum` ni tashqi sikldan oldin yaratib, har safar nollamaslik oldingi qism to'plam yig'indisini yangi hisobga aralashtiradi. Har bir mask mustaqil tanlov; yig'indini uning ichida 0 dan boshlang.
-
-### Yig'indi topilishi bilan butun qidiruvni to'xtatish
-
-Bitta mos mask topilishi qolganlari yo'q degani emas. Bizning testda `011` dan keyin `100` ham mos keladi. Masala barcha usullar sonini so'ragani uchun qidiruv davom etishi kerak.
-
-Nollar ham muhim: $[0,0]$, $S=0$ uchun bo'sh tanlov, har bir alohida element va ikkala element — jami 4 ta yechim. Teng yig'indilarni birlashtirib yubormang.
+Sikl `mask = 1` dan boshlansa, hech narsa olinmagan holat ko'rilmaydi. Qarshi misol: $a=[1]$, $S=0$ — 1 o'rniga 0 chiqadi. Sikl faqat shart "kamida bitta element" desa, 1 dan boshlanadi.
 
 ## Xulosa
 
-- $i$-bitni $a_i$ elementga bog'lang; ikkilik yozuvda 0-bit o'ngda turadi.
-- 0 dan $2^n-1$ gacha sonlar indekslar bo'yicha barcha qism to'plamlarni bir martadan ifodalaydi.
-- Har bir mask uchun shartni alohida tekshiring; maskning o'zi elementlar yig'indisi emas.
-- Bo'sh tanlov va teng qiymatli elementlar qanday hisoblanishini masala shartidan aniqlang.
-- Vaqtni masklar soni va bitta maskni tekshirish xarajati orqali baholang.
+- Tanlov — bitta son: $i$-bit $a_i$ olingan-olinmaganini bildiradi.
+- 0 dan $2^n-1$ gacha sonlar hamma tanlovni bir martadan beradi.
+- `(mask >> i) & 1` — $i$-element olinganmi.
+- Maska — tanlov raqami, elementlar yig'indisi emas.
+- Vaqt $O(n2^n)$: $n=20$ sig'adi, $n=30$ sig'maydi.
 
-**Qachon qo'llash mumkin?** Har bir element olinishi yoki olinmasligi kerak bo'lsa va jami tanlovlarni tekshirish cheklovlarga mos kelsa. Kichik $n$ bitmaskni ko'rib chiqishga sabab, lekin yetarlilikni $n2^n$ kabi hisob bilan tekshiramiz.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| har bir element "olinadi yoki olinmaydi", $n\le20$ | hamma maskalarni sanash |
+| "aynan $k$ tasini tanlang" | maskadagi 1 lar soni $k$ ga teng bo'lsin |
+| "ikki guruhga ajrating" | maska va uning to'ldiruvchisi |
+| "eng kam nechta … hammasini qoplaydi" | har bir tanlovning natijasini OR bilan yig'ing |
+| "tanlanganlarning ichidan yana tanlang" | `sub = (sub - 1) & mask` sikli |
+| elementlar soni qancha bo'lsa, shuncha ichma-ich sikl kerak | bitta `mask` sikli |
+
+**Ishlamaydi:** $n$ katta bo'lsa. $n=40$ da $2^{40}\approx10^{12}$ ta maska bor. Bunday masalalarda tanlovlarni birma-bir ko'rib bo'lmaydi, kursning keyingi qismlaridagi usullar kerak, masalan dinamik dasturlash.
+
+**Adashtirmang:** elementlar *tartibi* muhim bo'lsa, maska yetmaydi. U nima olinganini biladi, qaysi tartibda olinganini bilmaydi. Unda permutatsiyalar kerak. Tanlovning boshida ko'p shoxni kesish mumkin bo'lsa, "Backtracking" darsidagi usul tezroq ishlaydi.
+
+Keyingi darsda sonlarni sanashga o'tamiz: massivda qaysi qiymat necha marta uchrashini bitta yurishda bilib olamiz.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
-| Bitmask | Bitmask | Har bir biti tegishli element tanlanganini bildiradigan butun son. |
-| To'ldiruvchi qism to'plam | Complement | Berilgan elementlar ichidan joriy tanlovga kirmaganlari. |
+| Bitmask | Bitmask | Har bir biti bitta element olingan-olinmaganini bildiradigan son; qisqacha maska. |
+| To'ldiruvchi qism to'plam | Complement | Tanlovga kirmagan hamma elementlar. |
 
 ### O'zingizni tekshiring
 
-1. $n=5$, `mask = 13` bo'lsa, qaysi indekslar tanlangan?
-2. $a=[2,2,2]$, $S=4$ bo'lsa, nechta mos mask bor?
-3. $a=[0,0,0]$, $S=0$ bo'lsa, javob qancha?
-4. $n=4$ va `mask = 5` bo'lsa, uning shu to'rtta element ichidagi to'ldiruvchisi qanday?
+1. Qo'lda hisoblang: $n=5$, `mask = 13`. Qaysi indekslar olingan? To'ldiruvchi maska nechaga teng?
+2. $a=[2,2,2]$, $S=4$ da javob qancha? $a=[0,0,0]$, $S=0$ da-chi?
+3. Xato qayerda? Dastur `if (mask & i)` sharti bilan $i$-elementni tekshiradi.
+4. Bu yerda shu usul ishlaydimi? 18 ta masaladan bir nechtasi tanlanadi. Umumiy ball $L$ dan $R$ gacha, eng oson va eng qiyini orasidagi farq kamida $X$ bo'lsin. Nechta tanlov bor?
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. $13=01101_2$: 0, 2 va 3 indekslar.
-2. Uchta: `011`, `101`, `110`. Har birida boshqa ikkita indeks tanlangan.
-3. $2^3=8$. Har bir tanlov yig'indisi 0, bo'sh tanlov ham hisoblanadi.
-4. `full = 15 = 1111` va `mask = 5 = 0101`. XOR natijasi `1010`, ya'ni 10; 1- va 3-indekslar tanlanadi.
+1. $13=01101_2$: 0, 2 va 3-indekslar. To'ldiruvchi $10010_2=18$.
+2. 3 ta: `011`, `101`, `110`. Ikkinchisida $2^3=8$: har qanday tanlovning yig'indisi 0.
+3. `mask & i` da $i$ ning o'zi niqob bo'lib qoladi. Masalan, $i=0$ da natija doim 0, ya'ni $a_0$ hech qachon olinmaydi. To'g'risi: `(mask >> i) & 1`.
+4. Ha. $2^{18}=262\,144$ ta maska bor. Har birida yig'indi, eng kichik va eng katta qiymatni hisoblab, shartni tekshiramiz.
 
 </details>

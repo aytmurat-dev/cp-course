@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 278" width="480" height="278" font-family="ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17">
+  <style>
+    .fon { fill: #0e0e14; stroke: #262632; }
+    .tor { stroke: #1f1f2a; stroke-width: 1; }
+    .oq { stroke: #6b6b7c; stroke-width: 2; }
+    .son { fill: #9a9aab; font-size: 15px; text-anchor: middle; }
+    .olindi rect { fill: #0f2a22; stroke: #34d399; stroke-width: 3; }
+    .tashlandi rect { fill: #0e0e14; stroke: #f87171; stroke-width: 2; stroke-dasharray: 5 4; }
+    .nom { fill: #ececf1; font-size: 15px; font-weight: 700; text-anchor: middle; }
+  </style>
+  <rect class="fon" x="0.5" y="0.5" width="479" height="277" rx="10"/>
+  <!-- Vaqt o'qi: ekran_x = 44 + 35 (t - 1). Tadbirlar tugash vaqti bo'yicha yuqoridan pastga. -->
+  <g class="tor">
+    <line x1="44" y1="14" x2="44" y2="238"/>
+    <line x1="79" y1="14" x2="79" y2="238"/>
+    <line x1="114" y1="14" x2="114" y2="238"/>
+    <line x1="149" y1="14" x2="149" y2="238"/>
+    <line x1="184" y1="14" x2="184" y2="238"/>
+    <line x1="219" y1="14" x2="219" y2="238"/>
+    <line x1="254" y1="14" x2="254" y2="238"/>
+    <line x1="289" y1="14" x2="289" y2="238"/>
+    <line x1="324" y1="14" x2="324" y2="238"/>
+    <line x1="359" y1="14" x2="359" y2="238"/>
+    <line x1="394" y1="14" x2="394" y2="238"/>
+    <line x1="429" y1="14" x2="429" y2="238"/>
+  </g>
+  <g class="olindi"><rect x="81" y="16" width="66" height="25" rx="5"/><text class="nom" x="114.0" y="28.5" dy=".35em">2–4</text></g>
+  <g class="tashlandi"><rect x="116" y="47" width="101" height="25" rx="5"/><text class="nom" x="166.5" y="59.5" dy=".35em">3–6</text></g>
+  <g class="olindi"><rect x="151" y="78" width="101" height="25" rx="5"/><text class="nom" x="201.5" y="90.5" dy=".35em">4–7</text></g>
+  <g class="olindi"><rect x="256" y="109" width="66" height="25" rx="5"/><text class="nom" x="289.0" y="121.5" dy=".35em">7–9</text></g>
+  <g class="tashlandi"><rect x="46" y="140" width="311" height="25" rx="5"/><text class="nom" x="201.5" y="152.5" dy=".35em">1–10</text></g>
+  <g class="tashlandi"><rect x="291" y="171" width="101" height="25" rx="5"/><text class="nom" x="341.5" y="183.5" dy=".35em">8–11</text></g>
+  <g class="olindi"><rect x="361" y="202" width="66" height="25" rx="5"/><text class="nom" x="394.0" y="214.5" dy=".35em">10–12</text></g>
+  <line class="oq" x1="28" y1="238" x2="452" y2="238"/>
+  <g class="son"><text x="44" y="260">1</text><text x="79" y="260">2</text><text x="114" y="260">3</text><text x="149" y="260">4</text><text x="184" y="260">5</text><text x="219" y="260">6</text><text x="254" y="260">7</text><text x="289" y="260">8</text><text x="324" y="260">9</text><text x="359" y="260">10</text><text x="394" y="260">11</text><text x="429" y="260">12</text></g>
+</svg>

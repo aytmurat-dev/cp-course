@@ -1,18 +1,20 @@
 ---
-summary: "Javobni ikkining kamayuvchi darajalari bilan sakrab, bitma-bit qurish va chegarasi noma'lum bo'lganda qidirish."
+summary: "Javobni ikkining kamayuvchi darajalari bilan sakrab topish, chegarasi noma'lum qidiruv va ikkilik ko'tarilish jadvali."
 prerequisites: [binary-search, bit-operations]
 ---
 
 ## Kirish
 
-Pallali tarozida yukni tortish kerak, sizda esa 1, 2, 4, …, 512 grammlik bittadan tosh bor. Yuk butun grammda va 1000 grammdan og'ir emas. Eng katta toshdan boshlaysiz: 512 g ni qo'yasiz — palla yukdan og'ir keldi, olib qo'yasiz. 256 g ni qo'yasiz — palla og'ir kelmadi, qoldirasiz. Keyin 128, 64, 32 va hokazo. 10 ta tortishdan keyin pallada qolgan toshlar yukka aynan teng bo'ladi: 300 g yuk uchun bular $256+32+8+4$. Qolgan toshlar — yuk og'irligining ikkilik yozuvidagi birlar. Bu darsda shu usulni ikkilik qidiruvga qo'llashni, javobni bitma-bit qurishni va javob chegarasi noma'lum bo'lganda qidirishni o'rganasiz.
+Pallali tarozida yukni tortmoqchisiz. Sizda 1, 2, 4, 8 va hokazo grammlik bittadan tosh bor. Eng katta toshdan boshlaysiz. Palla yukdan og'ir kelsa, toshni olib qo'yasiz, aks holda qoldirasiz. Eng kichik toshgacha shunday qilsangiz, qolgan toshlar yukka aynan teng bo'ladi.
+
+Bu darsda massivdagi o'rinni shu usul bilan, `mid` siz topishni o'rganasiz. Keyin "$10^{18}$ qadamdan keyin qayerda bo'lamiz?" degan savolga ham javob berasiz.
 
 ## Muammo
 
-Do'konda $n$ ta tovar qatorda turibdi, $i$-sining narxi $a_i$. Xaridor chapdan boshlab tovarlarni ketma-ket sotib oladi va puli yetmaydigan birinchi tovarda to'xtaydi. $q$ ta xaridor bor, $j$-sining puli $S_j$. Har bir xaridor nechta tovar sotib olishini toping.
+Do'konda $n$ ta tovar qatorda turibdi, $i$-tovarning narxi $a_i$. Xaridor tovarlarni chapdan boshlab ketma-ket oladi va puli yetmagan birinchi tovarda to'xtaydi. $q$ ta xaridor bor, $j$-xaridorning puli $S_j$. Har bir xaridor nechta tovar oladi? Xaridorlar bir-biriga bog'liq emas: har biri uchun hamma tovar joyida.
 
 - **Kirish:** birinchi qatorda $n$ va $q$, ikkinchi qatorda $a_1,\dots,a_n$, uchinchi qatorda $S_1,\dots,S_q$.
-- **Chiqish:** har bir xaridor uchun alohida qatorda sotib olingan tovarlar soni.
+- **Chiqish:** har bir xaridorga alohida qatorda tovarlar soni.
 - **Cheklovlar:** $1\le n,q\le2\cdot10^5$, $1\le a_i\le10^9$, $0\le S_j\le10^{15}$.
 - Vaqt chegarasi: 1 soniya. Xotira chegarasi: 256 MB.
 
@@ -34,45 +36,93 @@ Chiqish:
 6
 ```
 
-10 so'mli xaridor $3+1+4+1=9$ so'mga 4 ta tovar oladi, beshinchisi (5 so'm) uchun 1 so'm qoladi. 23 so'mli xaridor $9+5+9=23$ — aynan 6 ta tovar oladi.
+10 so'mga to'rtta tovar olinadi: $3+1+4+1=9$. Beshinchisi 5 so'm turadi, 1 so'm qoldi. 23 so'm esa aynan oltita tovarga yetadi.
 
-Eng sodda usul — har bir xaridor uchun tovarlarni boshidan sanab chiqish: eng yomon holatda $nq=4\cdot10^{10}$ amal. "Prefiks yig'indi" darsidagi $p_k=a_1+\dots+a_k$ bilan javob — $p_t\le S$ bo'ladigan eng katta $t$. Narxlar musbat, demak $p$ o'sadi va "Ikkilik qidiruv asoslari" darsidagi `upper_bound` masalani $O(\log n)$ da yechadi. Bu darsda xuddi shu javobni boshqacha — bitlar bo'yicha sakrab topamiz. Usul ham $O(\log n)$, lekin `mid` siz yoziladi va keyinchalik ancha kuchli usullarga asos bo'ladi.
+Eng sodda usul — har bir xaridor bilan qator bo'ylab yurish:
+
+```cpp
+int cnt = 0;
+while (cnt < n && a[cnt + 1] <= s) {
+    s -= a[cnt + 1];
+    cnt++;
+}
+```
+
+Boy xaridorlar hamma tovarni oladi. Unda jami $nq=200\,000\cdot200\,000=4\cdot10^{10}$ ta qadam bo'ladi, bu 1 soniyaga sig'maydi.
+
+Vaqt qayerga ketyapti? Har bir xaridor bittadan qadam tashlaydi. 23 so'mli xaridor birinchi to'rt tovarga puli yetishini bir qarashda bilsa, ularni bittalab sanamas edi.
 
 ## G'oya
 
-### Javobni tosh-tosh yig'amiz
+### Katta qadamdan boshlaymiz
 
-Javob $t$ — 0 dan $n$ gacha butun son. Uni tarozidagi yuk deb tasavvur qiling, ikkining darajalarini esa toshlar deb. Hozir qo'yilgan toshlar yig'indisini `pos` deymiz. Navbatdagi $2^k$ toshni qo'shib ko'ramiz: $p_{pos+2^k}\le S$ bo'lsa, ya'ni shuncha tovarga pul yetsa, tosh qoladi va `pos` ga $2^k$ qo'shiladi. Yetmasa, tosh olib qo'yiladi. Toshlarni eng kattasidan boshlab kichigiga qarab sinaymiz.
-
-$n\le2\cdot10^5$ uchun $2^{17}$ dan $2^0$ gacha toshlar yetadi: ularning yig'indisi $2^{18}-1=262\,143\ge n$, demak istalgan javobni shu toshlardan yig'ish mumkin. Shablon:
+Birinchi $k$ ta tovarning jami narxini "Prefiks yig'indi" darsidagidek oldindan hisoblaymiz:
 
 ```text
-pos = 0
-k = LOG, LOG-1, ..., 0 uchun:
-    agar pos + 2^k <= n va P(pos + 2^k) "ha" bo'lsa: pos = pos + 2^k
+k      0  1  2  3  4  5  6  7  8
+p[k]   0  3  4  8  9 14 23 25 31
 ```
 
-Bu yerda $P(i)$ — "$p_i\le S$ mi?" predikati. U monoton: avval "ha", keyin "yo'q", $P(0)$ esa doim "ha" ($p_0=0\le S$). Usul **ikkining darajalari bo'yicha qidiruv (binary search by powers of two)** yoki **sakrashlar bilan ikkilik qidiruv (binary jumping)** deyiladi.
+Endi istalgan sondagi tovarning narxi bir qarashda ma'lum. 23 so'mli xaridorni olamiz. U hozir 0-o'rinda turibdi va 8, 4, 2, 1 uzunlikdagi sakrashlarni sinaydi. Uzunroqlari kerak emas: tovar atigi 8 ta.
+
+| Sakrash | Qayerga | Narx | Yetadimi |
+|---|---|---|---|
+| $8$ | $0+8=8$ | $31$ | yo'q |
+| $4$ | $0+4=4$ | $9$ | ha |
+| $2$ | $4+2=6$ | $23$ | ha |
+| $1$ | $6+1=7$ | $25$ | yo'q |
+
+1. 8 ta tovar 31 so'm. Pul yetmaydi, joyida qoladi.
+2. 4 ta tovar 9 so'm. Yetadi: 4-o'ringa sakraydi.
+3. Yana 2 ta tovar qo'shilsa, jami 23 so'm. Aynan yetadi: 6-o'ringa sakraydi.
+4. Yana bittasi bilan 25 so'm. Yetmaydi.
+
+Javob — 6. Uni $4+2$ sakrashlardan yig'dik. Ikkilik yozuvda $6=110_2$: 4 va 2 olindi, 1 olinmadi.
+
+**Har bir uzunlik kattasidan kichigiga qarab bir marta sinaladi, olingan sakrashlar esa javobning ikkilik yozuvidagi birlardir.**
+
+### Ikkining darajalari bo'yicha qidiruv
+
+Bu usul **ikkining darajalari bo'yicha qidiruv (binary search by powers of two)** deyiladi. Turgan o'rnimiz — `pos`. Uni $2^k$ ga oldinga surish — **sakrash (jump)**.
+
+1. `pos = 0` dan boshlaymiz.
+2. `k` ni `LOG` dan 0 gacha kamaytiramiz.
+3. `next = pos + 2^k` massiv ichida bo'lsa va `p[next] <= S` bo'lsa, `pos = next`.
+4. Javob — `pos`.
+
+`LOG` ni shunday olamizki, hamma sakrashlar yig'indisi $n$ dan kam bo'lmasin. $n\le2\cdot10^5$ da `LOG = 17` yetadi: $1+2+4+\dots+2^{17}=2^{18}-1=262\,143$.
 
 > [!IMPORTANT]
-> `pos` doim chap guruhda turadi — u ikkilik qidiruvdagi `lo` ning vazifasini bajaradi. Chap guruh "ha" bo'lsa, javob `pos` ning o'zi (eng katta "ha"). Chap guruh "yo'q" bo'lsa, `pos` — oxirgi "yo'q", javob esa `pos + 1` (birinchi "ha").
-
-### Ikkilik yozuv bilan bog'liqlik
-
-Sakrashlar aynan javobning ikkilik yozuvidagi birlar o'rnida qabul qilinadi. Namunadagi $S=23$ uchun javob $6=110_2$: 8 lik sakrash rad etiladi ($p_8=31>23$), 4 lik va 2 lik qabul qilinadi, 1 lik rad etiladi. Qabul qilingan sakrashlar $4+2=6$ — bular $6$ ning 2- va 1-bitlari. Shunday qilib, qidiruv javobni yuqori bitdan pastki bitga qarab, bitma-bit quradi.
+> `pos` doim "ha" guruhida turadi, xuddi ikkilik qidiruvdagi `lo` kabi. Shuning uchun javob — oxirgi "ha". Birinchi "ha" kerak bo'lsa (avval "yo'q", keyin "ha"), "yo'q" bo'lganda sakraymiz va javob `pos + 1` bo'ladi.
 
 > [!NOTE]
-> To'xtang va o'ylang: sakrashlarni teskari tartibda — 1, 2, 4, … qilsak bo'ladimi?
+> To'xtang va o'ylang: sakrashlarni kichigidan boshlasak, ya'ni 1, 2, 4, 8 tartibida sinasak bo'ladimi? 4 so'mli xaridorda tekshiring.
 
-Bo'lmaydi. Javob $t=2$ bo'lsin. 1 lik sakrash qabul qilinadi ($P(1)$ "ha"), `pos` $=1$. Keyin $1+2=3$ va $1+4=5$ — ikkalasi ham "yo'q", natija 1. Kichik sakrash erta olinsa, uni keyin "qaytarib bo'lmaydi". Kattadan kichikka yurganda esa har bir bit bir marta va to'g'ri hal qilinadi.
+<details>
+<summary>Javobni ko'rish</summary>
+
+Bo'lmaydi. To'g'ri javob 2: $3+1=4$. Kichigidan boshlasak, avval 1 ga sakraymiz. Keyin $1+2=3$ ta tovar 8 so'm, $1+4=5$ ta tovar 14 so'm — yetmaydi. Natija 1 bo'lib qoladi: erta olingan kichik sakrashni qaytarib bo'lmaydi.
+
+</details>
 
 ### Nega bu to'g'ri?
 
-Quyidagi o'zgarmas shartni ko'rsatamiz: $2^k$ lik sakrash sinalgandan keyin $pos\le t$ va $t-pos<2^k$. Boshida $pos=0$ va $t\le n<2^{LOG+1}$, ya'ni o'zgarmas shart birinchi sakrashdan oldin ham bajariladi.
+Narxlar musbat, demak `p` o'sadi: avval "yetadi", keyin "yetmaydi". Bu — monoton predikat.
 
-$2^k$ lik sakrashdan oldin $t-pos<2^{k+1}$. Ikki hol bor. Agar $t-pos\ge2^k$ bo'lsa, $pos+2^k\le t\le n$ va monotonlik tufayli $P(pos+2^k)$ "ha" — sakraymiz, qolgan masofa $t-pos-2^k<2^{k+1}-2^k=2^k$. Agar $t-pos<2^k$ bo'lsa, $pos+2^k>t$ va $P$ "yo'q" (yoki indeks $n$ dan oshadi) — sakramaymiz, masofa baribir $2^k$ dan kichik. Oxirgi, $k=0$ qadamdan keyin $0\le t-pos<1$, ya'ni $pos=t$.
+Uzunligi $2^k$ bo'lgan sakrash sinalgandan keyin javobgacha $2^k$ dan kam qadam qoladi. Namunada: 8 dan keyin 6 qadam qoldi, 4 dan keyin 2 qadam, 2 dan keyin 0. Oxirgi, 1 uzunlikdagi sakrashdan keyin 1 dan kam, ya'ni 0 qadam qoladi.
+
+<details>
+<summary>To'liq isbot</summary>
+
+$t$ — javob. Boshida $t-pos=t\le n<2^{LOG+1}$. $2^k$ ni sinashdan oldin $t-pos<2^{k+1}$ bo'lsin.
+
+$t-pos\ge2^k$ bo'lsa, $pos+2^k\le t$, predikat "ha" va sakraymiz. Qolgan masofa $2^{k+1}-2^k=2^k$ dan kichik. $t-pos<2^k$ bo'lsa, $pos+2^k>t$, sakramaymiz va masofa $2^k$ dan kichikligicha qoladi. $k=0$ dan keyin $0\le t-pos<1$, demak $pos=t$.
+
+</details>
 
 ## Amalga oshirish
+
+Jadvaldagi "Qayerga" ustuni kodda — `next`. "Bit amallari" darsidan eslang: `1 << k` — bu $2^k$.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -84,7 +134,7 @@ int main() {
 
     int n, q;
     cin >> n >> q;
-    vector<long long> p(n + 1, 0);  // p[i] — birinchi i ta tovar narxlari yig'indisi
+    vector<long long> p(n + 1, 0);  // p[i] — birinchi i ta tovarning jami narxi
     for (int i = 1; i <= n; i++) {
         long long a;
         cin >> a;
@@ -106,68 +156,63 @@ int main() {
 }
 ```
 
-- Prefikslar 1-indeksli, $p_0=0$: `pos = 0` ("hech narsa sotib olinmagan") doim "ha".
-- `long long`: $p_n$ $2\cdot10^5\cdot10^9=2\cdot10^{14}$ gacha yetadi, $S$ esa $10^{15}$ gacha — ikkalasi ham `int` ga sig'maydi.
-- `next <= n` tekshiruvi `p[next]` dan oldin turadi: aks holda massiv chegarasidan chiqib ketamiz. `&&` ikkinchi shartni birinchisi rost bo'lgandagina hisoblaydi.
-- $k\le17$ bo'lgani uchun `1 << k` `int` da xavfsiz. $n$ oldindan ma'lum bo'lmasa, `LOG = __lg(n)` (GCC funksiyasi, $n$ ning eng yuqori yoqilgan biti raqami) olish mumkin: $2^{LOG+1}-1\ge n$.
+- `next <= n` sharti `p[next]` dan oldin turadi. U yolg'on bo'lsa, `&&` ikkinchi shartni hisoblamaydi.
+- `long long` kerak: jami narx $2\cdot10^{14}$ gacha, pul esa $10^{15}$ gacha.
+- `LOG` ni kattaroq olish zarar qilmaydi: ortiqcha sakrashlar massivdan chiqadi va rad etiladi.
 
 ## Misol
 
-$p=[0,3,4,8,9,14,23,25,31]$. $k\ge4$ da `next` $\ge16>8$, shuning uchun bu qadamlar hech narsa qilmaydi. $S=23$ uchun qolgan qadamlar:
+Beshta tovar: $a=[5,1,1,4,2]$, demak $p=[0,5,6,7,11,13]$. $k\ge3$ da sakrash massivdan chiqadi, shuning uchun $k=2$ dan boshlaymiz. Avval $S=7$:
 
-| $k$ | $2^k$ | `next` | $p_{\text{next}}$ | $p_{\text{next}}\le23$? | `pos` |
-|---|---|---|---|---|---|
-| 3 | 8 | 8 | 31 | yo'q | 0 |
-| 2 | 4 | 4 | 9 | ha | 4 |
-| 1 | 2 | 6 | 23 | ha | 6 |
-| 0 | 1 | 7 | 25 | yo'q | 6 |
+| $k$ | $\mathtt{next}$ | $\mathtt{p[next]}$ | $\mathtt{pos}$ | Harakat |
+|---|---|---|---|---|
+| 2 | $4$ | $11$ | $0$ | qimmat |
+| 1 | $2$ | $6$ | $2$ | sakraymiz |
+| 0 | $3$ | $7$ | $3$ | sakraymiz |
 
-Javob $6=110_2$. $S=10$ uchun:
+Javob $3=2+1$. Endi $S=12$:
 
-| $k$ | $2^k$ | `next` | $p_{\text{next}}$ | $p_{\text{next}}\le10$? | `pos` |
-|---|---|---|---|---|---|
-| 3 | 8 | 8 | 31 | yo'q | 0 |
-| 2 | 4 | 4 | 9 | ha | 4 |
-| 1 | 2 | 6 | 23 | yo'q | 4 |
-| 0 | 1 | 5 | 14 | yo'q | 4 |
+| $k$ | $\mathtt{next}$ | $\mathtt{p[next]}$ | $\mathtt{pos}$ | Harakat |
+|---|---|---|---|---|
+| 2 | $4$ | $11$ | $4$ | sakraymiz |
+| 1 | ? | ? | ? | ? |
+| 0 | ? | ? | ? | ? |
 
-Javob $4=100_2$. $S=100$ da birinchi sakrashning o'zi qabul qilinadi ($p_8=31\le100$) va `pos` $=8=1000_2$, $S=0$ da birorta sakrash qabul qilinmaydi. Har bir so'rovda aynan 18 ta qadam bajariladi, qadamlar soni javobga bog'liq emas.
+Oxirgi ikki qatorni o'zingiz to'ldiring. Ulardan birida `p[next]` ni o'qib bo'lmaydi. $S=4$ bo'lsa-chi, javob nechta?
+
+<details>
+<summary>Tekshirish</summary>
+
+$k=1$: `next = 6`, bu $n=5$ dan katta. `p[6]` o'qilmaydi, `pos = 4` qoladi.
+
+$k=0$: `next = 5`, `p[5] = 13` qimmat, `pos = 4`. Javob 4.
+
+$S=4$ da birinchi tovarning o'zi 5 so'm turadi. Birorta sakrash olinmaydi, javob 0.
+
+</details>
 
 ## Murakkablik
 
-Prefikslar $O(n)$, har bir so'rov $LOG+1=18$ ta qadam, ya'ni $O(\log n)$. Umumiy vaqt **$O(n+q\log n)$**, xotira **$O(n)$**.
+`p` ni tuzish $O(n)$. Har bir xaridor 18 ta sakrashni sinaydi, chunki $n$ ga yetish uchun shuncha daraja kerak, ya'ni $O(\log n)$. Umumiy vaqt **$O(n+q\log n)$**, xotira $O(n)$.
 
-Bizning chegaralarda $2\cdot10^5\cdot18=3{,}6\cdot10^6$ ta taqqoslash. Bu oddiy ikkilik qidiruv bilan bir xil: u ham $\lceil\log_2(n+1)\rceil=18$ qadam qiladi. Xotira: $2\cdot10^5+1$ ta `long long`, taxminan 1,6 MB.
+Eng katta cheklovda bu $18\cdot2\cdot10^5=3{,}6\cdot10^6$ ta tekshiruv, sodda usulda esa $4\cdot10^{10}$ ta qadam edi. "Ikkilik qidiruv asoslari" darsidagi `lo`/`hi` shabloni ham shuncha tekshiruv qiladi. Sakrashlarning asosiy foydasi oxirgi variantda ko'rinadi.
 
 ## Variantlar
 
-Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Kirish ma'lumotlari o'qilgan deb hisoblaymiz.
-
-### Eng kichik javob: oxirgi "yo'q" va $+1$
-
-"Javob bo'yicha ikkilik qidiruv" darsidagi printerlar masalasini sakrashlar bilan yechamiz. U yerda `check(T)` — "$T$ soniyada kamida $m$ ta sahifa chiqadimi?" — "yo'q…ha" ko'rinishida va eng kichik "ha" kerak. Endi chap guruh "yo'q", shuning uchun `pos` oxirgi "yo'q"ni yig'adi:
-
-```cpp
-long long pos = 0;  // check(pos) = "yo'q": 0 soniyada birorta sahifa chiqmaydi
-for (int b = 60; b >= 0; b--) {
-    long long next = pos + (1LL << b);
-    if (!check(next, k, m)) pos = next;  // next ham "yo'q" — sakraymiz
-}
-// javob — pos + 1 (birinchi "ha")
-```
-
-Javob $10^{18}$ dan oshmaydi, $2^0+\dots+2^{60}=2^{61}-1\approx2{,}3\cdot10^{18}$ esa undan katta, `long long` ga ham sig'adi. Massiv yo'q, shuning uchun chegara tekshiruvi ham kerak emas: `check` istalgan $T$ uchun ishlaydi. $k=[2,3,7]$, $m=10$ uchun 8, 2, 1 lik sakrashlar qabul qilinadi: $pos=11=1011_2$, javob 12. Vaqt $O(61\cdot n)$.
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Kirish o'qilgan deb hisoblaymiz.
 
 ### Chegarasi noma'lum: eksponensial qidiruv
 
-Ba'zan `hi` ni oldindan baholash qiyin yoki javob odatda chegaradan ancha kichik bo'ladi. Unda **eksponensial qidiruv (exponential search, galloping)** qilinadi: $1,2,4,8,\dots$ ni tekshirib, birinchi "ha" bo'lgan ikkining darajasini topamiz, keyin oddiy ikkilik qidiruv qilamiz. Masalan, $1+2+\dots+x=\frac{x(x+1)}{2}\ge S$ bo'ladigan eng kichik $x$ ($1\le S\le10^{18}$):
+"$1+2+\dots+x$ yig'indisi birinchi marta qaysi $x$ da $S$ ga yetadi? $1\le S\le10^{18}$."
+
+`hi` ni qanday tanlashni bilmasak, uni ham ikkining darajalari bilan topamiz. 1, 2, 4, 8 va hokazo sonlarni birinchi "ha" gacha sinaymiz. Keyin odatdagi ikkilik qidiruv qilamiz. Bu — **eksponensial qidiruv (exponential search)**.
 
 ```cpp
 bool enough(long long x, long long S) { return x * (x + 1) / 2 >= S; }
 
 long long hi = 1;
-while (!enough(hi, S)) hi *= 2;  // birinchi "ha" bo'lgan ikkining darajasi
-long long lo = hi / 2;           // "yo'q": oldingi daraja (hi = 1 bo'lsa 0)
+while (!enough(hi, S)) hi *= 2;
+long long lo = hi / 2;  // "yo'q": oldingi daraja yoki 0
 while (hi - lo > 1) {
     long long mid = lo + (hi - lo) / 2;
     if (enough(mid, S)) hi = mid;
@@ -176,77 +221,112 @@ while (hi - lo > 1) {
 // javob — hi
 ```
 
-$S=20$ uchun 1, 2, 4 "yo'q", 8 "ha"; keyin $[4,8]$ da 6 va 5 tekshiriladi — javob 6, jami 6 ta tekshiruv. Umuman, tekshiruvlar soni taxminan $2\log_2 t$, bu yerda $t$ — javob: u kichik bo'lsa, qidiruv ham qisqa. $S=10^{18}$ da javob $1\,414\,213\,562<2^{31}$, `hi` $2^{31}$ dan oshmaydi va $x(x+1)\approx4{,}6\cdot10^{18}$ `long long` ga sig'adi. Saralangan massivda javob boshiga yaqin bo'lganda ham shu usul $O(\log n)$ o'rniga $O(\log t)$ qadam qiladi.
+$S=20$ da 1, 2, 4 yetmaydi, 8 yetadi. Keyin 4 va 8 orasida 6 topiladi. Javob kichik bo'lsa, qidiruv ham qisqa.
 
-### Bitma-bit butun kvadrat ildiz
+### Ikkilik ko'tarilish: $K$ qadamdan keyin qayerdamiz?
 
-"Haqiqiy sonlarda ikkilik qidiruv" darsida `(long long)sqrt(n)` $n=10^{18}-1$ da xato berishini ko'rgandik. $\lfloor\sqrt n\rfloor$ ni bitma-bit quramiz:
+"$n$ ta xona bor. Har birida bitta eshik: $v$-xonadan `nxt[v]`-xonaga olib boradi. $a$-xonadan boshlab $K$ ta eshikdan o'tsak, qayerga kelamiz? $n\le2\cdot10^5$, $K\le10^{18}$, so'rovlar ko'p."
+
+Bittalab yurib bo'lmaydi. Lekin 1 qadamlik manzillardan 2 qadamlik, ulardan 4 qadamlik manzillarni topish mumkin. `up[k][v]` — $v$ dan $2^k$ qadam keyingi xona. $2^k$ qadam — ketma-ket ikkita $2^{k-1}$ qadam:
+
+$$
+\mathtt{up[k][v]}=\mathtt{up[k-1][up[k-1][v]]}
+$$
+
+Masalan, `nxt` $=[3,5,4,2,4]$ (xonalar 1 dan):
+
+| Xona | $1$ | $2$ | $3$ | $4$ | $5$ |
+|---|---|---|---|---|---|
+| 1 qadam | $3$ | $5$ | $4$ | $2$ | $4$ |
+| 2 qadam | $4$ | $4$ | $2$ | $5$ | $2$ |
+| 4 qadam | $5$ | $5$ | $4$ | $2$ | $4$ |
+
+1-xonadan 2 qadam: $1\to3\to4$. 6 qadam esa $6=2+4$: 2 qadamda 4-xona, undan 4 qadamda 2-xona. Javob 2.
+
+Jadval — "Prefiks yig'indi" darsidagi `vector<vector<int>>`:
 
 ```cpp
-long long r = 0;  // r * r <= n doim bajariladi
-for (int b = 29; b >= 0; b--) {
-    long long c = r + (1LL << b);
-    if (c * c <= n) r = c;
-}
-// r = floor(sqrt(n)), 0 <= n <= 10^18
+const int LOG = 60;  // 2^60 > 10^18: k = 0..59 yetadi
+vector<vector<int>> up(LOG, vector<int>(n + 1));
+up[0] = nxt;
+for (int k = 1; k < LOG; k++)
+    for (int v = 1; v <= n; v++)
+        up[k][v] = up[k - 1][up[k - 1][v]];
+
+// Har bir so'rov: a-xonadan K qadam
+int v = a;
+for (int k = 0; k < LOG; k++)
+    if ((K >> k) & 1) v = up[k][v];  // K da 2^k bor
 ```
 
-$\sqrt{10^{18}}=10^9<2^{30}$, shuning uchun 29-bitdan boshlash yetadi. $c<2^{30}$ bo'lgani uchun $c^2<2^{60}\approx1{,}15\cdot10^{18}$ — to'lib ketish yo'q. $n=10^{18}-1$ uchun $r=999\,999\,999$, $n=99$ uchun $r=9$.
-
-Bir nuqtadan $2^k$ qadam oldinga sakrash g'oyasi **ikkilik ko'tarilish (binary lifting)** va Fenwick daraxtida pastga tushish kabi ilg'or usullarning asosi. U yerda ixtiyoriy `mid` dagi qiymatni hisoblab bo'lmaydi, lekin `pos` dan $2^k$ qadam keyingi holat oldindan saqlab qo'yiladi.
+Bu usul **ikkilik ko'tarilish (binary lifting)** deyiladi. Sakrash — ikkinchi qadam, birinchisi — jadval tuzish. $K$ oldindan ma'lum, shuning uchun sakrashlar tartibi muhim emas. Jadval $60n=1{,}2\cdot10^7$ ta son, taxminan 48 MB. Har bir so'rov — 60 ta amal.
 
 ## Ko'p uchraydigan xatolar
 
 ### `LOG` ni kichik olish
 
-Toshlar yig'indisi $2^{LOG+1}-1$ javobdan kichik bo'lsa, katta javoblarga yetib bo'lmaydi. $n=2\cdot10^5$, `LOG = 16` va hamma tovar narxi 1 bo'lsa, boy xaridor uchun dastur $200\,000$ o'rniga $2^{17}-1=131\,071$ chiqaradi. Doim $2^{LOG+1}-1\ge$ eng katta mumkin bo'lgan javob ekanini tekshiring.
+$n=2\cdot10^5$, `LOG = 16`, hamma narx 1 bo'lsin. Boy xaridor uchun 200 000 o'rniga $131\,071$ chiqadi: $1+2+\dots+2^{16}$ bundan oshmaydi. Tuzatish: $2^{LOG+1}-1\ge n$ ekanini tekshiring.
 
 ### Chegara tekshiruvini unutish
 
-`if (p[next] <= s)` deb yozsangiz, `next` $n$ dan oshganda massivdan tashqaridagi xotira o'qiladi. Dastur ba'zan to'g'ri ishlaydi, ba'zan ishdan chiqadi — bunday xatoni topish qiyin. `next <= n` sharti birinchi turishi shart.
+`if (p[next] <= s)` deb yozilsa, `next` $n$ dan oshganda massivdan tashqaridagi xotira o'qiladi. $n=1$ dayoq $k=17$ uchun `p[131072]` so'raladi. Tuzatish: avval `next <= n`.
 
-### Eng kichik javobda $+1$ ni unutish
+### Jadval qatorini chala tayyorlash
 
-Chap guruh "yo'q" bo'lsa, `pos` oxirgi "yo'q"da to'xtaydi. Printerlar misolida `pos` $=11$, 11 soniyada esa atigi 9 ta sahifa chiqadi. Javob `pos + 1` $=12$. Har safar avval "chap guruh qaysi — «ha»mi yoki «yo'q»mi?" deb yozib oling.
+Tashqi sikl `v` bo'yicha, ichkisi `k` bo'yicha bo'lsa, `up[k - 1][…]` hali to'ldirilmagan xonaga tegishi mumkin. `nxt` $=[2,3,1]$ da `up[2][1]` 2 o'rniga 0 chiqadi: `up[1][3]` hali bo'sh. Tuzatish: avval bitta `k` uchun hamma `v`, keyin keyingi `k`.
+
+### `1LL` o'rniga `1`
 
 > [!WARNING]
-> Katta sakrashlarda `1 << b` emas, `1LL << b` yozing. `1` — 32 bitli `int`: $b=31$ da `1 << b` manfiy son beradi, $b\ge32$ da esa bu **aniqlanmagan xatti-harakat (undefined behavior)**. Natijani `long long` ga yozish uni tuzatmaydi. Printerlar variantida $b$ 60 gacha boradi: `1 << b` bilan dastur jim turib noto'g'ri javob berishi mumkin, natija esa kompilyator va optimallashtirish darajasiga qarab o'zgaradi.
+> $K$ ning bitini `K & (1 << k)` bilan tekshirmang. `1` — 32 bitli `int`, uni 32 va undan ko'p bitga surish — **aniqlanmagan xatti-harakat (undefined behavior)**: C++ natijani kafolatlamaydi. `nxt` $=[2,3,1]$, $a=1$, $K=1$ da to'g'ri javob 2, bizning kompyuterda esa 3 chiqdi. Tuzatish: `(K >> k) & 1` yoki `1LL << k`.
 
 ## Xulosa
 
-- Javobni ikkining darajalaridan, kattasidan kichigiga qarab yig'amiz: $pos+2^k\le n$ va $P(pos+2^k)$ "ha" bo'lsa, `pos += 1 << k`.
-- `pos` doim chap guruhda — u `lo` ning vazifasini bajaradi. Eng katta "ha" — `pos`, eng kichik "ha" — `pos + 1`.
-- Qabul qilingan sakrashlar javobning ikkilik yozuvidagi birlar; $2^{LOG+1}-1$ eng katta javobdan kichik bo'lmasin.
-- Chegarasi noma'lum bo'lsa — eksponensial qidiruv: `hi` ni ikkilantirib birinchi "ha"ni topamiz, keyin $[hi/2,hi]$ da qidiramiz, jami $O(\log t)$, $t$ — javob.
-- Katta darajalar uchun `1LL << k`, massivda esa chegara tekshiruvi shart.
+- Javobni ikkining darajalaridan yig'amiz: kattasidan kichigiga, har biri bir marta sinaladi.
+- `pos` doim "ha" guruhida, javob — oxirgi "ha". Birinchi "ha" kerak bo'lsa, `pos + 1`.
+- $2^{LOG+1}-1$ eng katta javobdan kam bo'lmasin, massivda `next <= n` tekshirilsin.
+- `up[k][v]` jadvali bilan $10^{18}$ qadam ham 60 ta sakrashga aylanadi.
 
-**Qachon kerak?** Monoton predikat bo'yicha qidiruvda `mid` siz, xatosiz shablon kerak bo'lganda; javob chegarasi noma'lum bo'lganda; javobni bitma-bit qurish tabiiy bo'lgan masalalarda. Keyingi darsda skanlayn usuli bilan oraliqlar va hodisalarni qayta ishlashni o'rganamiz.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "nechta birinchi element sig'adi", so'rovlar ko'p | prefiks yig'indi va sakrashlar |
+| monoton shart, lekin javobning yuqori chegarasi noma'lum | eksponensial qidiruv |
+| "$K$ qadamdan keyin qayerda", $K\le10^{18}$ | `up[k][v]` jadvali |
+| har holatdan bitta "keyingi" holat bor, sodda usul bittalab yuradi | $2^k$ qadamlik manzillarni saqlang |
+
+**Ishlamaydi:** predikat monoton bo'lmasa. Narxlar manfiy ham bo'lsa, `p` kamayishi mumkin: katta sakrash rad etilgani kichikroq javob haqida hech narsa aytmaydi. Ikkilik ko'tarilishda esa har holatdan aynan bitta "keyingi" bo'lishi shart. Eshik bir nechta bo'lsa, manzil bitta emas.
+
+**Adashtirmang:** `mid` dagi qiymatni darhol bilsangiz, `lo`/`hi` shabloni ham xuddi shunday tez. Sakrash esa faqat "$2^k$ qadamdan keyin nima bo'ladi" ma'lum bo'lganda ham ishlaydi.
+
+Keyingi darsda kesmalarni hodisalarga ajratib, chapdan o'ngga bir marta ko'rib chiqamiz.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
-| Ikkining darajalari bo'yicha qidiruv | Binary search by powers of two | Javobni $2^{LOG},\dots,2^1,2^0$ sakrashlardan yig'adigan ikkilik qidiruv. |
+| Ikkining darajalari bo'yicha qidiruv | Binary search by powers of two | Javobni $2^{LOG},\dots,2,1$ sakrashlardan yig'adigan ikkilik qidiruv. |
 | Sakrash | Jump | `pos` ni $2^k$ ga oldinga surish. |
-| Eksponensial qidiruv | Exponential search, galloping | Chegarani $1,2,4,\dots$ qilib ikkilantirib topib, keyin ikkilik qidiruv qilish. |
-| Ikkilik ko'tarilish | Binary lifting | Har bir holatdan $2^k$ qadam keyingi holatni saqlab, sakrashlar bilan yurish usuli. |
-| Aniqlanmagan xatti-harakat | Undefined behavior | Standart natijasini kafolatlamaydigan amal (masalan, 32 bitli `int` ni 32 va undan ortiq bitga siljitish). |
+| Eksponensial qidiruv | Exponential search, galloping | Yuqori chegarani 1, 2, 4, 8 deb topib, keyin ikkilik qidiruv qilish. |
+| Ikkilik ko'tarilish | Binary lifting | Har holatdan $2^k$ qadam keyingi holatni saqlab, sakrab yurish. |
+| Aniqlanmagan xatti-harakat | Undefined behavior | C++ natijasini kafolatlamaydigan amal. |
 
 ### O'zingizni tekshiring
 
-1. Namunadagi $p$ uchun $S=14$ bo'lsa, qaysi sakrashlar qabul qilinadi va javob nechaga teng?
-2. $n\le10^6$ bo'lsa, `LOG` kamida nechaga teng bo'lishi kerak?
-3. Nega sakrashlarni kichikdan kattaga qilish noto'g'ri? Kichik misol keltiring.
-4. Eksponensial qidiruvda `lo = hi / 2` nega doim "yo'q"?
-5. Bitma-bit kvadrat ildizda $n=50$ uchun `r` qanday o'zgaradi?
+1. Qo'lda hisoblang: namunadagi `p` uchun $S=14$. Qaysi sakrashlar olinadi, javob nechta?
+2. $n\le10^6$ bo'lsa, `LOG` kamida nechta bo'lishi kerak?
+3. Variantdagi jadvaldan toping: 1-xonadan 5 qadamdan keyin qaysi xonadamiz?
+4. Bu yerda shu usul ishlaydimi? "$r\cdot r\le n$ bo'lgan eng katta butun $r$ ni toping, $n\le10^{18}$."
+5. Xato qayerda? Birinchi "ha" izlandi, "yo'q" bo'lganda sakraldi, oxirida `pos` chiqarildi.
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. 8 lik: $p_8=31>14$ — yo'q. 4 lik: $p_4=9\le14$ — ha, `pos` $=4$. 2 lik: $p_6=23>14$ — yo'q. 1 lik: $p_5=14\le14$ — ha, `pos` $=5$. Javob $5=101_2$.
-2. $2^{LOG+1}-1\ge10^6$ kerak: $2^{20}-1=1\,048\,575$, demak `LOG = 19`.
-3. Kichik sakrash erta olinsa, keyin qaytarib bo'lmaydi. $t=2$ da: 1 lik qabul ($pos=1$), $1+2=3$ va $1+4=5$ rad etiladi — natija 1.
-4. $hi=1$ bo'lsa, $lo=0$ va $x=0$ da yig'indi $0<S$. Aks holda $hi/2$ sikl ichida tekshirilgan va "yo'q" bergan — aynan shuning uchun sikl davom etgan.
-5. $b\ge3$ da $c\ge8$, $c^2\ge64>50$ — rad. $b=2$: $c=4$, $16\le50$ — $r=4$. $b=1$: $c=6$, $36\le50$ — $r=6$. $b=0$: $c=7$, $49\le50$ — $r=7$. Javob $7=111_2$.
+1. 8 yo'q (31), 4 ha (9), 2 yo'q (23), 1 ha (14). Javob $4+1=5$.
+2. 19: $2^{20}-1=1\,048\,575\ge10^6$. 18 bilan $524\,287$ gacha yetamiz.
+3. $5=1+4$. 1 qadamda 3-xona, undan 4 qadamda 4-xona.
+4. Ishlaydi: shart avval "ha", keyin "yo'q". $r\le10^9<2^{30}$, shuning uchun $2^{29}$ dan boshlaymiz. Kasr sonlar kerak emas, yaxlitlash xatosi ham yo'q.
+5. `pos` — oxirgi "yo'q". Javob `pos + 1`.
 
 </details>

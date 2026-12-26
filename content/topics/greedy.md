@@ -5,11 +5,13 @@ prerequisites: [brute-force]
 
 ## Kirish
 
-Maktab majlislar zaliga bir kunlik 7 ta so'rov tushdi. Har bir so'rovda tadbir qachon boshlanib, qachon tugashi yozilgan, zalda esa bir vaqtda faqat bitta tadbir o'tishi mumkin. Zal mas'uli iloji boricha ko'p so'rovni qondirmoqchi. Birinchi xayolga keladigan qoida — "kim ertaroq boshlasa, zal o'shaniki" — bu yerda 4 ta o'rniga atigi 2 ta tadbir beradi. Bu darsda har qadamda bitta "eng yaxshi" tanlov qiladigan algoritmlarni, ularning to'g'riligini isbotlashni va noto'g'ri tanlovni brute force bilan fosh qilishni o'rganasiz.
+Maktab majlislar zaliga bir kunga 7 ta so'rov tushdi. Har birida tadbir qachon boshlanib, qachon tugashi yozilgan. Zalda bir vaqtda faqat bitta tadbir o'tadi. Zal mas'uli iloji boricha ko'p tadbirga ruxsat bermoqchi. "Kim ertaroq boshlasa, zal o'shaniki" degan qoida adolatli ko'rinadi, lekin u bilan 4 ta o'rniga atigi 2 ta tadbir o'tadi.
+
+Bu darsda har qadamda bitta tanlov qilib javob quradigan algoritmlarni va to'g'ri tanlov qoidasini noto'g'risidan ajratishni o'rganasiz.
 
 ## Muammo
 
-$n$ ta tadbir berilgan: $i$-tadbir $l_i$ vaqtda boshlanadi va $r_i$ vaqtda tugaydi. U zalni $[l_i,r_i)$ vaqt oralig'ida band qiladi: $l_i$ oraliqqa kiradi, $r_i$ esa kirmaydi. Bunday oraliq **yarim ochiq oraliq (half-open interval)** deyiladi. Demak, bir tadbir tugagan daqiqada keyingisi boshlanishi mumkin. Ikki tadbirning oraliqlari umumiy vaqt nuqtasiga ega bo'lsa, ular **kesishadi (overlap)**. Hech qaysi ikkitasi kesishmaydigan eng ko'p tadbirni tanlang.
+$n$ ta tadbir berilgan. $i$-tadbir zalni $[l_i,r_i)$ vaqt oralig'ida band qiladi: $l_i$ kiradi, $r_i$ kirmaydi. Bunday oraliq **yarim ochiq oraliq (half-open interval)** deyiladi. Demak, bir tadbir tugagan paytda keyingisi boshlanishi mumkin. Umumiy vaqti bor ikki tadbir **kesishadi**. Hech qaysi ikkitasi kesishmaydigan eng ko'p tadbirni tanlang.
 
 - **Kirish:** birinchi qatorda $n$, keyingi $n$ ta qatorda $l_i$ va $r_i$.
 - **Chiqish:** o'zaro kesishmaydigan tadbirlarning eng katta soni.
@@ -35,69 +37,99 @@ Chiqish:
 4
 ```
 
-$[2,4)$, $[4,7)$, $[7,9)$ va $[10,12)$ ni tanlash mumkin: har biri oldingisi tugagan paytda yoki undan keyin boshlanadi. Beshta tadbir tanlab bo'lmasligini quyida isbotlaymiz.
+$[2,4)$, $[4,7)$, $[7,9)$ va $[10,12)$ ni olish mumkin: har biri oldingisi tugaganda yoki undan keyin boshlanadi.
 
-Eng sodda yo'l — "To'liq qidiruv: permutatsiyalar va qism to'plamlar" darsidagidek barcha $2^n$ ta qism to'plamni ko'rib, kesishmaydiganlari ichidan eng kattasini olish. $n=40$ da ham bu $2^{40}\approx1{,}1\cdot10^{12}$ ta qism to'plam — "Brute force va Big-O" darsidagi baho bo'yicha vaqtga sig'maydi, $n=2\cdot10^5$ haqida esa gapirmasa ham bo'ladi.
+Eng sodda usul — "To'liq qidiruv: permutatsiyalar va qism to'plamlar" darsidagidek barcha qism to'plamlarni ko'rib chiqish. Har biri uchun tadbirlar kesishmasligini tekshiramiz va eng kattasini olamiz.
+
+Qism to'plamlar soni $2^n$. $n=40$ dayoq bu taxminan $1{,}1\cdot10^{12}$ ta, $n$ esa $2\cdot10^5$ gacha. Vaqtga sig'maydi.
+
+Vaqt qayerga ketyapti? Sodda usul har bir tadbir uchun "olsak" va "olmasak" yo'llarining ikkalasini ham oxirigacha sinaydi. Ba'zi tadbirni olish aniq foydali bo'lsa ham, buni sezmaydi.
 
 ## G'oya
 
-### Qaysi tadbirdan boshlaymiz?
+### Qaysi tadbirni birinchi olamiz?
 
-Javobdagi tadbirlarni vaqt bo'yicha tizsak, ulardan biri birinchi turadi. Uni qanday tanlaymiz? Uchta tabiiy taklif bor.
+Tadbirlarni bittalab olamiz va qarorimizdan qaytmaymiz. Qaysi qoida bilan tanlaymiz? Tabiiy ko'ringan ikki qoidani sinaymiz.
 
-1. **Eng erta boshlanadigani.** Namunada bu $[1,10)$. U deyarli butun kunni egallaydi, undan keyin faqat $[10,12)$ sig'adi: jami 2 ta tadbir, optimal javob esa 4.
-2. **Eng qisqasi.** $[1,5)$, $[4,7)$, $[6,10)$ tadbirlarini oling. Eng qisqasi $[4,7)$, lekin u qolgan ikkalasi bilan kesishadi: jami 1 ta. Holbuki $[1,5)$ va $[6,10)$ ni birga olish mumkin.
-3. **Eng erta tugaydigani.** Zal qanchalik tez bo'shasa, keyingi tadbirlarga shuncha ko'p vaqt qoladi.
+**Eng erta boshlanadigani.** Namunada bu $[1,10)$. U deyarli butun kunni egallaydi, undan keyin faqat $[10,12)$ sig'adi.
 
-Algoritm noto'g'ri javob beradigan aniq kirish **qarshi misol (counterexample)** deyiladi. Dastlabki ikki taklifni bittadan qarshi misol rad etdi. Uchinchisi uchun qarshi misol yo'q — buni quyida isbotlaymiz.
+**Eng qisqasi.** Endi boshqa kirish: $[1,5)$, $[4,7)$, $[6,10)$. Eng qisqasi — $[4,7)$, lekin u qolgan ikkalasi bilan kesishadi.
 
-Javobni qadam-baqadam quradigan, har qadamda hozircha eng yaxshi ko'ringan tanlovni qilib, unga hech qachon qaytmaydigan algoritm **ochko'z (greedy) algoritm** deyiladi. "Backtracking" darsidagi qidiruvdan farqli, u tanlovni bekor qilmaydi va boshqa variantlarni sinamaydi. Shuning uchun tez ishlaydi, lekin mezon noto'g'ri bo'lsa, jimgina noto'g'ri javob beradi. Uchala taklif ham greedy algoritm — faqat bittasi to'g'ri.
+| Qoida | Oldi | Eng ko'pi |
+|---|---|---|
+| eng erta boshlanadigani | $2$ | $4$ |
+| eng qisqasi | $1$ | $2$ |
 
-### Algoritm: tugash vaqti bo'yicha saralash
+Algoritm noto'g'ri javob beradigan aniq kirish **qarshi misol (counterexample)** deyiladi. Har bir qoidani rad etishga bitta qarshi misol yetdi.
 
-1. Tadbirlarni $r_i$ bo'yicha o'sish tartibida saralaymiz.
-2. `last` — oxirgi tanlangan tadbirning tugash vaqti. Boshida hech narsa tanlanmagan, shuning uchun `last` barcha $l_i$ dan kichik bo'lsin.
-3. Tadbirlarni saralangan tartibda ko'ramiz. $l_i\ge$ `last` bo'lsa, tadbirni olamiz va `last` $=r_i$ qilamiz. Aks holda uni tashlab ketamiz.
+Bizga nima muhim? Zal ertaroq bo'shasa, qolganlarga ko'proq vaqt qoladi. Shuning uchun **eng erta tugaydigan** tadbirni olib ko'ramiz. Namunadagi tadbirlarni tugash vaqti bo'yicha tartiblaymiz:
 
-Nega faqat oxirgi tanlangan tadbir bilan solishtirish yetarli? Tanlanganlar ichida eng kech tugaydigani aynan oxirgisi. Yangi tadbir u tugagandan keyin boshlansa, oldingilarning hammasidan keyin boshlanadi.
+![Vaqt o'qida 7 ta tadbir, yuqoridan pastga tugash vaqti bo'yicha. 2–4, 4–7, 7–9 va 10–12 tanlangan, 3–6, 1–10 va 8–11 tashlangan.](/topics/greedy/greedy-tadbirlar.svg)
+
+Yashil, uzluksiz chiziqli to'rtburchaklar — olingan tadbirlar, qizil, uzuq chiziqlilari — tashlanganlari. Yuqoridan pastga yuramiz:
+
+1. $[2,4)$ hammadan erta tugaydi — olamiz. Zal 4 da bo'shaydi.
+2. $[3,6)$ esa 3 da boshlanadi, zal hali band — tashlaymiz.
+3. $[4,7)$ aynan zal bo'shagan paytda boshlanadi — olamiz.
+4. $[7,9)$ ham shunday — olamiz. Zal endi 9 da bo'shaydi.
+5. $[1,10)$ va $[8,11)$ 9 dan oldin boshlanadi — ikkalasini tashlaymiz.
+6. $[10,12)$ sig'adi — olamiz. Jami 4 ta.
+
+**Zalni eng erta bo'shatadigan tadbir qolganlarga eng ko'p joy qoldiradi.**
+
+### Greedy algoritm
+
+Javobni qadam-baqadam quradigan, har qadamda hozir eng yaxshi ko'ringan tanlovni qilib, unga qaytmaydigan algoritm **greedy algoritm (greedy algorithm)** deyiladi. "Backtracking" darsidagi qidiruv tanlovni bekor qilib, boshqasini sinar edi, greedy bunday qilmaydi. Shuning uchun u tez, lekin qoida noto'g'ri bo'lsa, jimgina noto'g'ri javob beradi.
+
+1. Tadbirlarni tugash vaqti $r_i$ bo'yicha saralaymiz.
+2. `last` — oxirgi olingan tadbirning tugash vaqti. Boshida u barcha $l_i$ dan kichik.
+3. Tadbirlarni tartib bilan ko'ramiz. $l_i\ge$ `last` bo'lsa, tadbirni olamiz va `last` ga $r_i$ ni yozamiz.
+4. Aks holda tadbirni tashlab ketamiz.
 
 > [!NOTE]
-> To'xtang va o'ylang: tugash vaqtlari teng bo'lgan tadbirlar saralangan ro'yxatda qaysi tartibda turishi javobga ta'sir qiladimi?
+> To'xtang va o'ylang: yangi tadbirni nega faqat oxirgi olingani bilan solishtiramiz? Oldingilari bilan kesishib qolsa-chi?
 
-Yo'q. Tugash vaqti $r$ bo'lgan guruhda $l\ge$ `last` bo'lgan tadbir bo'lsa, greedy ulardan aynan bittasini oladi va `last` $=r$ bo'ladi, qolganlari esa $l<r$ bo'lgani uchun tashlanadi. Bo'lmasa, guruhdan hech narsa olinmaydi. Ikkala holatda ham sanoq va `last` tartibga bog'liq emas.
+<details>
+<summary>Javobni ko'rish</summary>
+
+Olinganlar ichida eng kech tugaydigani — oxirgisi. Yangi tadbir u tugagandan keyin boshlansa, oldingilarining hammasidan ham keyin boshlanadi. Demak, bitta solishtirish yetadi.
+
+</details>
 
 ### Nega bu to'g'ri?
 
-Isbot **almashtirish usuli (exchange argument)** ga tayanadi: istalgan optimal javobni olib, uni yomonlashtirmasdan greedy tanloviga yaqinlashtiramiz.
+Kimdir namunada $[3,6)$, $[7,9)$, $[10,12)$ ni tanladi deylik. Uning birinchi tadbirini bizning birinchi tanlovimiz $[2,4)$ ga almashtiramiz. $[2,4)$ ertaroq tugaydi, shuning uchun $[7,9)$ va $[10,12)$ ga xalaqit bermaydi. Tadbirlar soni o'zgarmadi.
 
-$g$ — barcha tadbirlar ichida eng erta tugaydigani; greedy aynan uni birinchi oladi. Istalgan optimal javob $O$ ni olaylik va undagi eng erta tugaydigan tadbirni $o$ deb belgilaylik. Agar $g$ allaqachon $O$ ichida bo'lsa, almashtirish shart emas. Aks holda:
+Istalgan eng yaxshi javob bilan ham shunday qilish mumkin. Demak, eng erta tugaydiganini olish hech qachon zarar qilmaydi. Keyin qolgan tadbirlar bilan xuddi shu mulohaza takrorlanadi. Bunday isbot **almashtirish usuli (exchange argument)** deyiladi: eng yaxshi javobni yomonlashtirmasdan greedy tanloviga o'zgartiramiz.
 
-- $O$ dagi boshqa har bir $p$ tadbir $o$ bilan kesishmaydi, ya'ni undan butunlay oldin yoki butunlay keyin turadi. Oldin tursa, $o$ dan oldin tugagan bo'lardi — bu $o$ ning ta'rifiga zid. Demak, $l_p\ge r_o$.
-- $g$ hammasidan erta tugaydi: $r_g\le r_o$. Shuning uchun $l_p\ge r_o\ge r_g$, ya'ni $p$ tadbir $g$ bilan ham kesishmaydi.
-- $O$ da $o$ ni $g$ ga almashtirsak, hosil bo'lgan $O'$ ham to'g'ri javob va unda ham $|O|$ ta tadbir bor.
+<details>
+<summary>To'liq isbot</summary>
 
-Demak, $g$ ni o'z ichiga olgan optimal javob mavjud: birinchi greedy qadam xato emas.
+$g$ — eng erta tugaydigan tadbir, $O$ — istalgan optimal javob, $o$ — undagi eng erta tugaydigani. $O$ dagi boshqa har bir $p$ tadbir $o$ dan keyin tugaydi va u bilan kesishmaydi, demak $l_p\ge r_o\ge r_g$. Shuning uchun $o$ ni $g$ ga almashtirsak, javob to'g'ri qoladi va hajmi o'zgarmaydi.
 
-Qolgani tadbirlar soni bo'yicha induksiya. $l_i<r_g$ bo'lgan tadbirlar $g$ bilan kesishadi va ularni greedy hech qachon olmaydi, chunki `last` faqat o'sadi. Qolgan $l_i\ge r_g$ tadbirlar uchun xuddi shu masala hosil bo'ladi, greedy esa ular ustida aynan shu qoida bilan davom etadi.
+Demak, $g$ kirgan optimal javob bor. Unda qolgan $|O|-1$ ta tadbirning hammasi $l\ge r_g$ bo'lganlardan olingan. Greedy ham aynan shu tadbirlar ustida o'sha qoida bilan davom etadi. Bu kichikroq masala, induksiya bo'yicha greedy unda kamida $|O|-1$ ta tadbir topadi. $g$ bilan birga kamida $|O|$ ta.
 
-$O'$ dagi $g$ dan boshqa $|O|-1$ ta tadbir shu kichikroq masalaning yechimi. Induksiya farazi bo'yicha greedy u yerda optimal, ya'ni kamida $|O|-1$ ta tadbir topadi. $g$ bilan birga kamida $|O|$ ta — demak, greedy javobi optimal.
-
-Shu sxemani boshqa greedy masalalarda ham qo'llang: optimal javobning greedy tanlovidan farq qiladigan joyini toping, almashtiring va javob yomonlashmasligini ko'rsating. Almashtirish o'tmasa, bu qarshi misol qidirish uchun ishora. Masalan, eng qisqa $[4,7)$ ni optimal javobdagi $[1,5)$ o'rniga qo'ysak, u $[6,10)$ bilan kesishib qoladi.
+</details>
 
 ## Amalga oshirish
+
+Rasmda yuqoridan pastga yurganimiz — kodda saralangan massiv bo'ylab sikl. Zal bo'shaydigan vaqt — `last`.
+
+> [!NOTE] C++ eslatma: `auto [r, l]`
+> "Ikki ko'rsatkich" darsidagi `pair` ni eslang. `for (auto [r, l] : seg)` har bir juftlikni ikki o'zgaruvchiga ajratadi: `r` — birinchi element, `l` — ikkinchisi. Bu `seg[i].first` va `seg[i].second` yozuvining qulay shakli.
 
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
 
-// seg[i] = {r, l}: tugash vaqti birinchi turadi, shuning uchun
-// sort juftliklarni aynan tugash vaqti bo'yicha tartiblaydi.
+// seg[i] = {r, l}: tugash vaqti birinchi turadi,
+// chunki sort juftliklarni birinchi elementi bo'yicha tartiblaydi.
 int maxEvents(vector<pair<int, int>> seg) {
     sort(seg.begin(), seg.end());
     int count = 0;
-    int last = -1;  // oxirgi tanlangan tadbirning tugashi; hammasi l >= 0
+    int last = -1;  // hamma l >= 0, birinchi tadbir albatta olinadi
     for (auto [r, l] : seg) {
-        if (l >= last) {  // zal bo'sh: tadbirni olamiz
+        if (l >= last) {
             count++;
             last = r;
         }
@@ -123,62 +155,71 @@ int main() {
 }
 ```
 
-- Juftlik `{r, l}` tartibida saqlanadi: `sort` juftliklarni birinchi element bo'yicha tartiblaydi. `{l, r}` deb saqlash algoritmni jimgina "eng erta boshlanadigan" greedy'ga aylantiradi.
-- `last = -1`, chunki barcha $l_i\ge0$: birinchi tadbir albatta olinadi.
-- `l >= last` yarim ochiq oraliqlar uchun: $[2,4)$ dan keyin $[4,7)$ ham olinadi.
-- Vaqtlar $10^9$ dan oshmaydi va hech narsa qo'shilmaydi, javob esa $n$ dan katta emas, shuning uchun `int` yetarli.
-- Hisob alohida `maxEvents` funksiyasida: uni brute force bilan solishtirish oson. `seg` nusxa sifatida uzatiladi, saralash asl massivni o'zgartirmaydi.
+- Kirishda avval $l$, keyin $r$ keladi, juftlikda esa tartib teskari: `{r, l}`.
+- Tugash vaqtlari teng bo'lsa, tartib javobga ta'sir qilmaydi: ulardan ko'pi bilan bittasi olinadi.
+- `int` yetadi: vaqtlar $10^9$ dan oshmaydi va ular qo'shilmaydi.
+- Yechim alohida `maxEvents` funksiyasida turgani uchun uni boshqa yechim bilan solishtirish oson. Bu "Variantlar"da kerak bo'ladi.
 
 ## Misol
 
-Namunadagi tadbirlar tugash vaqti bo'yicha saralangach, greedy quyidagicha ishlaydi:
+To'rtta tadbir: $[5,6)$, $[0,6)$, $[0,2)$, $[2,5)$. Ikkitasi bir vaqtda, 6 da tugaydi. Saralangandan keyin (`last` va `count` — qaror qabul qilingandan keyingi qiymatlar):
 
-| Qadam | Tadbir $[l,r)$ | `last` (oldin) | $l\ge$ `last`? | Qaror | `count` |
+| № | $\mathtt{l}$ | $\mathtt{r}$ | $\mathtt{last}$ | $\mathtt{count}$ | Harakat |
 |---|---|---|---|---|---|
-| 1 | $[2,4)$ | −1 | ha | olamiz, `last` = 4 | 1 |
-| 2 | $[3,6)$ | 4 | yo'q: $3<4$ | tashlaymiz | 1 |
-| 3 | $[4,7)$ | 4 | ha: $4=4$ | olamiz, `last` = 7 | 2 |
-| 4 | $[7,9)$ | 7 | ha: $7=7$ | olamiz, `last` = 9 | 3 |
-| 5 | $[1,10)$ | 9 | yo'q: $1<9$ | tashlaymiz | 3 |
-| 6 | $[8,11)$ | 9 | yo'q: $8<9$ | tashlaymiz | 3 |
-| 7 | $[10,12)$ | 9 | ha | olamiz, `last` = 12 | 4 |
+| 1 | $0$ | $2$ | $2$ | $1$ | olamiz |
+| 2 | $2$ | $5$ | $5$ | $2$ | olamiz |
+| 3 | $0$ | $6$ | ? | ? | ? |
+| 4 | $5$ | $6$ | ? | ? | ? |
 
-Dastur 4 chiqaradi. 3- va 4-qadamlarda tadbir oldingisi tugagan daqiqada boshlanadi va `>=` tufayli olinadi. Kirishda birinchi turgan uzun $[1,10)$ saralangach beshinchi o'ringa tushdi.
+1-qadamda `last` hali $-1$ edi, $0\ge-1$ bo'lgani uchun tadbir olindi. 2-tadbir birinchisi tugagan paytda boshlanadi, `>=` tufayli u ham olinadi.
+
+Oxirgi ikki qatorni o'zingiz to'ldiring. 3- va 4-tadbirlar o'rnini almashtirsak, javob o'zgaradimi?
+
+<details>
+<summary>Tekshirish</summary>
+
+3-qadam: $0<5$ — tashlaymiz, `last = 5`, `count = 2`.
+
+4-qadam: $5\ge5$ — olamiz, `last = 6`, `count = 3`.
+
+O'rinlari almashsa, avval $[5,6)$ olinadi, keyin $[0,6)$ tashlanadi. Javob baribir 3.
+
+</details>
 
 ## Murakkablik
 
-Saralash $O(n\log n)$, bitta o'tish $O(n)$. Umumiy vaqt **$O(n\log n)$**, xotira **$O(n)$**.
+Saralash $O(n\log n)$, bitta o'tish $O(n)$. Umumiy vaqt **$O(n\log n)$**. $n=2\cdot10^5$ da bu taxminan $3{,}6\cdot10^6$ ta taqqoslash, 1 soniyaga bemalol sig'adi. Eng qimmat qism — saralash: tadbirlar tugash vaqti bo'yicha tayyor tartibda berilsa, $O(n)$ yetadi.
 
-$n=2\cdot10^5$ da $\log_2 n\approx17{,}6$, saralash taxminan $2\cdot10^5\cdot18\approx3{,}6\cdot10^6$ ta taqqoslash bajaradi. Xotirada $2\cdot10^5$ ta `int` juftligi, ya'ni $2\cdot10^5\cdot8=1{,}6\cdot10^6$ bayt — taxminan 1,6 MB. Tadbirlar tugash vaqti bo'yicha tartiblangan holda berilsa, saralash kerak emas va vaqt $O(n)$ ga tushadi.
+Sodda usul $n=40$ dayoq $1{,}1\cdot10^{12}$ ta qism to'plamni ko'rar edi. Xotira $O(n)$: $2\cdot10^5$ ta juftlik, taxminan 1,6 MB.
 
 ## Variantlar
 
-Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Kirish allaqachon o'qilgan deb hisoblaymiz: kesmalar `seg` massivida `{r, l}` ko'rinishida saqlanib, `sort` bilan saralangan; xizmat vaqtlari `t` da, nominallar `c` da, summa `x` da turadi.
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Kirish o'qilgan deb hisoblaymiz.
 
 ### Barcha kesmalarni teshadigan eng kam nuqta
 
-Endi $[l_i,r_i]$ kesmalar yopiq — ikkala chet ham kiradi, $0\le l_i\le r_i\le10^9$. Son o'qiga eng kam butun nuqta qo'yib, har bir kesmada kamida bitta nuqta bo'lishiga erishish kerak. Masalan, $[1,3]$, $[2,5]$, $[4,8]$, $[6,7]$, $[9,10]$ uchun 3, 7 va 10 nuqtalari yetadi.
+"Sonlar o'qida $[l_i,r_i]$ kesmalar berilgan, ikkala chet ham kiradi. Eng kam nuqta qo'yingki, har bir kesmada kamida bitta nuqta bo'lsin."
 
-Greedy: eng erta tugaydigan teshilmagan kesmani olib, nuqtani uning **o'ng chetiga** qo'yamiz. Almashtirish isboti: bu kesma uchun qandaydir $p\le r$ nuqta baribir kerak. $p$ ni $r$ ga sursak, $p$ ni o'z ichiga olgan har bir teshilmagan kesma $r$ ni ham o'z ichiga oladi: u $p$ da yoki undan oldin boshlanadi va $r$ dan oldin tugamaydi.
+Eng erta tugaydigan kesmaga baribir nuqta kerak. Uni iloji boricha o'ngga, kesmaning o'ng chetiga qo'yamiz: shunda u ko'proq boshqa kesmaga tushadi. `seg` yana `{r, l}` ko'rinishida saralangan, $l_i\ge0$:
 
 ```cpp
 int points = 0;
-int last = -1;  // oxirgi qo'yilgan nuqta; hali nuqta yo'q
+int last = -1;  // oxirgi qo'yilgan nuqta
 for (auto [r, l] : seg) {
-    if (l > last) {  // kesma hali teshilmagan
+    if (l > last) {  // bu kesmada hali nuqta yo'q
         points++;
-        last = r;    // nuqtani iloji boricha o'ngga qo'yamiz
+        last = r;
     }
 }
 ```
 
-Kod asosiy dasturdan faqat `>` bilan farq qiladi: kesma yopiq, shuning uchun $l=$ `last` bo'lsa, u allaqachon teshilgan. Bu aynan yopiq kesmalar uchun yozilgan asosiy greedy, shuning uchun javob o'zaro kesishmaydigan yopiq kesmalarning eng ko'p soniga ham teng. Vaqt $O(n\log n)$.
+$[1,3]$, $[2,5]$, $[4,8]$, $[6,7]$, $[9,10]$ uchun 3 ta nuqta yetadi: 3, 7 va 10.
 
-### Umumiy kutish vaqtini kamaytirish
+### Umumiy kutish vaqti
 
-Bitta kassaga $n$ ta mijoz keldi, $i$-mijozga xizmat $t_i$ daqiqa oladi. Mijozning kutishi — undan oldingilarga ketgan vaqtlar yig'indisi. Kutishlar yig'indisi eng kichik bo'lishi uchun $t$ ni o'sish tartibida saralaymiz: eng tez xizmat qilinadiganlar oldinda.
+"Bitta kassaga $n$ ta mijoz keldi, $i$-mijozga xizmat $t_i$ daqiqa oladi. Navbatni shunday tuzingki, hammaning kutish vaqtlari yig'indisi eng kichik bo'lsin."
 
-Isbot: qo'shni $a$, $b$ mijozlarda $t_a>t_b$ bo'lib, $a$ oldinda tursa, ularni almashtiramiz. Boshqalarning kutishi o'zgarmaydi, bu ikkisiniki esa $W$ va $W+t_a$ dan $W$ va $W+t_b$ ga o'tadi — yig'indi $t_a-t_b>0$ ga kamayadi. Demak, optimal navbatda bunday qo'shni juftlik yo'q, ya'ni u saralangan.
+Bu yerda greedy — yechimning birinchi qadami: u faqat tartibni tanlaydi, javobni esa yig'indi hisoblaydi. Tez xizmat qilinadiganlar oldinda tursin. Qo'shni ikki mijozdan sekinrog'i oldinda tursa, o'rnini almashtirish yig'indini kamaytiradi:
 
 ```cpp
 sort(t.begin(), t.end());
@@ -189,55 +230,23 @@ for (int i = 0; i < n; i++) {
 }
 ```
 
-$t=[3,1,2]$ shu tartibda $0+3+4=7$ beradi, saralangan $[1,2,3]$ esa $0+1+3=4$. $n=2\cdot10^5$, $t_i\le10^6$ bo'lsa, yig'indi $\frac{n(n-1)}{2}\cdot10^6\approx2\cdot10^{16}$ gacha yetadi — shuning uchun `long long`. Vaqt $O(n\log n)$.
-
-### Tangalar: greedy qachon adashadi
-
-$x$ summani eng kam tanga bilan to'lash kerak, har bir nominaldan istalgancha olish mumkin. Tabiiy greedy — har safar sig'adigan eng katta tangani olish:
-
-```cpp
-// c — nominallar kamayish tartibida, oxirgisi 1
-int coins = 0;
-for (int v : c) {
-    coins += x / v;
-    x %= v;
-}
-```
-
-$\{1,2,5,10\}$ kabi tizimlarda bu har doim eng kam tanga beradi; bunday tizimlar **kanonik (canonical)** deyiladi. Lekin $\{1,3,4\}$ va $x=6$ da greedy $4+1+1$ — 3 ta tanga oladi, holbuki $3+3$ — 2 ta. Almashtirish bu yerda o'tmaydi: 4 ni olish $3+3$ juftligini buzadi. Bunday masalalar kursning keyingi qismida dinamik dasturlash bilan yechiladi.
+$t=[3,1,2]$ shu tartibda $0+3+4=7$ beradi, saralangach esa $0+1+3=4$.
 
 ### Greedy'ni brute force bilan tekshirish
 
-Isbot topilmasa yoki unga ishonch bo'lmasa, greedy'ni sekin, lekin shubhasiz to'g'ri yechim bilan ko'p tasodifiy kichik testlarda solishtiring. Bu **stress-test (stress testing)** deyiladi. Brute force "Bitmask bilan qism to'plamlarni sanash" darsidagidek barcha qism to'plamlarni ko'radi. `mt19937` — C++ dagi tasodifiy son generatori, `rng() % 10` esa 0–9 oralig'idagi son beradi:
+"Qoida topdim, lekin isbotlay olmayapman. To'g'rimi?"
+
+Greedy'ni sekin, lekin aniq to'g'ri yechim bilan ko'p tasodifiy kichik testlarda solishtiramiz. Bu **stress-test (stress testing)** deyiladi. `brute(seg)` — "Bitmask bilan qism to'plamlarni sanash" darsidagidek barcha qism to'plamlarni ko'radigan funksiya. `mt19937` — C++ dagi tasodifiy sonlar manbai: `rng() % 10` 0 dan 9 gacha son beradi.
 
 ```cpp
-int brute(const vector<pair<int, int>>& seg) {  // seg[i] = {r, l}, n <= 15
-    int n = seg.size(), best = 0;
-    for (int mask = 0; mask < (1 << n); mask++) {
-        bool ok = true;
-        int taken = 0;
-        for (int i = 0; i < n; i++) {
-            if (((mask >> i) & 1) == 0) continue;
-            taken++;
-            for (int j = i + 1; j < n; j++) {
-                if (((mask >> j) & 1) == 0) continue;
-                // [l, r) oraliqlar kesishadi <=> max(l) < min(r)
-                if (max(seg[i].second, seg[j].second) < min(seg[i].first, seg[j].first)) ok = false;
-            }
-        }
-        if (ok) best = max(best, taken);
-    }
-    return best;
-}
-
-// main ichida:
 mt19937 rng(42);
 for (int it = 1; it <= 2000; it++) {
-    int n = rng() % 10 + 1;
+    int n = rng() % 8 + 1;
     vector<pair<int, int>> seg(n);
-    for (auto& [r, l] : seg) {
-        l = rng() % 10;
-        r = l + 1 + rng() % 5;
+    for (int i = 0; i < n; i++) {
+        int l = rng() % 10;
+        int r = l + 1 + rng() % 5;
+        seg[i] = {r, l};
     }
     if (maxEvents(seg) != brute(seg)) {
         cout << "Farq topildi, test #" << it << '\n';
@@ -246,41 +255,53 @@ for (int it = 1; it <= 2000; it++) {
 }
 ```
 
-`maxEvents` bu sinovdan o'tadi, eng qisqa tadbirni oladigan greedy esa birinchi bir necha yuz testdayoq qo'lga tushadi.
+`maxEvents` 2000 ta testning hammasidan o'tadi. "Eng qisqasini olamiz" degan qoida esa shu testlarning 66-sidayoq xato beradi.
 
 > [!TIP]
-> Stress-testda kichik qiymatlar oling: $n\le10$, vaqtlar 15 dan kichik. Shunda topilgan qarshi misol qisqa bo'ladi va uni chop etib, qo'lda tahlil qilish oson.
+> Testlar kichik bo'lsin: $n\le8$, vaqtlar 15 dan kichik. Shunda topilgan qarshi misolni qo'lda tahlil qilish oson.
 
 ## Ko'p uchraydigan xatolar
 
-### "Tabiiy" mezonni isbotsiz qabul qilish
+### Juftlikni `{l, r}` tartibida saqlash
 
-Eng erta boshlanish yoki eng qisqa uzunlik ishonarli ko'rinadi, lekin ikkalasiga ham qarshi misol bor. Har bir mezon uchun almashtirish isbotini qilib ko'ring yoki kamida stress-test o'tkazing.
-
-### Juftlikni `{l, r}` tartibida saralash
-
-`sort` juftlikni birinchi element bo'yicha tartiblaydi. `seg[i] = {l, r}` saqlab, siklda `auto [l, r]` deb yozsangiz, kod mantiqan to'g'ri ko'rinadi, lekin endi tadbirlar boshlanish vaqti bo'yicha saralanadi. Bu eng erta boshlanadigan greedy: namunada 4 o'rniga 2 chiqadi. Yo `{r, l}` saqlang, yo `sort` ga tugash vaqtlarini solishtiradigan funksiya bering.
+`sort` birinchi element bo'yicha tartiblaydi. `{l, r}` saqlansa, dastur "eng erta boshlanadigani" qoidasiga aylanadi va namunada 4 o'rniga 2 chiqadi. Tuzatish: `{r, l}`.
 
 ### `>=` va `>` ni adashtirish
 
-Yarim ochiq oraliqlarda tugash daqiqasida yangi tadbir boshlanishi mumkin, shuning uchun `l >= last`. Masalada "$r_i$ daqiqada ham zal band" deyilsa (yopiq kesmalar), `l > last` kerak. Bir-biriga tegib turgan ikki tadbirda kodni qo'lda tekshiring.
+Asosiy kodda `l > last` yozilsa, namunada 4 o'rniga 3 chiqadi: 4 da tugab, 4 da boshlangan tadbirlar kesishgan deb hisoblanadi. Shartda "$r_i$ da ham zal band" deyilsa, aksincha, aynan `>` kerak. Tuzatish: chetlar kirish-kirmasligini shartdan aniqlang.
 
-### `last` ning noto'g'ri boshlang'ich qiymati
+### `last` ni 0 dan boshlash
 
-`last` barcha $l_i$ dan qat'iy kichik bo'lishi kerak, aks holda birinchi tadbir yo'qolishi mumkin. Masalan, yopiq kesmalarda `last = 0` va `l > last` bo'lsa, $[0,5]$ tashlab yuboriladi. Vaqtlar manfiy bo'lishi mumkin bo'lsa, `LLONG_MIN` yoki "hali hech narsa tanlanmagan" degan alohida belgi ishlating.
+Nuqtalar masalasida `last = 0` bo'lsa, $[0,5]$ kesmasi tashlab ketiladi: 1 o'rniga 0 chiqadi. Tuzatish: `last` barcha $l_i$ dan kichik bo'lsin.
+
+### Qoidani isbotsiz qabul qilish
+
+Summani eng kam tanga bilan to'lash kerak. Tabiiy qoida: har safar sig'adigan eng katta tangani olamiz. $\{1,2,5,10\}$ tangalarida bu doim to'g'ri, bunday to'plam **kanonik tizim (canonical coin system)** deyiladi. $\{1,3,4\}$ tangalari va 6 summada esa greedy $4+1+1$ ni, ya'ni 3 ta tanga oladi. Holbuki $3+3$ — 2 ta.
 
 > [!WARNING]
-> Namunadan o'tish — isbot emas. Eng qisqa tadbirni tanlaydigan noto'g'ri greedy ham bizning namunamizda to'g'ri javob 4 ni chiqaradi. Greedy'ni yuborishdan oldin isbot qiling yoki kichik testlarda brute force bilan solishtiring.
+> Namunadan o'tish — isbot emas. "Eng qisqasi" qoidasi ham bizning namunada to'g'ri javob 4 ni beradi, $[1,5)$, $[4,7)$, $[6,10)$ da esa adashadi. Tuzatish: qoidani almashtirish usuli bilan isbotlang yoki stress-test qiling.
 
 ## Xulosa
 
-- Greedy algoritm javobni qadam-baqadam quradi va tanlovlariga qaytmaydi: tez, lekin faqat to'g'ri mezon bilan to'g'ri.
-- Kesishmaydigan tadbirlar: $r_i$ bo'yicha saralang va $l_i\ge$ `last` bo'lsa oling; vaqt $O(n\log n)$.
-- To'g'rilik almashtirish usuli bilan isbotlanadi: optimal javobdagi birinchi tadbirni greedy tanloviga almashtirish javobni yomonlashtirmaydi.
-- Bitta qarshi misol greedy'ni rad etadi: eng erta boshlanish, eng qisqa uzunlik, $\{1,3,4\}$ tangalari.
-- Isbot bo'lmasa, kichik tasodifiy testlarda brute force bilan stress-test qiling.
+- Greedy algoritm har qadamda bitta tanlov qiladi va unga qaytmaydi: tez, lekin faqat to'g'ri qoida bilan to'g'ri.
+- Kesishmaydigan tadbirlar: tugash vaqti bo'yicha saralang, $l_i\ge$ `last` bo'lsa oling.
+- To'g'rilik almashtirish usuli bilan isbotlanadi, noto'g'rilik esa bitta qarshi misol bilan.
+- Isbot topilmasa, stress-test qiling.
 
-**Qachon kerak?** "Eng ko'pi bilan nechta tanlash mumkin?", "eng kamida nechta kerak?", "qaysi tartibda bajarish kerak?" kabi savollarda, ayniqsa saralashdan keyin javobni oddiy qoida bilan qurish mumkindek ko'rinsa. Keyingi bo'limda g'oyasi oddiy, lekin kodi uzun va xatoga moyil masalalarni — murakkab implementatsiyani ko'ramiz.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "eng ko'p kesishmaydigan oraliq" | tugash vaqti bo'yicha saralash |
+| "har bir kesmada kamida bitta nuqta bo'lsin" | nuqta eng erta tugaydigan kesmaning o'ng chetida |
+| "qaysi tartibda bajarsak, yig'indi eng kichik" | ikki qo'shnini almashtirib, saralash qoidasini toping |
+| $n\le2\cdot10^5$, sodda usul barcha $2^n$ tanlovni ko'radi | saralab, bitta o'tishda tanlash mumkinmi |
+
+**Ishlamaydi:** bitta tanlov keyingilarini buzsa. $\{1,3,4\}$ tangalarida 4 ni olish $3+3$ yo'lini yopib qo'yadi. Bunday masalalar kursning keyingi qismida dinamik dasturlash bilan yechiladi.
+
+**Adashtirmang:** "Backtracking" barcha tanlovlarni sinaydi va doim to'g'ri, lekin faqat kichik $n$ da ulguradi. $n\le20$ bo'lsa, to'liq qidiruv xavfsizroq: isbot kerak emas.
+
+Keyingi darsda g'oyasi oddiy, lekin kodi uzun va xatoga moyil masalalarni ko'ramiz.
 
 ### Atamalar
 
@@ -289,25 +310,25 @@ Yarim ochiq oraliqlarda tugash daqiqasida yangi tadbir boshlanishi mumkin, shuni
 | Greedy algoritm | Greedy algorithm | Har qadamda hozir eng yaxshi ko'ringan tanlovni qilib, unga qaytmaydigan algoritm. |
 | Yarim ochiq oraliq | Half-open interval | $[l,r)$: $l$ kiradi, $r$ kirmaydi. |
 | Qarshi misol | Counterexample | Algoritm noto'g'ri javob beradigan aniq kirish. |
-| Almashtirish usuli | Exchange argument | Optimal javobni yomonlashtirmasdan greedy tanloviga o'zgartirib, to'g'rilikni isbotlash. |
-| Kanonik tizim | Canonical coin system | Greedy har doim eng kam tanga beradigan nominallar to'plami. |
+| Almashtirish usuli | Exchange argument | Eng yaxshi javobni yomonlashtirmasdan greedy tanloviga o'zgartirib isbotlash. |
+| Kanonik tizim | Canonical coin system | Greedy doim eng kam tanga beradigan tangalar to'plami. |
 | Stress-test | Stress testing | Ko'p tasodifiy kichik testlarda tez yechimni sekin, ishonchli yechim bilan solishtirish. |
 
 ### O'zingizni tekshiring
 
-1. $[1,3)$, $[2,5)$, $[3,4)$, $[4,6)$, $[5,8)$ tadbirlari uchun greedy qaysi tadbirlarni tanlaydi? Javob nechaga teng?
-2. Uchta tadbirdan iborat shunday kirish tuzing: eng erta boshlanadigan greedy 1 ni, to'g'ri javob esa 2 ni bersin.
-3. 1-savoldagi tadbirlar yopiq kesmalar bo'lsa ($r_i$ daqiqada ham band), kodda nima o'zgaradi va javob nechaga teng?
-4. Tadbirlar tugash vaqti bo'yicha tartiblangan holda berilsa, algoritm murakkabligi qanday?
-5. Nominallar $\{1,6,10\}$, summa 12. Greedy nechta tanga oladi? Eng kam qancha?
+1. Qo'lda hisoblang: $[1,3)$, $[2,5)$, $[3,4)$, $[4,6)$, $[5,8)$. Greedy qaysi tadbirlarni oladi?
+2. Shu tadbirlarda $r_i$ payti ham band bo'lsa, kodda nima o'zgaradi va javob nechaga teng bo'ladi?
+3. Uchta tadbirdan iborat qarshi misol tuzing: "eng erta boshlanadigani" qoidasi 1 ta, to'g'ri javob esa 2 ta tadbir bersin.
+4. Bu yerda shu usul ishlaydimi? Tangalar $\{1,6,10\}$, summa 12, har safar eng katta tangani olamiz.
+5. Xato qayerda? Tadbirlar `{r, l}` tartibida saqlangan, siklda esa `for (auto [l, r] : seg)` yozilgan.
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. Saralangan tartib: $[1,3)$, $[3,4)$, $[2,5)$, $[4,6)$, $[5,8)$. Greedy $[1,3)$, $[3,4)$, $[4,6)$ ni oladi; javob 3.
-2. Masalan, $[1,10)$, $[2,3)$, $[4,5)$: greedy $[1,10)$ ni olib, qolganlarini yo'qotadi, holbuki $[2,3)$ va $[4,5)$ — 2 ta.
-3. Shart `l > last` bo'ladi. $[1,3]$ olinadi, $[3,4]$ endi u bilan 3 nuqtada kesishadi, $[2,5]$ ham. $[4,6]$ olinadi, $[5,8]$ kesishadi. Javob 2.
-4. Saralash kerak emas, bitta o'tish qoladi: $O(n)$.
-5. Greedy $10+1+1$ — 3 ta tanga. Eng kami $6+6$ — 2 ta.
+1. $[1,3)$, $[3,4)$, $[4,6)$ — 3 ta.
+2. Shart `l > last` bo'ladi. $[1,3]$ va $[4,6]$ olinadi, javob 2.
+3. Masalan, $[1,10)$, $[2,3)$, $[4,5)$. Qoida $[1,10)$ ni oladi va boshqasiga joy qolmaydi.
+4. Yo'q. Greedy $10+1+1$ — 3 ta tanga oladi, $6+6$ esa 2 ta.
+5. Nomlar almashib qolgan: `l` da tugash, `r` da boshlanish vaqti turadi. Namunada dastur 4 o'rniga 7 chiqaradi. To'g'risi — `auto [r, l]`.
 
 </details>
