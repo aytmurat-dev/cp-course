@@ -5,17 +5,25 @@ prerequisites: [brute-force]
 
 ## Kirish
 
-Robot xaritada yuradi, buriladi, devorga uriladi — masala shartini o'qishingiz bilan nima qilish kerakligi ayon. Lekin musobaqada ko'p ball aynan shunday masalalarda yo'qotiladi: bitta `+1` o'rniga `-1`, qator bilan ustun almashib ketgan yoki 0 va 1 dan boshlanadigan indekslar aralashgan. Bunday xatolar namunadan bemalol o'tib, yashirin testlarda "Wrong answer" beradi. Bu darsda jarayon holatini aniq belgilash, takroriy kodni `dx`/`dy` massivlari bilan yo'qotish, kodni kichik funksiyalarga bo'lish va uni sekin yechim bilan solishtirib tekshirishni o'rganasiz.
+Robot xarita bo'ylab yuradi, buriladi, devorga uriladi. Shartni o'qishingiz bilan nima qilish kerakligi tushunarli. Lekin ko'p ball aynan shunday masalalarda yo'qoladi. Bir joyda `+1` o'rniga `-1` yoziladi, boshqa joyda qator bilan ustun almashib qoladi. Natijada dastur namunadan o'tadi, yashirin testlarda esa xato beradi.
+
+Bu darsda uzun kodni tartibli, qisqa va tekshirish oson qilib yozishni o'rganasiz.
 
 ## Muammo
 
-$n\times m$ o'lchamli xarita berilgan. Qatorlar yuqoridan pastga 1 dan $n$ gacha, ustunlar chapdan o'ngga 1 dan $m$ gacha raqamlangan. `.` — bo'sh katak, `#` — to'siq. Bitta katakda robot turibdi: undagi harf robot qaragan tomonni bildiradi — `N` yuqoriga, `E` o'ngga, `S` pastga, `W` chapga. Robot katagi bo'sh hisoblanadi.
+$n\times m$ xarita berilgan: `.` — bo'sh katak, `#` — to'siq. Qatorlar yuqoridan pastga, ustunlar chapdan o'ngga 1 dan raqamlangan. Bitta katakda robot turibdi. Undagi harf robot qayoqqa qaraganini bildiradi: `N` — yuqoriga, `E` — o'ngga, `S` — pastga, `W` — chapga. Robot katagi ham bo'sh hisoblanadi.
 
-Keyin $s$ buyruqlar satri beriladi. `L` va `R` — joyida 90° chapga yoki o'ngga burilish, `F` — qaragan tomonga bir katak yurish, `B` — yuzini o'girmasdan bir katak orqaga yurish. Yuriladigan katak xaritadan tashqarida yoki to'siq bo'lsa, robot joyida qoladi. Barcha buyruqlardan keyin robot qayerda turganini, qaysi tomonga qaraganini va jami nechta turli katakda bo'lganini (boshlang'ich katak ham kiradi) chiqaring.
+Keyin $s$ buyruqlar satri keladi:
+
+- `L` va `R` — joyida 90° chapga yoki o'ngga burilish;
+- `F` — qaragan tomonga bir katak yurish;
+- `B` — burilmasdan bir katak orqaga yurish.
+
+Yuriladigan katak to'siq yoki xaritadan tashqarida bo'lsa, robot joyida qoladi.
 
 - **Kirish:** birinchi qatorda $n$ va $m$, keyingi $n$ ta qatorda xarita, oxirgi qatorda $s$.
-- **Chiqish:** birinchi qatorda robotning qatori, ustuni va yo'nalish harfi, ikkinchi qatorda turli kataklar soni.
-- **Cheklovlar:** $1\le n,m\le1000$, $1\le|s|\le2\cdot10^5$; xaritada `N`, `E`, `S`, `W` harflaridan aynan bittasi bor.
+- **Chiqish:** birinchi qatorda robotning oxirgi qatori, ustuni va yo'nalish harfi. Ikkinchi qatorda robot bo'lgan turli kataklar soni, boshlang'ich katak ham kiradi.
+- **Cheklovlar:** $1\le n,m\le1000$, $1\le|s|\le2\cdot10^5$, robot aynan bitta.
 - Vaqt chegarasi: 1 soniya. Xotira chegarasi: 256 MB.
 
 Kirish:
@@ -35,229 +43,273 @@ Chiqish:
 5
 ```
 
-Robot $(3,2)$ da yuqoriga qarab turibdi va birinchi `F` da to'siqqa uriladi. Keyin chapga burilib $(3,1)$ ga o'tadi, keyingi `F` da xarita chetiga tiraladi. Oxirida u $(1,1)$ da o'ngga qarab turadi va 5 ta turli katakda bo'lgan.
+Eng sodda usul — har bir holatga alohida `if`:
 
-Bu masalada tezlik muammo emas. Xaritani o'qish $nm=10^6$ ta belgi, har bir buyruq bir necha amal — jami $10^6+2\cdot10^5$ atrofida. "Brute force va Big-O" darsidagi baho bo'yicha bu juda kam. Qiyinchilik boshqa joyda — kodni xatosiz yozishda. Eng to'g'ridan-to'g'ri yo'l — yo'nalishni harf sifatida saqlab, har bir holatga alohida `if` yozish: burilishlar uchun $4\cdot2=8$ ta holat, yurishlar uchun yana $4\cdot2=8$ ta. 16 ta deyarli bir xil bo'lakning bittasida xato bo'lsa, u faqat robot aynan o'sha tomonga o'sha buyruq bilan yurganda ko'rinadi.
+```cpp
+if (c == 'F' && dir == 'N' && x > 0 && g[x - 1][y] != '#') x--;
+if (c == 'F' && dir == 'S' && x < n - 1 && g[x + 1][y] != '#') x++;
+// ... yana 14 ta shunday qator
+```
+
+Tezlik bu yerda muammo emas: xaritada $10^6$ ta belgi, buyruqlar $2\cdot10^5$ ta. Muammo — qatorlar soni. Yurish uchun $2\cdot4=8$ ta, burilish uchun yana 8 ta holat bor.
+
+Kuch qayerga ketyapti? O'n olti marta deyarli bir xil qator yozamiz. Bittasida xato bo'lsa, u faqat robot aynan o'sha tomonga o'sha buyruq bilan yurganda ko'rinadi.
 
 ## G'oya
 
-### Avval holatni yozing
+### Robotni kuzatamiz
 
-Kodga o'tishdan oldin o'zingizga savol bering: robot haqida istalgan paytda nimani bilsak, qolgan buyruqlarni bajara olamiz? Javob: qator, ustun, yo'nalish va hozirgacha bo'lingan kataklar. Shu ma'lumotlar jamlanmasi **holat (state)** deyiladi. Shartda tasvirlangan jarayonni holatma-holat aynan takrorlash **simulyatsiya (simulation)** deyiladi.
+Namunani qo'lda yurgizamiz. Chizmada harf — robot va u qaragan tomon, `*` — robot bo'lib ketgan katak. Tepadagi son — nechta buyruq bajarilgani.
 
-Holatni yozib qo'yish har bir buyruq nimani o'zgartirishi va nimani o'zgartirmasligini aniq ko'rsatadi. `L` va `R` faqat yo'nalishni o'zgartiradi. `F` va `B` faqat joyni o'zgartiradi, `B` yo'nalishga umuman tegmaydi. Bizda holat: `x` (qator), `y` (ustun), `d` (yo'nalish), `seen` jadvali va undagi birlar soni `cnt`.
+```text
+0      2      3      7      9      10
+....   ....   ....   N...   *E..   E*..
+.#..   .#..   .#..   *#..   *#..   *#..
+.N..   .W..   W*..   **..   **..   **..
+```
 
-### Yo'nalishlar massivi
+1. `F`: yuqorida to'siq, robot joyida qoladi. `L`: chapga buriladi.
+2. `F`: chapdagi katakka o'tadi.
+3. `F`: xarita cheti, joyida qoladi. `R`: yana yuqoriga qaraydi. `F`, `F`: ikki katak yuqoriga.
+4. `R`: o'ngga buriladi. `F`: bir katak o'ngga.
+5. `B`: orqaga qaytadi, lekin hali ham o'ngga qarab turibdi.
 
-Tomonlarni soat strelkasi bo'yicha 0 dan 3 gacha raqamlaymiz va har biri uchun bir qadamda qator va ustun qanchaga o'zgarishini yozamiz:
+Robot 5 ta turli katakda bo'ldi, oxirida 1-qator, 1-ustunda.
 
-| $d$ | Harf | Qayoqqa | `dx[d]` (qator) | `dy[d]` (ustun) |
+Buyruqni bajarish uchun bizga ozgina narsa kerak bo'ldi: robot qayerda, qayoqqa qaragan va qayerlarda bo'lgan. `L` va `R` faqat tomonni o'zgartirdi, `F` va `B` faqat joyni.
+
+**Jarayonni davom ettirish uchun uning tarixi emas, faqat hozirgi ko'rinishi kerak.**
+
+### Holat va yo'nalishlar massivi
+
+Jarayonni davom ettirishga yetadigan ma'lumotlar **holat (state)** deyiladi. Bizda bu: `x` — qator, `y` — ustun, `d` — yo'nalish, `seen` — robot bo'lgan kataklar va `cnt` — ularning soni. Shartdagi jarayonni qadam-baqadam takrorlash esa **simulyatsiya (simulation)** deyiladi.
+
+Endi 16 ta `if` dan qutulamiz. Tomonlarni soat mili bo'yicha raqamlaymiz va har biriga bir qadamda qator va ustun qanchaga o'zgarishini yozamiz:
+
+| `d` | Harf | Tomon | `dx[d]` | `dy[d]` |
 |---|---|---|---|---|
-| 0 | N | yuqoriga | −1 | 0 |
-| 1 | E | o'ngga | 0 | 1 |
-| 2 | S | pastga | 1 | 0 |
-| 3 | W | chapga | 0 | −1 |
+| $0$ | `N` | yuqori | $-1$ | $0$ |
+| $1$ | `E` | o'ng | $0$ | $1$ |
+| $2$ | `S` | past | $1$ | $0$ |
+| $3$ | `W` | chap | $0$ | $-1$ |
 
-Bu ikki massiv **yo'nalishlar massivi (direction arrays)** deyiladi. Endi 16 ta `if` o'rniga to'rtta formula yetadi. O'ngga burilish: $d\to(d+1)\bmod4$, chapga burilish: $d\to(d+3)\bmod4$, orqa tomon: $(d+2)\bmod4$, $k$ tomonga bir qadam: $(x,y)\to(x+dx_k,\;y+dy_k)$. Raqamlash soat strelkasi bo'yicha bo'lgani uchun o'ngdagi tomon — keyingi raqam, qarama-qarshi tomon esa ikki qadam narida.
+Bu ikki massiv **yo'nalishlar massivi (direction arrays)** deyiladi. Masalan, robot 3-qator, 1-ustunda `N` ga qarab tursa, `F` dan keyin qator $3+(-1)=2$, ustun $1+0=1$ bo'ladi.
+
+1. Holatni yozib olamiz: `x`, `y`, `d`, `seen`, `cnt`.
+2. O'ngga burilish — keyingi raqam: `d = (d + 1) % 4`. Chapga — oldingisi: `d = (d + 3) % 4`.
+3. `F` da `d` tomonga, `B` da qarama-qarshi `(d + 2) % 4` tomonga yuramiz.
+4. Yurishda avval yangi katakni hisoblaymiz. U bo'sh bo'lsa, o'tamiz, bo'lmasa, hech narsani o'zgartirmaymiz.
 
 > [!NOTE]
 > To'xtang va o'ylang: chapga burilish uchun nega `(d - 1) % 4` emas, `(d + 3) % 4` yozdik?
 
-C++ da manfiy sonning qoldig'i manfiy: $d=0$ da `(0 - 1) % 4` natijasi $-1$, `dx[-1]` esa massivdan tashqaridagi xotira. $+3$ qo'shish 4 ga bo'lganda xuddi $-1$ bilan bir xil qoldiq beradi, lekin son hech qachon manfiy bo'lmaydi.
+<details>
+<summary>Javobni ko'rish</summary>
 
-### Kodni funksiyalarga bo'lish
+`d = 0` da `(0 - 1) % 4` C++ da $-1$ beradi, `dx[-1]` esa massivdan tashqarida. Uch marta o'ngga burilish bir marta chapga burilish bilan bir xil, `d + 3` esa hech qachon manfiy bo'lmaydi.
 
-Har bir funksiya bitta ishni bajarsin va uni alohida tekshirish mumkin bo'lsin. `inside(i, j)` katak xarita ichidami, deb so'raydi; `isFree(i, j)` bunga "to'siq emas" shartini qo'shadi. `tryMove(k)` $k$ tomonga bir qadam qo'yadi, yo'l yopiq bo'lsa, hech narsani o'zgartirmaydi. `doCommand(ch)` bitta buyruqni bajaradi. `simulate(grid, s)` holatni boshidan o'rnatadi, buyruqlarni bajaradi va javob matnini qaytaradi.
-
-`main` esa faqat o'qiydi va chiqaradi. Javob satr ko'rinishida qaytgani uchun `simulate` ni boshqa yechim bilan solishtirish oson — buni "Variantlar" bo'limida ishlatamiz.
+</details>
 
 ### Nega bu to'g'ri?
 
-Har bir buyruqdan keyin ham to'g'ri qoladigan tasdiqni "Ikki ko'rsatkich" darsida o'zgarmas shart deb atagan edik. Bizda uchta shunday shart bor:
+Har bir buyruqdan keyin uch narsa to'g'ri qoladi. Robot xarita ichidagi bo'sh katakda turibdi. `d` 0 dan 3 gacha. `cnt` — robot bo'lgan turli kataklar soni. Bu — "Ikki ko'rsatkich" darsidagi kabi **o'zgarmas shart (invariant)**.
 
-1. Robot xarita ichida va bo'sh katakda turibdi.
-2. $0\le d\le3$.
-3. `seen[i][j] = 1` aynan robot bo'lgan kataklarda, `cnt` esa ularning soni.
-
-Boshida uchalasi to'g'ri: robot o'z katagida, $d$ — `NESW` satridagi o'rin, faqat bitta katak belgilangan. `L` va `R` faqat $d$ ni o'zgartiradi va $\bmod 4$ uni 0–3 oralig'ida saqlaydi. `tryMove` joyni faqat `isFree` rost bo'lganda o'zgartiradi, yangi katakni belgilaydi va `cnt` ni aynan katak 0 dan 1 ga o'tganda oshiradi.
-
-Demak, har bir buyruq o'zgarmas shartlarni saqlaydi va oxirida chiqarilgan qiymatlar to'g'ri. Ularni kodda `assert` bilan ham tekshiramiz — bu haqda kod ostida.
-
-> [!TIP]
-> Yuborishdan oldin **chegaraviy holatlar (edge cases)** ni qo'lda sinang: $1\times1$ xarita; to'rt tomoni to'siq bilan o'ralgan robot; xarita chetida tashqariga qarab turgan robot; faqat burilishlardan iborat $s$; `N` dan `L` va `W` dan `R` (0 va 3 orasidagi o'tish); orqasida to'siq turgan robotga `B`.
+Burilish faqat `d` ni o'zgartiradi va `% 4` uni chegarada ushlab turadi. Yurish joyni faqat yangi katak bo'sh bo'lsa o'zgartiradi. `cnt` esa faqat katak birinchi marta ko'rilganda oshadi. Shuning uchun namunada oxirgi `B` dan keyin ham 5 bo'lib qoldi.
 
 ## Amalga oshirish
+
+Har bir funksiya bitta ish qiladi: `isFree` katakni tekshiradi, `tryMove` bir qadam yuradi, `doCommand` bitta buyruqni bajaradi. `simulate` hammasini birlashtiradi.
+
+> [!NOTE] C++ eslatma: `vector<string>` — xarita
+> `vector<string> g` — satrlar ro'yxati. `g[i]` — xaritaning bitta qatori, `g[i][j]` — shu qatordagi bitta belgi. `g.size()` qatorlar soni, `g[0].size()` esa ustunlar soni.
 
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
 
-// Yo'nalishlar soat strelkasi bo'yicha: 0 — N, 1 — E, 2 — S, 3 — W.
-// x — qator (pastga o'sadi), y — ustun (o'ngga o'sadi).
-const int dx[4] = {-1, 0, 1, 0};
-const int dy[4] = {0, 1, 0, -1};
+// Soat mili bo'yicha: 0 — N, 1 — E, 2 — S, 3 — W.
+const int dx[4] = {-1, 0, 1, 0};  // qator o'zgarishi
+const int dy[4] = {0, 1, 0, -1};  // ustun o'zgarishi
 const string DIRS = "NESW";
 
-int n, m;
-vector<string> g;           // xarita: faqat '.' va '#'
-int x, y, d;                // robot holati: qator, ustun, yo'nalish
-vector<vector<char>> seen;  // seen[i][j] = 1 — robot (i, j) da bo'lgan
-int cnt;                    // seen dagi birlar soni
+int n, m, x, y, d, cnt;
+vector<string> g;
+vector<vector<int>> seen;  // seen[i][j] = 1 — robot bu katakda bo'lgan
 
-bool inside(int i, int j) { return 0 <= i && i < n && 0 <= j && j < m; }
-bool isFree(int i, int j) { return inside(i, j) && g[i][j] != '#'; }
+bool isFree(int i, int j) {
+    if (i < 0 || i >= n || j < 0 || j >= m) return false;
+    return g[i][j] != '#';
+}
 
-// k yo'nalishda bir qadam; yo'l yopiq bo'lsa, robot joyida qoladi.
 void tryMove(int k) {
     int nx = x + dx[k], ny = y + dy[k];
     if (!isFree(nx, ny)) return;
-    x = nx; y = ny;
-    if (!seen[x][y]) {
-        seen[x][y] = 1;
-        cnt++;
-    }
+    x = nx;
+    y = ny;
+    if (seen[x][y] == 0) cnt++;
+    seen[x][y] = 1;
 }
 
-void doCommand(char ch) {
-    if (ch == 'L') d = (d + 3) % 4;
-    else if (ch == 'R') d = (d + 1) % 4;
-    else if (ch == 'F') tryMove(d);
-    else tryMove((d + 2) % 4);  // 'B': orqaga, yuz o'girmasdan
+void doCommand(char c) {
+    if (c == 'L') d = (d + 3) % 4;
+    if (c == 'R') d = (d + 1) % 4;
+    if (c == 'F') tryMove(d);
+    if (c == 'B') tryMove((d + 2) % 4);
 }
 
-// Butun yechim: xarita va buyruqlardan javob matnini quradi.
-string simulate(const vector<string>& grid, const string& s) {
+// Javob: qator, ustun, yo'nalish raqami, kataklar soni.
+vector<int> simulate(const vector<string>& grid, const string& s) {
     g = grid;
     n = g.size();
     m = g[0].size();
     for (int i = 0; i < n; i++)
-        for (int j = 0; j < m; j++) {
-            size_t p = DIRS.find(g[i][j]);
-            if (p == string::npos) continue;
-            x = i; y = j; d = (int)p;  // robot topildi
-            g[i][j] = '.';
-        }
-    seen.assign(n, vector<char>(m, 0));
+        for (int j = 0; j < m; j++)
+            for (int k = 0; k < 4; k++)
+                if (g[i][j] == DIRS[k]) { x = i; y = j; d = k; }
+    seen.assign(n, vector<int>(m, 0));
     seen[x][y] = 1;
     cnt = 1;
-    for (char ch : s) {
-        doCommand(ch);
-        assert(isFree(x, y) && 0 <= d && d < 4);  // o'zgarmas shart
-    }
-    return to_string(x + 1) + " " + to_string(y + 1) + " " + DIRS[d] + "\n" + to_string(cnt) + "\n";
+    for (char c : s) doCommand(c);
+    return {x + 1, y + 1, d, cnt};
 }
 
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
+
     int rows, cols;
     cin >> rows >> cols;
     vector<string> grid(rows);
-    for (auto& row : grid) cin >> row;
+    for (int i = 0; i < rows; i++) cin >> grid[i];
     string s;
     cin >> s;
-    cout << simulate(grid, s);
+
+    vector<int> ans = simulate(grid, s);
+    cout << ans[0] << ' ' << ans[1] << ' ' << DIRS[ans[2]] << '\n';
+    cout << ans[3] << '\n';
     return 0;
 }
 ```
 
-- Ichkarida indekslar 0 dan boshlanadi (`string` qatorlari shunday), chiqishda esa `x + 1`, `y + 1`: 1 dan boshlanadigan raqamlash faqat chiqishda paydo bo'ladi.
-- `isFree` avval `inside` ni tekshiradi: `&&` birinchi shart yolg'on bo'lsa, ikkinchisini hisoblamaydi, shuning uchun `g[i][j]` faqat xarita ichida o'qiladi.
-- Robot katagi `'.'` ga almashtiriladi: xaritada faqat ikki xil belgi qoladi va `isFree` sodda bo'ladi.
-- `simulate` barcha global holatni o'zi qayta o'rnatadi, shuning uchun uni bir dasturda ko'p marta chaqirish xavfsiz.
-- `assert(shart)` shart yolg'on bo'lsa, dasturni darhol to'xtatadi: o'zgarmas shart buzilgan qadam shu zahoti ko'rinadi. U har bir buyruqqa $O(1)$ ish qo'shadi. Barcha sonlar kichik (`cnt` $\le10^6$), `int` yetarli.
+- Kod ichida qator va ustunlar 0 dan boshlanadi. Bitta qo'shish faqat javobda: `x + 1`, `y + 1`.
+- `isFree` avval chegarani tekshiradi, keyin katakni o'qiydi. Tartib muhim.
+- `simulate` butun holatni boshidan o'rnatadi, shuning uchun uni ketma-ket ko'p marta chaqirish mumkin.
+
+> [!TIP] Yuborishdan oldin sinang
+> Kirishning eng kichik, eng katta yoki g'ayrioddiy ko'rinishi **chegaraviy holat (edge case)** deyiladi. Bu masalada: $1\times1$ xarita, to'rt tomoni to'siq robot, chetda tashqariga qarab turgan robot, faqat burilishlar.
 
 ## Misol
 
-Namunani kuzatamiz. Jadvaldagi koordinatalar chiqishdagidek 1 dan boshlanadi; kod ichida ular bittaga kichik.
+Xarita $2\times2$: birinchi qator `W#`, ikkinchi qator `..`. Buyruqlar: `RBFRF`. Jadvalda buyruq bajarilgandan keyingi holat, `x` va `y` koddagidek 0 dan boshlanadi. Boshida `x = 0`, `y = 0`, `d = 3`, `cnt = 1`.
 
-| Qadam | Buyruq | Yo'nalish | Maqsad katak | Natija | Joy | `cnt` |
-|---|---|---|---|---|---|---|
-| boshi | — | N | — | — | $(3,2)$ | 1 |
-| 1 | F | N | $(2,2)$ | to'siq, joyida | $(3,2)$ | 1 |
-| 2 | L | W | — | $d=(0+3)\bmod4=3$ | $(3,2)$ | 1 |
-| 3 | F | W | $(3,1)$ | yurdi | $(3,1)$ | 2 |
-| 4 | F | W | $(3,0)$ | xaritadan tashqarida | $(3,1)$ | 2 |
-| 5 | R | N | — | $d=(3+1)\bmod4=0$ | $(3,1)$ | 2 |
-| 6 | F | N | $(2,1)$ | yurdi | $(2,1)$ | 3 |
-| 7 | F | N | $(1,1)$ | yurdi | $(1,1)$ | 4 |
-| 8 | R | E | — | $d=1$ | $(1,1)$ | 4 |
-| 9 | F | E | $(1,2)$ | yurdi | $(1,2)$ | 5 |
-| 10 | B | E | $(1,1)$ | yurdi, katak oldin ko'rilgan | $(1,1)$ | 5 |
+| № | $\mathtt{x}$ | $\mathtt{y}$ | $\mathtt{d}$ | $\mathtt{cnt}$ | Harakat |
+|---|---|---|---|---|---|
+| 1 | $0$ | $0$ | $0$ | $1$ | `R`: burildi |
+| 2 | $1$ | $0$ | $0$ | $2$ | `B`: pastga |
+| 3 | $0$ | $0$ | $0$ | $2$ | `F`: yuqoriga |
+| 4 | ? | ? | ? | ? | `R` |
+| 5 | ? | ? | ? | ? | `F` |
 
-Natija: `1 1 E` va `5`. 1- va 4-qadamlarda robot ikki xil sabab bilan joyida qoldi: to'siq va xarita cheti. 2- va 5-qadamlar 0 va 3 orasidagi o'tishni tekshiradi. 10-qadamda `B` robotni orqaga surdi, lekin yo'nalish `E` bo'lib qoldi va `cnt` oshmadi.
+1. `W` dan o'ngga burilish: $(3+1)\bmod4=0$, ya'ni `N`.
+2. Robot yuqoriga qarab turib, orqaga — pastga yurdi.
+3. Boshlang'ich katakka qaytdi. U oldin ko'rilgan, `cnt` oshmadi.
+
+Oxirgi ikki qatorni o'zingiz to'ldiring. Dastur nima chiqaradi?
+
+<details>
+<summary>Tekshirish</summary>
+
+4-qadam: `x = 0`, `y = 0`, `d = 1`, `cnt = 2` — o'ngga burildi.
+
+5-qadam: hech narsa o'zgarmaydi, o'ngda to'siq turibdi.
+
+Dastur `1 1 E` va `2` ni chiqaradi.
+
+</details>
 
 ## Murakkablik
 
-Xaritani o'qish va robotni topish $O(nm)$, har bir buyruq $O(1)$. Umumiy vaqt **$O(nm+|s|)$**: eng katta chegaralarda taxminan $10^6+2\cdot10^5=1{,}2\cdot10^6$ ta asosiy qadam. Xotira **$O(nm)$**: `grid`, uning nusxasi `g` va `seen` — har biri taxminan $10^6$ bayt, jami 3 MB atrofida.
+Xaritani o'qish va robotni topish $O(nm)$, har bir buyruq $O(1)$. Umumiy vaqt **$O(nm+|s|)$**. Eng katta cheklovda bu taxminan $1{,}2\cdot10^6$ ta qadam, 1 soniyaga bemalol sig'adi.
+
+Xotira $O(nm)$: `seen` da $10^6$ ta `int`, taxminan 4 MB. 16 ta `if` li usul ham xuddi shuncha vaqt oladi. Biz tezlikni emas, kodning ishonchliligini yaxshiladik: to'rtta tomon uchun bitta `tryMove`.
 
 ## Variantlar
 
-Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Dastlabki uchtasi alohida dasturlar uchun: `dx`, `dy` asosiy koddagidek e'lon qilingan, `n`, `m` va kerakli massivlar o'qilgan deb hisoblaymiz. Stress-test parchasi esa asosiy kod bilan bitta faylda turadi.
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. `dx` va `dy` asosiy koddagidek, kirish o'qilgan deb hisoblaymiz.
 
 ### Matritsani 90° burish
 
-$n\times m$ matritsani soat strelkasi bo'yicha 90° bursak, $m\times n$ matritsa hosil bo'ladi: $a$ ning $i$-qatori $b$ ning oxiridan $i$-ustuniga aylanadi.
+"Ikkita rasm berilgan. Birinchisini 90° dan bir necha marta burib, ikkinchisini hosil qilish mumkinmi?"
+
+Burish — yechimning bir qadami: uni alohida funksiya qilamiz va to'rttagacha holatni solishtiramiz. Soat mili bo'yicha burganda birinchi qator oxirgi ustunga aylanadi:
 
 ```cpp
-vector<vector<int>> b(m, vector<int>(n));
-for (int i = 0; i < n; i++)
-    for (int j = 0; j < m; j++)
-        b[j][n - 1 - i] = a[i][j];
+vector<string> turn(const vector<string>& a) {
+    int n = a.size(), m = a[0].size();
+    vector<string> b(m, string(n, '.'));  // o'lchamlar almashadi
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < m; j++)
+            b[j][n - 1 - i] = a[i][j];
+    return b;
+}
+
+bool same = false;
+for (int k = 0; k < 4; k++) {
+    if (a == target) same = true;
+    a = turn(a);
+}
 ```
 
-$a=\begin{pmatrix}1&2&3\\4&5&6\end{pmatrix}$ dan $b=\begin{pmatrix}4&1\\5&2\\6&3\end{pmatrix}$ chiqadi. Formulani kvadrat bo'lmagan matritsada tekshiring: $n$ va $m$ almashib ketsa, $3\times3$ da xato ko'rinmaydi. Vaqt $O(nm)$.
+`123`, `456` qatorlaridan `41`, `52`, `63` chiqadi. Formulani doim $n\ne m$ bo'lgan misolda sinang.
 
 ### Spiral bo'ylab to'ldirish
 
-$n\times m$ jadvalni 1 dan $nm$ gacha sonlar bilan chap yuqori burchakdan boshlab soat strelkasi bo'yicha spiral qilib to'ldiramiz. Bu — o'sha robot: oldinga yuradi, devorga yoki to'ldirilgan katakka duch kelsa, o'ngga buriladi.
+"$n\times m$ jadvalni chap yuqori burchakdan boshlab, soat mili bo'yicha spiral qilib 1 dan $nm$ gacha sonlar bilan to'ldiring."
+
+Bu — o'sha robot. U oldinga yuradi, yo'l yopiq bo'lsa, o'ngga buriladi. To'ldirilgan katak ham devor hisoblanadi:
 
 ```cpp
-vector<vector<int>> a(n, vector<int>(m, 0));  // 0 — hali to'ldirilmagan
-int x = 0, y = 0, d = 1;                       // (0, 0) dan o'ngga qarab
+vector<vector<int>> a(n, vector<int>(m, 0));  // 0 — hali bo'sh
+int x = 0, y = 0, d = 1;                      // o'ngga qarab turibdi
 for (int v = 1; v <= n * m; v++) {
     a[x][y] = v;
     int nx = x + dx[d], ny = y + dy[d];
     if (nx < 0 || nx >= n || ny < 0 || ny >= m || a[nx][ny] != 0) {
-        d = (d + 1) % 4;  // devor yoki to'ldirilgan katak: o'ngga buriladi
-        nx = x + dx[d]; ny = y + dy[d];
+        d = (d + 1) % 4;
+        nx = x + dx[d];
+        ny = y + dy[d];
     }
-    x = nx; y = ny;
+    x = nx;
+    y = ny;
 }
 ```
 
-$3\times4$ uchun natija: $\begin{pmatrix}1&2&3&4\\10&11&12&5\\9&8&7&6\end{pmatrix}$. Oxirgi sondan keyin $(x,y)$ xaritadan chiqib ketishi mumkin, lekin sikl tugagani uchun u katakka murojaat qilinmaydi. Vaqt $O(nm)$.
+$3\times4$ jadvalda qatorlar shunday chiqadi:
 
-### Vaqt va sana
-
-"Soat `HH:MM` da, $k$ daqiqadan keyin soat necha bo'ladi?" ($0\le k\le10^9$). Vaqtni yarim tundan beri o'tgan daqiqalarga aylantirib, sutkadagi $24\cdot60=1440$ daqiqa bo'yicha qoldiq olamiz. Chiqishda bir xonali sonlar oldiga `0` qo'yish kerak:
-
-```cpp
-int h, mm, k;
-char colon;
-cin >> h >> colon >> mm >> k;  // "23:45 30" -> h = 23, mm = 45, k = 30
-int t = (h * 60 + mm + k) % 1440;
-cout << setw(2) << setfill('0') << t / 60 << ':' << setw(2) << t % 60 << '\n';
+```text
+ 1  2  3  4
+10 11 12  5
+ 9  8  7  6
 ```
-
-`23:45` va $k=30$ uchun `00:15` chiqadi. `setfill('0')` bir marta qo'yilsa saqlanib qoladi, `setw(2)` esa faqat keyingi bitta qiymatga ta'sir qiladi. `int` yetadi: $1439+10^9<2^{31}-1$. Sanalarda esa oylar uzunligini massivda saqlang va fevralga kabisa yilida bir kun qo'shing: `yr` yili kabisa, agar `(yr % 4 == 0 && yr % 100 != 0) || yr % 400 == 0`. Masalan, 2000-yil kabisa, 1900-yil esa yo'q.
 
 ### Sekin yechim bilan stress-test
 
-Ikkinchi, sodda yechimni yozing: "Muammo" bo'limidagi 16 ta `if` li versiya, ko'rilgan kataklar esa `set<pair<int, int>>` da. U sekinroq va uzunroq, lekin boshqacha yozilgani uchun xatolari ham boshqa joyda bo'ladi. Uni `string slow(vector<string> grid, string s)` deb nomlab, ko'p tasodifiy kichik testlarda `simulate` bilan solishtiramiz. Bu — "Greedy algoritmlar" darsidan tanish stress-test:
+"Kod uzun, namuna o'tdi, lekin javob noto'g'ri. Xato qayerda?"
+
+"Greedy algoritmlar" darsidagi **stress-test (stress testing)** bu yerda ham ishlaydi. Ikkinchi yechim — Muammo'dagi 16 ta `if` li usul, ko'rilgan kataklar esa `set` da. Uni `slow(grid, s)` deb nomlab, `simulate` bilan solishtiramiz:
 
 ```cpp
-mt19937 rng(1);  // tasodifiy sonlar generatori
+mt19937 rng(1);
 for (int it = 1; it <= 3000; it++) {
     int rows = rng() % 4 + 1, cols = rng() % 4 + 1;
     vector<string> grid(rows, string(cols, '.'));
-    for (auto& row : grid)
-        for (char& ch : row)
-            if (rng() % 3 == 0) ch = '#';
-    grid[rng() % rows][rng() % cols] = "NESW"[rng() % 4];  // robot
+    for (int i = 0; i < rows; i++)
+        for (int j = 0; j < cols; j++)
+            if (rng() % 3 == 0) grid[i][j] = '#';
+    grid[rng() % rows][rng() % cols] = DIRS[rng() % 4];  // robot
     string s;
     int len = rng() % 15 + 1;
-    for (int k = 0; k < len; k++) s += "LRFB"[rng() % 4];
+    for (int i = 0; i < len; i++) s += "LRFB"[rng() % 4];
     if (simulate(grid, s) != slow(grid, s)) {
         cout << "Farq: test #" << it << '\n';
         break;
@@ -265,65 +317,76 @@ for (int it = 1; it <= 3000; it++) {
 }
 ```
 
-$4\times4$ gacha xaritalar va 15 tagacha buyruq chegaraviy holatlarni tez-tez hosil qiladi: robot chetda, to'siqlar orasida, $1\times1$ xaritada. Farq chiqsa, testni chop eting va ikkala yechimni qo'lda kuzating.
+Ikki yechim boshqacha yozilgani uchun ularning xatolari ham boshqa joyda bo'ladi. Farq chiqsa, kichik testni chop etib, qo'lda kuzatamiz.
 
 ## Ko'p uchraydigan xatolar
 
-### Qator va ustunni adashtirish
+### Qator va ustunni almashtirish
 
-Matematikada $x$ — gorizontal o'q, bizda esa `x` — qator. `dx` va `dy` ni almashtirib qo'ysangiz, robot yuqoriga emas, chapga yuradi. Kvadrat xaritadagi simmetrik testda bu sezilmasligi mumkin. O'zgaruvchi ma'nosini izohda yozing va kodni $n\ne m$ bo'lgan xaritada sinang.
+Matematikada $x$ — gorizontal o'q, bizda esa `x` — qator. `dx` va `dy` almashib qolsa, `N` robotni chapga yurgizadi. Namunada joy tasodifan to'g'ri chiqadi (`1 1 E`), lekin kataklar soni 5 o'rniga 4 bo'ladi. Tuzatish: o'zgaruvchi ma'nosini izohda yozing va $n\ne m$ xaritada sinang.
 
-### 0 va 1 dan boshlanadigan indekslarni aralashtirish
+### Bitta qo'shishni unutish
 
-Xarita 0 dan saqlanib, chegara `1 <= i && i <= n` deb tekshirilsa, robot birinchi qatorga (0-indeks) hech qachon kira olmaydi, oxirgi qatordan esa mavjud bo'lmagan $n$-indeksli qatorga o'tib ketadi. Bitta uslubni tanlang va uni faqat kirish hamda chiqishda almashtiring.
+Kodda sanoq 0 dan, shartda 1 dan. `x + 1` o'rniga `x` chiqarilsa, namunada `1 1 E` o'rniga `0 0 E` chiqadi. Tuzatish: ichkarida doim 0 dan sanang, faqat javobda 1 qo'shing.
+
+### Oldingi testdan qolgan holat
+
+Bitta kirishda bir nechta test bo'lsin. `cnt = 1` va `seen.assign(...)` faqat bir marta bajarilsa, ikkinchi test birinchisining kataklarini ham sanaydi. Masalan, `E.` xaritada avval `F`, keyin `L` buyrug'i: ikkinchi javob 1 o'rniga 2 bo'ladi. Tuzatish: butun holatni `simulate` boshida o'rnating.
 
 ### Katakni chegaradan oldin o'qish
 
-`g[nx][ny] != '#' && inside(nx, ny)` tartibida yozilsa, chegara tekshirilguncha xaritadan tashqaridagi katak o'qilib bo'ladi. Shartlar tartibi muhim: avval `inside`, keyin katakning o'zi.
-
-### Ko'p testda eski holatni qoldirish
-
-Kirishda bir nechta test bo'lsa, `seen`, `cnt` va robot holati har bir test boshida qayta o'rnatilishi kerak. Aks holda ikkinchi test birinchisining ko'rilgan kataklarini ham sanaydi. Holatni bitta joyda — `simulate` boshida — o'rnatish bu xatoni yo'qotadi.
-
 > [!WARNING]
-> C++ massiv chegarasidan chiqishni tekshirmaydi: `g[-1][0]` dasturni yiqitmasdan tasodifiy qiymat qaytarishi mumkin. Shuning uchun bunday xato kompyuteringizda ko'rinmay, serverda "Wrong answer" yoki "Runtime error" beradi.
+> `if (g[i][j] == '#' || i < 0)` deb yozilsa, chegara tekshirilguncha xaritadan tashqaridagi katak o'qiladi. C++ buni tekshirmaydi: dastur kompyuteringizda ishlab, serverda yiqilishi mumkin. Eng kichik misol — $1\times1$ xarita, `N` va `F`: dastur `g[-1][0]` ni o'qiydi. Tuzatish: avval chegara, keyin katak.
 
 ## Xulosa
 
-- Kod yozishdan oldin holatni yozing: bizda `x`, `y`, `d`, `seen`, `cnt`; har bir buyruq holatning qaysi qismini o'zgartirishini aniqlang.
-- Yo'nalishlar soat strelkasi bo'yicha: `dx = {-1, 0, 1, 0}`, `dy = {0, 1, 0, -1}`; o'ngga $(d+1)\bmod4$, chapga $(d+3)\bmod4$, orqaga $(d+2)\bmod4$.
-- Har bir funksiya bitta ish qilsin; chegara tekshiruvi `inside` da, holatni o'rnatish `simulate` boshida.
-- O'zgarmas shartlarni yozing va `assert` bilan tekshiring; chegaraviy holatlarni ataylab sinang.
-- Murakkab kodni sekin, boshqacha yozilgan yechim bilan tasodifiy kichik testlarda solishtiring.
+- Koddan oldin holatni yozing va har bir buyruq uning qaysi qismini o'zgartirishini aniqlang.
+- Yo'nalishlarni soat mili bo'yicha raqamlang: o'ngga $+1$, chapga $+3$, orqaga $+2$, hammasi 4 ga bo'lgandagi qoldiq bilan.
+- Har bir funksiya bitta ish qilsin, holat esa bitta joyda o'rnatilsin.
+- Chegaraviy holatlarni ataylab sinang, uzun kodni stress-testdan o'tkazing.
 
-**Qachon kerak?** Shartda jarayon qadam-baqadam tasvirlangan va "oxirida nima bo'ladi?" deb so'ralgan masalalarda: robotlar, o'yin taxtalari, navbatlar, soat va kalendar. Keyingi bo'limda sonlar nazariyasiga o'tamiz va tub sonlardan boshlaymiz.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "buyruqlar bajarilgach, oxirida nima bo'ladi", qadamlar $10^6$ gacha | holatni yozib, simulyatsiya |
+| panjara va "to'rt tomonga yuradi" | `dx` va `dy` massivlari |
+| "rasmni buring", "burib bir xil qilish mumkinmi" | burish funksiyasi va to'rtta holat |
+| "jadvalni spiral bo'ylab to'ldiring" | devorda buriladigan robot |
+| kodda bir xil `if` lar takrorlanadi | farqini massivga chiqaring |
+
+**Ishlamaydi:** qadamlar soni juda katta bo'lsa. $10^{18}$ ta buyruqni bittalab bajarib bo'lmaydi. Unda takrorlanadigan qismni yoki formulani topish kerak.
+
+**Adashtirmang:** greedy algoritmda eng yaxshi tanlovni o'zimiz qidiramiz. Simulyatsiyada tanlov yo'q: shart har qadamda nima qilishni aytib turibdi.
+
+Keyingi bo'limda sonlar nazariyasiga o'tamiz va tub sonlardan boshlaymiz.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
-| Holat | State | Jarayonni davom ettirish uchun yetarli bo'lgan barcha ma'lumotlar. |
-| Simulyatsiya | Simulation | Shartdagi jarayonni qadam-baqadam aynan takrorlash. |
-| Yo'nalishlar massivi | Direction arrays | Har bir tomon uchun qator va ustun o'zgarishini saqlaydigan `dx`, `dy`. |
-| O'zgarmas shart | Invariant | Har bir qadamdan keyin ham to'g'ri qoladigan shart. |
+| Holat | State | Jarayonni davom ettirishga yetadigan ma'lumotlar. |
+| Simulyatsiya | Simulation | Shartdagi jarayonni qadam-baqadam takrorlash. |
+| Yo'nalishlar massivi | Direction arrays | Har bir tomon uchun qator va ustun o'zgarishi: `dx`, `dy`. |
+| O'zgarmas shart | Invariant | Har bir qadamdan keyin ham to'g'ri qoladigan tasdiq. |
 | Chegaraviy holat | Edge case | Kirishning eng kichik, eng katta yoki g'ayrioddiy ko'rinishi. |
 | Stress-test | Stress testing | Ko'p tasodifiy kichik testlarda ikki yechimni solishtirish. |
 
 ### O'zingizni tekshiring
 
-1. Robot `E` ga qarab turibdi. `LLL` dan keyin u qayoqqa qaraydi? Formula bilan hisoblang.
-2. $1\times1$ xarita `N` va $s=$ `FFBB` uchun dastur nima chiqaradi?
-3. Nega `isFree` ichida `inside(i, j)` shartni `g[i][j] != '#'` dan oldin yozish shart?
-4. $2\times3$ matritsa 90° burilgach, natija necha qator va necha ustundan iborat bo'ladi? Yangi matritsaning birinchi qatoriga $a$ ning qaysi elementlari tushadi?
-5. Soat 9:05 ni chiqarishda `setw(2)` faqat soatdan oldin yozilsa (`setfill('0')` bilan), ekranda nima chiqadi?
+1. Qo'lda hisoblang: robot `E` ga qarab turibdi. `LLL` dan keyin `d` nechaga teng va robot qayoqqa qaraydi?
+2. $1\times1$ xaritada `N` turibdi, buyruqlar `FFBB`. Dastur nima chiqaradi?
+3. Xato qayerda? O'yinchi `B` buyrug'ini shunday yozdi: `d = (d + 2) % 4; tryMove(d);`.
+4. Bu yerda shu usul ishlaydimi? "Robot `RF` buyruqlarini $10^{18}$ marta takrorlaydi. Xaritada to'siq va chet yo'q. U qayerda to'xtaydi?"
+5. $2\times3$ matritsa bir marta burilsa, natijada necha qator va necha ustun bo'ladi?
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. `E` — $d=1$. Har bir `L`: $1\to0\to3\to2$, ya'ni `S`. Uch marta chapga burilish bir marta o'ngga burilish bilan bir xil.
-2. `1 1 N` va `1`: har bir yurish xaritadan tashqariga chiqadi, robot joyida qoladi.
-3. Aks holda chegaradan tashqaridagi katak o'qiladi. `&&` chap shart yolg'on bo'lsa, o'ng shartni hisoblamaydi — shuning uchun `inside` birinchi turishi kerak.
-4. 3 qator va 2 ustun. Birinchi qator — $a$ ning birinchi ustuni pastdan yuqoriga: $a_{2,1}$, $a_{1,1}$.
-5. `09:5` — daqiqa oldidan `setw(2)` bo'lmagani uchun 0 qo'shilmaydi.
+1. $1\to0\to3\to2$. `d = 2`, robot pastga (`S`) qaraydi.
+2. `1 1 N` va `1`: hamma yurishlar xaritadan tashqariga.
+3. Robot burilib qoladi, `B` esa yo'nalishni o'zgartirmasligi kerak. Namunada `1 1 E` o'rniga `1 1 W` chiqadi. To'g'risi: `tryMove((d + 2) % 4)`.
+4. To'g'ridan-to'g'ri emas: qadamlar juda ko'p. Lekin to'rt marta `RF` robotni boshlang'ich holatga qaytaradi. $10^{18}$ 4 ga bo'linadi, demak u boshlang'ich joyida to'xtaydi.
+5. 3 qator va 2 ustun.
 
 </details>

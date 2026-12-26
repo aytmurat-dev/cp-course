@@ -5,15 +5,17 @@ prerequisites: [brute-force]
 
 ## Kirish
 
-13 sonini $8+4+1$ ko'rinishida yozish mumkin. 8, 4, 2, 1 qiymatli to'rtta katak ajratsak, 13 ni ifodalash uchun birinchi, ikkinchi va to'rtinchi katakni belgilaymiz: `1101`. Bu sonni 0 va 1 bilan yozishning bir misoli. Dars davomida siz bu yozuvni o'qish, hosil qilish va undagi birlarni sanashni o'rganasiz.
+Sizda 1, 2, 4 va 8 grammli to'rtta tosh bor, har biridan bittadan. 13 grammni qanday yig'asiz? 8, 4 va 1 ni olasiz, 2 ni qoldirasiz. Endi har bir tosh uchun "oldim" ni 1, "olmadim" ni 0 deb yozing. Kattasidan boshlasangiz, `1101` chiqadi.
+
+Kompyuter sonlarni aynan shunday saqlaydi. Bu darsda sonni 0 va 1 bilan yozishni va bunday yozuvni qayta songa aylantirishni o'rganasiz.
 
 ## Muammo
 
-Manfiy bo'lmagan $n$ butun son berilgan. Uning ikkilik yozuvini hamda shu yozuvdagi 1 raqamlari sonini chiqaring.
+Manfiy bo'lmagan butun son $n$ berilgan. Uni 1, 2, 4, 8, 16, … toshlardan yig'ing. Har bir toshdan ko'pi bilan bittasini olish mumkin. Kattasidan boshlab, olingan toshga 1, olinmaganiga 0 yozing. Shu yozuvni va undagi 1 lar sonini chiqaring.
 
-- **Kirish:** bitta butun son $n$, $0\le n\le10^{18}$.
-- **Chiqish:** birinchi qatorda ikkilik yozuv, ikkinchi qatorda birlar soni.
-- Yozuv boshida ortiqcha nollar bo'lmasin. 0 soni `0` deb chiqarilsin.
+- **Kirish:** bitta butun son $n$.
+- **Chiqish:** birinchi qatorda 0 va 1 lardan iborat yozuv, ikkinchi qatorda 1 lar soni.
+- **Cheklovlar:** $0\le n\le10^{18}$. Yozuv boshida ortiqcha nol bo'lmasin. 0 soni `0` deb yoziladi.
 - Vaqt chegarasi: 1 soniya. Xotira chegarasi: 256 MB.
 
 Kirish:
@@ -29,53 +31,78 @@ Chiqish:
 3
 ```
 
-Sonni 0 dan boshlab bittalab sanash shart emas. Bizga faqat uning raqamlari kerak. "Rekursiya asoslari" darsidagi o'nlik raqamlar bilan ishlashni eslasangiz, `% 10` oxirgi raqamni, `/ 10` qolgan qismini bergan edi. Quyida xuddi shu fikrni 2 asosida qo'llaymiz; rekursiya talab qilinmaydi.
+$13=8+4+1$: uchta tosh olindi, 2 grammlisi qoldi.
+
+Eng sodda usul — 0 dan boshlab bittalab sanash: `0`, `1`, `10`, `11`, `100`, … Keyingi yozuvga o'tish uchun oxiridagi 1 larni 0 qilamiz, ulardan oldingi 0 ni esa 1 qilamiz. "To'liq qidiruv" darsidagi `chosen` hisoblagichi ham shunday ishlagan.
+
+$n$ ga yetish uchun $n$ ta qadam kerak. $n=10^{18}$ da bu $10^{18}$ ta qadam. Kompyuter soniyasiga $10^9$ ta qadam bajarsa ham, 30 yildan ko'proq vaqt ketadi.
+
+Vaqt qayerga ketyapti? Bizga faqat bitta sonning yozuvi kerak. Sodda usul esa undan kichik hamma sonlarni ham yozib chiqadi.
 
 ## G'oya
 
-### Xona qiymatlari
+### Eng kichik toshdan boshlaymiz
 
-O'nlikdagi $345$ yozuvi $3\cdot100+4\cdot10+5\cdot1$ degani. O'ngdan chapga xona qiymatlari $1,10,100,\dots$ bo'lib o'sadi. Sonni raqamlar va ularning o'rni orqali yozish qoidasi **pozitsion sanoq sistemasi (positional numeral system)** deyiladi.
+Toshlarni bitta savol bilan aniqlaymiz: 1 grammli tosh kerakmi? Qolgan toshlar — 2, 4, 8 — juft. Faqat juft toshlardan toq son chiqmaydi. 13 toq, demak 1 grammli tosh albatta kerak.
 
-Har bir xona o'ng qo'shnisidan necha marta katta ekanini ko'rsatuvchi son **asos (base)** deyiladi. O'nlik yozuvda asos 10, raqamlar esa 0 dan 9 gacha.
+Uni olib qo'ysak, 12 gramm qoladi. Endi qolgan hamma narsani ikkiga bo'lamiz: 12 o'rniga 6 gramm, 2, 4, 8 toshlar o'rniga 1, 2, 4. Yana o'sha masala chiqdi, faqat son kichraydi. Shu ishni takrorlaymiz:
 
-Ikkilik yozuvda xona qiymatlari $1,2,4,8,16,\dots$. **Ikkilik sanoq sistemasi (binary numeral system)** — asosi 2 bo'lgan, faqat 0 va 1 raqamlari ishlatiladigan sistema. Uning bitta raqami **bit (bit)** deyiladi.
+| № | Son | Toq? | Belgi | Tosh | Qoldi |
+|---|---|---|---|---|---|
+| 1 | $13$ | ha | $1$ | $1$ | $6$ |
+| 2 | $6$ | yo'q | $0$ | $2$ | $3$ |
+| 3 | $3$ | ha | $1$ | $4$ | $1$ |
+| 4 | $1$ | ha | $1$ | $8$ | $0$ |
 
-| Bit o'rni | 3 | 2 | 1 | 0 |
+"Tosh" ustunida boshlang'ich toshning og'irligi yozilgan. 0 qolganda to'xtaymiz.
+
+Belgilar eng kichik toshdan boshlab chiqdi: 1, 0, 1, 1. Masala esa kattasidan boshlashni so'raydi. Teskari o'qiymiz: `1101`.
+
+**Son toq bo'lsa, oxirgi belgi 1, juft bo'lsa 0. Sonni ikkiga bo'lsak, oxirgi belgi tushib qoladi.**
+
+### Ikkilik yozuv
+
+Odatdagi yozuvda ham xonalarning o'z qiymati bor: $345=3\cdot100+4\cdot10+5\cdot1$. Raqamning hissasi uning o'rniga bog'liq. Bunday yozish qoidasi **pozitsion sanoq sistemasi (positional numeral system)** deyiladi. Har bir xona o'ngdagi qo'shnisidan 10 baravar katta. Shu 10 soni sistemaning **asosi (base)** deyiladi.
+
+Toshlarimizda qo'shni xonalar 2 baravar farq qiladi, raqamlar esa faqat 0 va 1. Bu — asosi 2 bo'lgan **ikkilik sanoq sistemasi (binary numeral system)**. Undagi bitta raqam **bit (bit)** deyiladi.
+
+| Bit o'rni | $3$ | $2$ | $1$ | $0$ |
 |---|---|---|---|---|
-| Xona qiymati | 8 | 4 | 2 | 1 |
-| 13 ning biti | 1 | 1 | 0 | 1 |
-| Yig'indiga hissasi | 8 | 4 | 0 | 1 |
+| Xona qiymati | $8$ | $4$ | $2$ | $1$ |
+| 13 ning biti | $1$ | $1$ | $0$ | $1$ |
+| Hissasi | $8$ | $4$ | $0$ | $1$ |
 
-Demak, $1101_2=8+4+1=13$. Pastdagi 2 yozuvning asosini bildiradi. Oddiy `1101` satrini esa qaysi sanoq sistemasida o'qiyotganimizni kontekstdan bilamiz.
+Bitlar **o'ngdan, 0 dan boshlab** raqamlanadi. $k$-bitning qiymati $2^k$: 3-bitniki $2^3=8$. Yozuv ikkilik ekanini pastdagi 2 bildiradi: $1101_2=13$.
 
-Bitlar **o'ngdan 0 dan boshlab** raqamlanadi. $k$-o'rinning qiymati $2^k$. Masalan, 2-bitning qiymati 4, 3-bitniki 8.
+C++ da `n % 2` qoldiqni, ya'ni oxirgi bitni beradi. Butun sonlarda `n / 2` esa shu bitsiz qolgan sonni beradi: `13 / 2` — 6. Endi usulni yozamiz:
 
-### Nega 2 ga bo'lamiz?
-
-13 ni 2 ga bo'lsak, butun qismi 6, qoldig'i 1: $13=2\cdot6+1$. Ikkilik yozuvda ham $1101_2$ ning oxirgi biti 1, qolgan qismi $110_2=6$.
-
-**`n % 2` oxirgi bitni beradi, `n / 2` esa shu bit olib tashlangan sonni beradi.** Sababi: eng o'ngdagi xonadan boshqa barcha xona qiymatlari 2 ga bo'linadi. Ularning hissasi qoldiq bermaydi; qoldiqni faqat oxirgi bit belgilaydi.
-
-Keyin 6 uchun shu ishni takrorlaymiz: $6=2\cdot3+0$. Shunday davom etib, bitlarni o'ngdan chapga yig'amiz.
-
-1. Son 0 bo'lsa, uning yozuvi `0`.
-2. Aks holda `n % 2` ni satr oxiriga qo'shamiz.
-3. `n` ni 2 ga butun bo'lamiz va u musbat ekan, takrorlaymiz.
-4. Yig'ilgan satrni teskari aylantiramiz.
+1. $n=0$ bo'lsa, javob `0`.
+2. `n % 2` ni satr oxiriga qo'shamiz.
+3. `n` ni `n / 2` ga almashtiramiz. U hali 0 bo'lmasa, 2-qadamga qaytamiz.
+4. Satrni teskari aylantiramiz.
 
 > [!NOTE]
-> To'xtang va o'ylang: 6 uchun qoldiqlar `0`, `1`, `1` chiqadi. Natijani `011` deb chiqarish nega noto'g'ri?
+> To'xtang va o'ylang: 6 uchun belgilar 0, 1, 1 tartibida chiqadi. Teskari aylantirmay `011` deb chiqarsak, qaysi son hosil bo'ladi?
 
-Birinchi topilgan 0 eng o'ngdagi bit edi. Uni satrning chap tomoniga yozib qo'ydik. Tartibni tuzatsak, `110` hosil bo'ladi: $4+2=6$. `011` esa $2+1=3$.
+<details>
+<summary>Javobni ko'rish</summary>
 
-### Nega usul barcha bitlarni topadi?
+$011_2=2+1=3$. To'g'ri yozuv `110`: $4+2=6$. Birinchi topilgan bit eng o'ngda turishi kerak.
 
-Har qadamda $n=2q+r$, bu yerda $q$ — butun bo'linma, $r$ esa 0 yoki 1. Qoldiq oxirgi bitni aniq belgilaydi, qolgan bitlar $q$ ichida qoladi. Musbat son 2 ga butun bo'linganda kichrayadi, shuning uchun oxir-oqibat 0 ga yetamiz.
+</details>
 
-Oxirgi musbat qiymat 1 bo'ladi. Undan olingan qoldiq teskari aylantirilgach yozuvning boshiga keladi. Shu sababli musbat sonning natijasida ortiqcha boshlang'ich nol bo'lmaydi.
+### Nega bu to'g'ri?
+
+Har qadamda son ikki qismga ajraladi: $13=2\cdot6+1$. Oxirgi bit — qoldiq, qolgan bitlar esa 6 ning ichida. Demak, topilgan bitlar va qolgan son birgalikda doim 13 ni beradi.
+
+Musbat son ikkiga bo'linganda kichrayadi, shuning uchun oxiri 0 ga yetamiz. Undan oldingi son doim 1 bo'ladi. U yozuvning boshiga tushadi, shu sababli boshida ortiqcha nol qolmaydi.
 
 ## Amalga oshirish
+
+Jadvaldagi "Son" ustuni kodda — `n`, "Belgi" ustuni — `digits` satri.
+
+> [!NOTE] C++ eslatma: `reverse` va `for (char digit : binary)`
+> `reverse(digits.begin(), digits.end())` satrni joyida teskari aylantiradi. `for (char digit : binary)` satrdagi belgilarni chapdan o'ngga birma-bir `digit` ga oladi. Indeks kerak bo'lmaganda bu yozuv qulay; `vector` da ham ishlaydi.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -86,11 +113,12 @@ string toBinary(long long n) {
 
     string digits;
     while (n > 0) {
-        // Qoldiq 0 yoki 1; uni satr belgisi sifatida qo'shamiz.
+        // Oxirgi bitni '0' yoki '1' belgisiga aylantiramiz.
         digits.push_back(char('0' + n % 2));
         n /= 2;
     }
 
+    // Bitlar o'ngdan chapga yig'ildi.
     reverse(digits.begin(), digits.end());
     return digits;
 }
@@ -113,49 +141,59 @@ int main() {
 }
 ```
 
-- `long long` berilgan $10^{18}$ gacha bo'lgan qiymatlarni saqlay oladi.
-- `'0'` va `'1'` — belgilar; 0 va 1 esa sonlar. `char('0' + n % 2)` kerakli belgini hosil qiladi.
-- `toBinary` parametrni qiymat bo'yicha oladi. Ichidagi bo'lishlar `main` dagi `n` ni o'zgartirmaydi.
-- 0 ning yozuvi bitta belgidan iborat, lekin unda birlar soni 0.
+- `long long` shart: $10^{18}$ soni `int` ga sig'maydi.
+- `'0'` — belgi, 0 — son. `'0' + 1` ifodasi `'1'` belgisining kodini beradi, `char(...)` uni belgiga aylantiradi.
+- `toBinary` ichida `n` ning nusxasi o'zgaradi. `main` dagi `n` o'z holicha qoladi.
 
 ## Misol
 
-$n=13$ uchun barcha qadamlar:
+$n=10$ ni olaylik. U juft, shuning uchun birinchi yig'ilgan belgi 0 bo'ladi.
 
-| Qadam | Bo'lishdan oldingi $n$ | Qoldiq | Yangi $n$ | Yig'ilgan satr |
+| № | `n` | `n % 2` | `n / 2` | `digits` |
 |---|---|---|---|---|
-| 1 | 13 | 1 | 6 | `1` |
-| 2 | 6 | 0 | 3 | `10` |
-| 3 | 3 | 1 | 1 | `101` |
-| 4 | 1 | 1 | 0 | `1011` |
+| 1 | $10$ | $0$ | $5$ | `0` |
+| 2 | $5$ | $1$ | $2$ | `01` |
+| 3 | ? | ? | ? | ? |
+| 4 | ? | ? | ? | ? |
 
-Sikl tugagach, `1011` satrini teskari aylantirib `1101` olamiz. Birlar soni 3. Xona qiymatlari orqali qayta hisoblasak, $8+4+1=13$ — boshlang'ich son qaytdi.
+Oxirgi ikki qatorni o'zingiz to'ldiring. Dastur nima chiqaradi?
+
+<details>
+<summary>Tekshirish</summary>
+
+| № | `n` | `n % 2` | `n / 2` | `digits` |
+|---|---|---|---|---|
+| 3 | $2$ | $0$ | $1$ | `010` |
+| 4 | $1$ | $1$ | $0$ | `0101` |
+
+Teskari aylantirsak, `1010` chiqadi: $8+2=10$. Birlar soni 2.
+
+</details>
+
+Natijani xona qiymatlari bilan tekshirish qulay: 1 turgan o'rinlarning qiymatlarini qo'shsak, boshlang'ich son qaytishi kerak. Boshidagi va oxiridagi belgini ham solishtiring. Yozuv 1 dan boshlanadi, juft sonda esa 0 bilan tugaydi.
+
+Chegaraviy holat — $n=0$. Sikl bir marta ham aylanmaydi, shuning uchun `toBinary` uni birinchi qatorda alohida qaytaradi. Dastur `0` va birlar soni 0 ni chiqaradi.
 
 ## Murakkablik
 
-Ikkilik yozuv uzunligini $b$ deb olaylik. Bo'lish sikli musbat son uchun $b$ marta ishlaydi. Satrni teskari aylantirish va birlarni sanash ham $O(b)$ vaqt oladi. Jami vaqt $O(b)$, satr uchun xotira $O(b)$.
+Har bir qadam sonni ikki baravar kichraytiradi. Demak, qadamlar soni yozuvdagi bitlar soniga teng. Vaqt ham, satr uchun xotira ham **$O(\log n)$**.
 
-Musbat $n$ uchun $b=\lfloor\log_2 n\rfloor+1$. Masalan, $8=1000_2$ to'rt bitli; $\log_2 8=3$ darajani bildiradi, uzunlik esa undan bitta ko'p. $\lfloor x\rfloor$ belgisi $x$ dan katta bo'lmagan eng katta butun sonni bildiradi.
+Bitlarni aniq sanaymiz. $8=1000_2$ da 4 ta bit bor, $\log_28$ esa 3. Umuman, musbat $n$ da $\lfloor\log_2n\rfloor+1$ ta bit bor. $\lfloor x\rfloor$ — $x$ dan oshmaydigan eng katta butun son: $\lfloor3{,}7\rfloor=3$.
 
-$2^{59}\le10^{18}<2^{60}$ bo'lgani uchun bizning musbat kirishlarimiz ko'pi bilan 60 bitli. Algoritmning bo'lish sikli ham ko'pi bilan 60 marta aylanadi. 0 uchun logarifm formulasini ishlatmaymiz: uni alohida, bir belgili yozuv deb olganmiz.
+$2^{59}\le10^{18}<2^{60}$, shuning uchun eng katta $n$ da ham 60 ta qadam yetadi. Sodda usulda $10^{18}$ ta qadam kerak edi.
 
 ## Variantlar
 
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar.
+
 ### Ikkilik satrdan son olish
 
-`1101` ni chapdan o'ngga o'qiylik. Avvalgi qiymatni ikki baravar oshirib, keyingi bitni qo'shamiz:
+"0 va 1 lardan iborat, uzunligi 60 gacha satr berilgan. U qaysi sonning ikkilik yozuvi?"
 
-| O'qilgan qism | Hisob | Qiymat |
-|---|---|---|
-| `1` | $0\cdot2+1$ | 1 |
-| `11` | $1\cdot2+1$ | 3 |
-| `110` | $3\cdot2+0$ | 6 |
-| `1101` | $6\cdot2+1$ | 13 |
-
-Yangi xona qo'shilganda oldingi xonalarning qiymati ikki baravar oshadi. Shu sababli quyidagi funksiya ishlaydi. Uning sharti: satr bo'sh emas, faqat `0` va `1` dan iborat, uzunligi ko'pi bilan 60.
+Satrni chapdan o'ngga o'qiymiz. Yangi bit qo'shilsa, oldingi xonalar qiymati ikki baravar oshadi. `1101` da qiymat shunday o'sadi: 1, keyin $1\cdot2+1=3$, $3\cdot2+0=6$, $6\cdot2+1=13$.
 
 ```cpp
-long long toDecimal(const string& binary) {
+long long toDecimal(string binary) {
     long long value = 0;
     for (char digit : binary) {
         value = value * 2 + (digit - '0');
@@ -164,69 +202,99 @@ long long toDecimal(const string& binary) {
 }
 ```
 
-60 bitli yozuvning eng katta qiymati $2^{60}-1$ bo'lib, `long long` ga sig'adi. Uzunlik cheklanmasa, bu kod uchun to'lib ketish ehtimolini alohida tekshirish kerak.
+`digit - '0'` belgini songa qaytaradi: `'1' - '0'` — 1.
 
-### Yozuv uzunligi va birlar soni
+### Boshqa asosdagi yozuv
 
-$8=1000_2$: uzunligi 4, birlar soni 1. $7=111_2$: uzunligi 3, birlar soni 3. Demak, bu ikki savol boshqa-boshqa natija beradi.
+"$n$ sonini $b$ asosida yozing, $2\le b\le9$."
 
-Har qanday $2^k$ sonining yozuvi bitta 1 va undan keyingi $k$ ta noldan iborat. $2^k-1$ esa $k$ ta birdan iborat: $15=16-1=1111_2$. Bu kuzatishlar keyingi bit amallari darsida kerak bo'ladi.
+Usul o'zgarmaydi, faqat 2 o'rniga $b$ turadi:
 
-### Boshlang'ich nollar
+```cpp
+digits.push_back(char('0' + n % b));
+n /= b;
+```
 
-`1101` va `00001101` bir xil 13 sonini bildiradi. Qo'shilgan nollar yangi qiymat bermaydi. Sonning o'ziga kerak bo'lgan yozuv uzunligi bilan dasturdagi son turi uchun ajratilgan bitlar sonini ajrating.
+$n=13$, $b=3$ da `111` chiqadi: $9+3+1=13$.
 
-Masalan, odatdagi musobaqa muhitida `int` 32 bitli, `long long` esa 64 bitli. C++ da `int` ning aniq o'lchami barcha muhitlar uchun bir xil deb belgilanmagan. Son turi chegarasini tekshirish kerak bo'lsa, `numeric_limits<T>::max()` dan foydalanish mumkin.
+### Ikki tugmali hisoblagich
+
+"Ekranda 0 turibdi. Bir tugma songa 1 qo'shadi, ikkinchisi uni ikkiga ko'paytiradi. $n$ ni hosil qilish uchun eng kamida necha marta bosish kerak?"
+
+Bu yerda ikkilik yozuv — yechimning bir qadami. Ikkiga ko'paytirish yozuv oxiriga 0 qo'shadi, 1 qo'shish esa uni 1 ga aylantiradi. Har bir 1 uchun bitta qo'shish, birinchi bitdan keyingi har bir bit uchun bitta ko'paytirish kerak:
+
+```cpp
+// n >= 1; binary va ones asosiy dasturdagidek.
+int presses = ones + (int)binary.size() - 1;
+```
+
+13 uchun $3+4-1=6$ marta: $1,2,3,6,12,13$.
 
 ## Ko'p uchraydigan xatolar
 
-### Nol uchun bo'sh satr chiqarish
+### Nolni alohida ko'rmaslik
 
-Faqat `while (n > 0)` ga tayansak, 0 uchun hech qanday raqam yig'ilmaydi. `if (n == 0) return "0";` shu holatni to'g'rilaydi.
+`if (n == 0) return "0";` qatori yozilmasa, $n=0$ da sikl aylanmaydi va bo'sh satr chiqadi. Tuzatish: shu holatni sikldan oldin qaytaring.
 
-### Bit indeksini satr indeksi bilan adashtirish
+### Belgi o'rniga son qo'shish
 
-`1101` satrida chapdagi belgi `binary[0]`, lekin u sonning 3-biti. Sonning 0-biti eng o'ngda. Satr bilan ishlaganda yo'nalishni aniq belgilang.
+`digits.push_back(n % 2)` yozilsa, satrga `'0'` va `'1'` emas, kodi 0 va 1 bo'lgan ko'rinmas belgilar tushadi. $n=13$ da birinchi qatorda o'qib bo'ladigan narsa chiqmaydi, birlar soni esa 0 bo'ladi. Tuzatish: `char('0' + n % 2)`.
 
-### Natija har doim son turiga sig'adi deb o'ylash
+### Bit o'rni bilan satr indeksini adashtirish
 
-Ikkilikdan qaytishda `value * 2 + bit` ham son turi chegarasidan oshishi mumkin. C++ da ishorali butun sonning to'lib ketishini "son aylanib ketadi" deb ishonchli qoida sifatida ishlatib bo'lmaydi. Yuqoridagi funksiyada xavfsizlik kirish uzunligi orqali ta'minlangan.
+2-bit kerak bo'lganda `binary[2]` yozilsa, sanoq chapdan ketadi. $13=1101_2$ da `binary[2]` — `'0'`, 2-bit esa 1. Tuzatish: $k$-bit satrda `binary[binary.size() - 1 - k]` o'rnida turadi.
 
-### Butun son hisobiga keraksiz `pow` qo'shish
+### Qiymatni `int` da yig'ish
 
-Bu masalada darajalarni haqiqiy sonlarda hisoblash shart emas. `value = value * 2 + bit` aniq butun son arifmetikasida ishlaydi. Katta sonlarni `double` orqali yig'ish barcha butun qiymatlarni aniq saqlash kafolatini bermaydi.
+> [!WARNING]
+> `toDecimal` ichida `int value = 0;` yozilsa, qisqa satrlarda javob to'g'ri, uzunlarida esa buziladi. Qarshi misol: 32 ta 1 dan iborat satr. Javob $4\,294\,967\,295$, lekin to'lib ketish sababli odatda $-1$ chiqadi. Tuzatish: `long long`. U 62 tagacha bitni xavfsiz sig'diradi.
 
 ## Xulosa
 
-- Ikkilik yozuvda $k$-bitning xona qiymati $2^k$; indekslar o'ngdan 0 dan boshlanadi.
-- Sonni 2 ga bo'lib, qoldiqlarni yig'amiz va ularni teskari tartibga keltiramiz.
-- Ikkilik satrni o'qishda oldingi qiymatni 2 ga ko'paytirib, yangi bitni qo'shamiz.
-- Yozuv uzunligi, birlar soni va son turi kengligi — uchta alohida tushuncha.
+- Ikkilik yozuvda $k$-bitning qiymati $2^k$, bitlar o'ngdan 0 dan boshlab raqamlanadi.
+- `n % 2` oxirgi bitni beradi, `n / 2` uni olib tashlaydi.
+- Bitlar o'ngdan chapga chiqadi, shuning uchun satr oxirida teskari aylantiriladi.
+- Qaytishda har bir yangi bit uchun `value = value * 2 + bit`.
+- $10^{18}$ gacha bo'lgan sonda ko'pi bilan 60 ta bit bor.
 
-**Qachon kerak?** Masala sonning ikkilik yozuvi, alohida bitlari yoki ikkining darajalari haqida bo'lsa. Keyingi darsda bitlarni satrga aylantirmasdan tekshirish va o'zgartirishni ko'ramiz.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "ikkilik yozuvi", "nechta 1 bor", "ikkining darajalari yig'indisi" | `n % 2` va `n / 2` bilan bitlarni ajrating |
+| 0 va 1 lardan iborat satr son deb o'qiladi | `value * 2 + bit` |
+| "$b$ asosida yozing" | 2 o'rniga `b` |
+| amallar: "1 qo'shish" va "ikkiga ko'paytirish" yoki "ikkiga bo'lish" | sonning ikkilik yozuviga qarang |
+| $n\le10^{18}$, sodda usul 1 dan $n$ gacha yuradi | bitlar atigi 60 ta: ular bo'yicha yuring |
+
+**Ishlamaydi:** son `long long` ga ham sig'masa, masalan 1000 xonali bo'lsa. Unda `n % 2` va `n / 2` ni bitta amal bilan hisoblab bo'lmaydi. Raqamlarni satrda saqlab, bo'lishni ustun shaklida bajarish kerak.
+
+**Adashtirmang:** "Rekursiya asoslari" darsida `% 10` va `/ 10` o'nlik raqamlarni ajratgan edi. Usul o'sha, faqat asos boshqa. Masala o'nlik raqamlar haqida bo'lsa, 10 ni qoldiring.
+
+Keyingi darsda bitlarni satrga yozmasdan, to'g'ridan-to'g'ri sonning o'zida tekshiramiz va o'zgartiramiz.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
 | Pozitsion sanoq sistemasi | Positional numeral system | Raqamning hissasi uning yozuvdagi o'rniga bog'liq bo'lgan yozish qoidasi. |
-| Asos | Base | Har bir xona o'ng qo'shnisidan necha marta katta ekanini bildiruvchi son. |
-| Ikkilik sanoq sistemasi | Binary numeral system | 0 va 1 raqamlari ishlatiladigan, asosi 2 bo'lgan sistema. |
+| Asos | Base | Har bir xona o'ngdagi qo'shnisidan necha marta katta ekanini bildiradigan son. |
+| Ikkilik sanoq sistemasi | Binary numeral system | Asosi 2 bo'lgan, faqat 0 va 1 ishlatiladigan sistema. |
 | Bit | Bit | Ikkilik yozuvdagi bitta raqam. |
 
 ### O'zingizni tekshiring
 
-1. $100110_2$ o'nlikda nechaga teng?
-2. 25 ning ikkilik yozuvi, yozuv uzunligi va birlar soni qanday?
-3. 0 uchun dastur ikki qatorda nima chiqaradi?
-4. Nega $2^{10}=1024$ sonining yozuvi 10 emas, 11 bitli?
+1. Qo'lda hisoblang: 25 ning ikkilik yozuvi, bitlar soni va birlar soni qanday?
+2. $100110_2$ qaysi son?
+3. Xato qayerda? Dastur 8 ning yozuvida $\log_28=3$ ta bit bor deb, atigi 3 ta qadam bajaradi.
+4. Bu yerda shu usul ishlaydimi? $n\le10^{18}$ soni ikkining turli darajalari yig'indisi qilib yozilsin. Darajalar kattasidan boshlab chiqarilsin.
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. $32+4+2=38$.
-2. `11001`, uzunligi 5, birlar soni 3.
-3. Birinchi qatorda `0`, ikkinchisida ham `0`.
-4. 10-bit yoqilgan, undan pastda 0–9 bitlar bor: jami 11 ta xona. Yozuv bitta 1 va o'nta noldan iborat.
+1. Qoldiqlar 1, 0, 0, 1, 1. Yozuv `11001`, 5 ta bit, 3 ta bir: $16+8+1=25$.
+2. $32+4+2=38$.
+3. Musbat $n$ da $\lfloor\log_2n\rfloor+1$ ta bit bor, 8 uchun 4 ta. Uchta qadamda faqat `000` yig'iladi, boshidagi 1 yo'qoladi.
+4. Ha. 1 ga teng har bir bit bitta darajani beradi. Masalan, $13=2^3+2^2+2^0$.
 
 </details>

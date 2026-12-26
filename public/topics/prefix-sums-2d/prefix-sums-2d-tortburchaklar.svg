@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 318" width="480" height="318" font-family="ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17">
+  <style>
+    .fon { fill: #0e0e14; stroke: #262632; }
+    .katak rect { fill: #1b1b24; stroke: #34343f; stroke-width: 1.5; }
+    .katak text { fill: #9a9aab; font-size: 15px; text-anchor: middle; }
+    .katak.qosh rect { fill: #172554; stroke: #60a5fa; }
+    .katak.ayir rect { fill: #3b1418; stroke: #f87171; }
+    .katak.qosh text, .katak.ayir text { fill: #ececf1; font-weight: 700; }
+    .ramka { fill: none; stroke: #34d399; stroke-width: 3.5; }
+    .yorliq { font-weight: 700; text-anchor: middle; font-size: 18px; }
+    .q { fill: #60a5fa; }
+    .a { fill: #f87171; }
+  </style>
+  <rect class="fon" x="0.5" y="0.5" width="479" height="317" rx="10"/>
+  <text class="yorliq q" x="124" y="24" dy=".35em">+54</text>
+  <g class="katak qosh"><rect x="28" y="44" width="48" height="30"/><text x="52" y="59" dy=".35em">1</text></g>
+  <g class="katak qosh"><rect x="76" y="44" width="48" height="30"/><text x="100" y="59" dy=".35em">2</text></g>
+  <g class="katak qosh"><rect x="124" y="44" width="48" height="30"/><text x="148" y="59" dy=".35em">3</text></g>
+  <g class="katak"><rect x="172" y="44" width="48" height="30"/><text x="196" y="59" dy=".35em">4</text></g>
+  <g class="katak qosh"><rect x="28" y="74" width="48" height="30"/><text x="52" y="89" dy=".35em">5</text></g>
+  <g class="katak qosh"><rect x="76" y="74" width="48" height="30"/><text x="100" y="89" dy=".35em">6</text></g>
+  <g class="katak qosh"><rect x="124" y="74" width="48" height="30"/><text x="148" y="89" dy=".35em">7</text></g>
+  <g class="katak"><rect x="172" y="74" width="48" height="30"/><text x="196" y="89" dy=".35em">8</text></g>
+  <g class="katak qosh"><rect x="28" y="104" width="48" height="30"/><text x="52" y="119" dy=".35em">9</text></g>
+  <g class="katak qosh"><rect x="76" y="104" width="48" height="30"/><text x="100" y="119" dy=".35em">10</text></g>
+  <g class="katak qosh"><rect x="124" y="104" width="48" height="30"/><text x="148" y="119" dy=".35em">11</text></g>
+  <g class="katak"><rect x="172" y="104" width="48" height="30"/><text x="196" y="119" dy=".35em">12</text></g>
+  <rect class="ramka" x="76" y="74" width="96" height="60"/>
+  <text class="yorliq a" x="356" y="24" dy=".35em">−6</text>
+  <g class="katak ayir"><rect x="260" y="44" width="48" height="30"/><text x="284" y="59" dy=".35em">1</text></g>
+  <g class="katak ayir"><rect x="308" y="44" width="48" height="30"/><text x="332" y="59" dy=".35em">2</text></g>
+  <g class="katak ayir"><rect x="356" y="44" width="48" height="30"/><text x="380" y="59" dy=".35em">3</text></g>
+  <g class="katak"><rect x="404" y="44" width="48" height="30"/><text x="428" y="59" dy=".35em">4</text></g>
+  <g class="katak"><rect x="260" y="74" width="48" height="30"/><text x="284" y="89" dy=".35em">5</text></g>
+  <g class="katak"><rect x="308" y="74" width="48" height="30"/><text x="332" y="89" dy=".35em">6</text></g>
+  <g class="katak"><rect x="356" y="74" width="48" height="30"/><text x="380" y="89" dy=".35em">7</text></g>
+  <g class="katak"><rect x="404" y="74" width="48" height="30"/><text x="428" y="89" dy=".35em">8</text></g>
+  <g class="katak"><rect x="260" y="104" width="48" height="30"/><text x="284" y="119" dy=".35em">9</text></g>
+  <g class="katak"><rect x="308" y="104" width="48" height="30"/><text x="332" y="119" dy=".35em">10</text></g>
+  <g class="katak"><rect x="356" y="104" width="48" height="30"/><text x="380" y="119" dy=".35em">11</text></g>
+  <g class="katak"><rect x="404" y="104" width="48" height="30"/><text x="428" y="119" dy=".35em">12</text></g>
+  <rect class="ramka" x="308" y="74" width="96" height="60"/>
+  <text class="yorliq a" x="124" y="180" dy=".35em">−15</text>
+  <g class="katak ayir"><rect x="28" y="200" width="48" height="30"/><text x="52" y="215" dy=".35em">1</text></g>
+  <g class="katak"><rect x="76" y="200" width="48" height="30"/><text x="100" y="215" dy=".35em">2</text></g>
+  <g class="katak"><rect x="124" y="200" width="48" height="30"/><text x="148" y="215" dy=".35em">3</text></g>
+  <g class="katak"><rect x="172" y="200" width="48" height="30"/><text x="196" y="215" dy=".35em">4</text></g>
+  <g class="katak ayir"><rect x="28" y="230" width="48" height="30"/><text x="52" y="245" dy=".35em">5</text></g>
+  <g class="katak"><rect x="76" y="230" width="48" height="30"/><text x="100" y="245" dy=".35em">6</text></g>
+  <g class="katak"><rect x="124" y="230" width="48" height="30"/><text x="148" y="245" dy=".35em">7</text></g>
+  <g class="katak"><rect x="172" y="230" width="48" height="30"/><text x="196" y="245" dy=".35em">8</text></g>
+  <g class="katak ayir"><rect x="28" y="260" width="48" height="30"/><text x="52" y="275" dy=".35em">9</text></g>
+  <g class="katak"><rect x="76" y="260" width="48" height="30"/><text x="100" y="275" dy=".35em">10</text></g>
+  <g class="katak"><rect x="124" y="260" width="48" height="30"/><text x="148" y="275" dy=".35em">11</text></g>
+  <g class="katak"><rect x="172" y="260" width="48" height="30"/><text x="196" y="275" dy=".35em">12</text></g>
+  <rect class="ramka" x="76" y="230" width="96" height="60"/>
+  <text class="yorliq q" x="356" y="180" dy=".35em">+1</text>
+  <g class="katak qosh"><rect x="260" y="200" width="48" height="30"/><text x="284" y="215" dy=".35em">1</text></g>
+  <g class="katak"><rect x="308" y="200" width="48" height="30"/><text x="332" y="215" dy=".35em">2</text></g>
+  <g class="katak"><rect x="356" y="200" width="48" height="30"/><text x="380" y="215" dy=".35em">3</text></g>
+  <g class="katak"><rect x="404" y="200" width="48" height="30"/><text x="428" y="215" dy=".35em">4</text></g>
+  <g class="katak"><rect x="260" y="230" width="48" height="30"/><text x="284" y="245" dy=".35em">5</text></g>
+  <g class="katak"><rect x="308" y="230" width="48" height="30"/><text x="332" y="245" dy=".35em">6</text></g>
+  <g class="katak"><rect x="356" y="230" width="48" height="30"/><text x="380" y="245" dy=".35em">7</text></g>
+  <g class="katak"><rect x="404" y="230" width="48" height="30"/><text x="428" y="245" dy=".35em">8</text></g>
+  <g class="katak"><rect x="260" y="260" width="48" height="30"/><text x="284" y="275" dy=".35em">9</text></g>
+  <g class="katak"><rect x="308" y="260" width="48" height="30"/><text x="332" y="275" dy=".35em">10</text></g>
+  <g class="katak"><rect x="356" y="260" width="48" height="30"/><text x="380" y="275" dy=".35em">11</text></g>
+  <g class="katak"><rect x="404" y="260" width="48" height="30"/><text x="428" y="275" dy=".35em">12</text></g>
+  <rect class="ramka" x="308" y="230" width="96" height="60"/>
+</svg>

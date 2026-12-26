@@ -5,16 +5,18 @@ prerequisites: [graphs-intro, recursion]
 
 ## Kirish
 
-Siz noma'lum g'orga kirdingiz: yo'laklar chorrahalarda tarmoqlanadi. Adashmaslik uchun har bir chorrahani bo'r bilan belgilaysiz va belgilanmagan yo'lakka burilib, iloji boricha chuqurroq kirasiz. Boshi berk joyga yetsangiz yoki atrofdagi chorrahalar hammasi belgilangan bo'lsa, bitta chorraha orqaga qaytib, boshqa yo'lakni sinaysiz. Bu darsda shu usul bilan grafda bitta uchdan yetib boriladigan barcha uchlarni topishni, yo'lni tiklashni va juda chuqur rekursiyadan qochishni o'rganasiz.
+Siz noma'lum g'orga kirdingiz. Yo'laklar chorrahalarda tarmoqlanadi, qo'lingizda esa bir bo'lak bo'r bor. Har bir chorrahani belgilab, belgilanmagan tomonga yurasiz. Yangi yo'lak qolmasa, bitta chorraha orqaga qaytasiz.
+
+Bu darsda shu usulni grafda dasturlashni o'rganasiz: bitta uchdan qayerlarga borish mumkinligini topasiz va yo'lning o'zini ham chiqarasiz.
 
 ## Muammo
 
-Shaharda $n$ ta chorraha va $m$ ta ikki tomonlama ko'cha bor — "Graflar va ularni saqlash" darsidagi yo'naltirilmagan graf. Uchlar ketma-ketligi $v_0,v_1,\dots,v_k$ da har bir $v_{i-1}$–$v_i$ juftlik qirra bilan tutashgan bo'lsa, u **yo'l (path)** deyiladi. $s$ dan $v$ ga yo'l bo'lsa, $v$ uchi $s$ dan **yetib boriladigan (reachable)** deyiladi; $s$ ning o'zi ham $k=0$ uzunlikdagi yo'l bilan yetib boriladi.
+Shaharda $n$ ta chorraha va $m$ ta ikki tomonlama ko'cha bor. Bu — "Graflar va ularni saqlash" darsidagi yo'naltirilmagan graf. Har ikki yonma-yon uchi qirra bilan tutashgan uchlar ketma-ketligi **yo'l (path)** deyiladi. Yo'lda uchlar takrorlanishi ham mumkin.
 
-Kuryer $s$ chorrahada turibdi. U qaysi chorrahalarga yetib bora oladi? $t$ chorrahaga qaysi yo'l bilan borish mumkin?
+Kuryer $s$ chorrahada turibdi. U qaysi chorrahalarga yetib bora oladi? $t$ chorrahaga qaysi yo'l bilan borsa bo'ladi?
 
 - **Kirish:** birinchi qatorda $n$ va $m$; keyingi $m$ ta qatorda $u$ va $v$ — qirra tutashtirgan uchlar; oxirgi qatorda $s$ va $t$.
-- **Chiqish:** birinchi qatorda $s$ dan yetib boriladigan uchlar soni; ikkinchi qatorda shu uchlar o'sish tartibida; uchinchi qatorda $s$ dan $t$ ga boradigan, uchlari takrorlanmaydigan istalgan yo'l yoki, bunday yo'l bo'lmasa, $-1$.
+- **Chiqish:** birinchi qatorda kuryer yetib boradigan uchlar soni ($s$ ning o'zi ham sanaladi). Ikkinchi qatorda shu uchlar o'sish tartibida. Uchinchi qatorda $s$ dan $t$ ga uchlari takrorlanmaydigan istalgan yo'l, yo'l bo'lmasa $-1$.
 - **Cheklovlar:** $1\le n\le10^5$, $0\le m\le2\cdot10^5$, $1\le u,v,s,t\le n$. Sirtmoq va karrali qirralar bo'lishi mumkin.
 - Vaqt chegarasi: 2 soniya. Xotira chegarasi: 256 MB.
 
@@ -40,67 +42,105 @@ Chiqish:
 1 2 5 6
 ```
 
-1-uchdan 1–6 uchlarga borish mumkin; 7 va 8 faqat o'zaro tutashgan. 6 ga `1 3 5 6` yo'li ham to'g'ri: bir nechta yo'l bo'lsa, istalganini chiqarish mumkin.
+7 va 8 faqat bir-biri bilan tutashgan, kuryer ularga bora olmaydi. 6 ga `1 3 5 6` yo'li ham to'g'ri javob.
 
-Sodda usul — yetib boriladigan uchlar to'plamini asta-sekin kengaytirish. Boshida to'plamda faqat $s$ bor. Har bir o'tishda barcha $m$ ta qirrani ko'ramiz: bir uchi to'plamda, ikkinchisi tashqarida bo'lsa, ikkinchisini qo'shamiz. To'plam o'zgarmay qolguncha takrorlaymiz. Qirralar noqulay tartibda kelsa (masalan, zanjir oxiridan boshiga), har bir o'tish atigi bitta uch qo'shadi va $n$ ga yaqin o'tish kerak: $10^5\cdot2\cdot10^5=2\cdot10^{10}$ ta tekshiruv. "Brute force va Big-O" darsidagi baho bo'yicha bu vaqtga sig'maydi.
+Sodda usul: yetib borilgan uchlar to'plamida avval faqat $s$ turadi. Hamma qirralarni ko'rib chiqamiz. Qirraning bir uchi to'plamda, ikkinchisi tashqarida bo'lsa, ikkinchisini qo'shamiz. To'plam o'zgarmay qolguncha shu ishni takrorlaymiz.
+
+Qirralar noqulay tartibda kelsa, har bir takrorlash bittagina uch qo'shadi. Unda $10^5\cdot2\cdot10^5=2\cdot10^{10}$ ta tekshiruv chiqadi va bu 2 soniyaga sig'maydi.
+
+Vaqt qayerga ketyapti? Yangi uch faqat bitta joyda topildi, sodda usul esa yana hamma qirralarni boshidan ko'radi.
 
 ## G'oya
 
-### Chuqurroq kirib, orqaga qaytish
+### Bo'r bilan yuramiz
 
-Joriy uch $v$ ni belgilaymiz va qo'shnilarini birma-bir ko'ramiz: belgilanmagan qo'shni topilsa, darhol unga o'tib, o'sha yerdan xuddi shu ishni davom ettiramiz. U yerdan boriladigan hamma joy tugagach, $v$ ga qaytib, keyingi qo'shnini ko'ramiz. Bu usul **chuqurlik bo'yicha qidiruv (depth-first search, DFS)** deyiladi: avval imkon qadar chuqur kiramiz, orqaga faqat boshqa yo'l qolmaganda qaytamiz.
+Namunada 1-uchdan boshlaymiz. Qoida bitta: belgilanmagan qo'shni bo'lsa, darhol unga kiramiz, bo'lmasa, orqaga qaytamiz. Qo'shnilarni kirishda berilgan tartibda ko'ramiz.
 
-Orqaga qaytish uchun kelgan yo'lni eslash kerak. Buni "Rekursiya asoslari" darsidagi chaqiruvlar steki o'zi bajaradi: `dfs(to)` tugashi bilan boshqaruv `dfs(v)` ning to'xtagan joyiga qaytadi.
+![Namuna graf: 8 ta uch. 1, 2, 4, 5, 3, 6 uchlar shu tartibda ko'rilgan, ularga kirilgan qirralar ko'k rangda. 7 va 8 uchlar ko'rilmagan.](/topics/dfs/dfs-tartib.svg)
 
-```cpp
-void dfs(int v) {
-    visited[v] = 1;
-    for (int to : adj[v])
-        if (!visited[to]) dfs(to);
-}
-```
+Yashil doiralar — biz kirgan uchlar, № — nechanchi bo'lib kirganimiz. Ko'k chiziqlar — yangi uchga olib kirgan qirralar. Jadvalda "Iz" — 1 dan hozirgi uchgacha bosib kelgan yo'limiz:
 
-`visited[v]` — bo'r belgisi. DFS allaqachon kirgan uch **ko'rilgan (visited)** deyiladi. `dfs(s)` tugagach, aynan $s$ dan yetib boriladigan uchlar ko'rilgan bo'ladi.
+| № | Uch | Iz | Harakat |
+|---|---|---|---|
+| 1 | 1 | $1$ | 2 ga kiramiz |
+| 2 | 2 | $1,2$ | 4 ga kiramiz |
+| 3 | 4 | $1,2,4$ | qaytamiz |
+| 4 | 5 | $1,2,5$ | 3 ga kiramiz |
+| 5 | 3 | $1,2,5,3$ | qaytamiz |
+| 6 | 6 | $1,2,5,6$ | qaytamiz |
+
+1. 1 ning qo'shnilari 2 va 3. Birinchisi 2, unga kiramiz.
+2. 2 ning qo'shnilari 1, 4, 5. 1 belgilangan, 4 ga kiramiz.
+3. 4 ning bitta qo'shnisi bor, u belgilangan. 2 ga qaytamiz va keyingi qo'shni 5 ni ko'ramiz.
+4. 5 ning qo'shnilari 2, 3, 6. 2 belgilangan, 3 ga kiramiz.
+5. 3 dan 1 ga ham, 5 ga ham ko'cha bor, lekin ikkalasi belgilangan. 5 ga qaytamiz.
+6. 5 dan 6 ga kiramiz. U yerda yangi qo'shni yo'q, shuning uchun 5, 2 va 1 ga birma-bir qaytamiz. 1 ning oxirgi qo'shnisi 3 ham belgilangan — tamom.
+
+6 ga kirganda iz 1, 2, 5, 6 edi. Bu — so'ralgan yo'lning o'zi.
+
+**Har bir uchga faqat bir marta kiramiz, uning qo'shnilarini ham bir marta ko'ramiz.**
+
+### Usulning nomi
+
+Bu usul **chuqurlik bo'yicha qidiruv (depth-first search, DFS)** deyiladi. U avval imkon qadar chuqur kiradi, orqaga esa boshqa iloj qolmaganda qaytadi. Kirilgan uch **ko'rilgan (visited)**, $s$ dan yo'l bor uch esa $s$ dan **yetib boriladigan (reachable)** deyiladi.
+
+1. $v$ ga kiramiz va uni ko'rilgan deb belgilaymiz.
+2. $v$ ning qo'shnilarini birma-bir ko'ramiz.
+3. Qo'shni `to` ko'rilmagan bo'lsa, `parent[to] = v` deb yozamiz va `to` uchun 1-qadamdan boshlaymiz.
+4. Qo'shnilar tugasa, $v$ ga olib kelgan uchga qaytamiz.
+
+`parent[to]` — `to` ning **otasi (parent)**: unga qaysi uchdan kirganimiz. Izni shu orqali tiklaymiz: 6 ning otasi 5, 5 niki 2, 2 niki 1. Teskari o'girsak, `1 2 5 6` chiqadi. Ko'k qirralar, ya'ni ota bilan bola orasidagi qirralar birgalikda **DFS daraxti (DFS tree)** deyiladi.
 
 > [!NOTE]
-> To'xtang va o'ylang: `visited[v] = 1` qatorini sikldan keyinga ko'chirsak, namunada nima bo'ladi?
+> To'xtang va o'ylang: belgini uchga kirganda emas, undan qaytayotganda qo'ysak nima bo'ladi?
 
-`dfs(1)` qo'shni 2 ni ko'radi va `dfs(2)` ni chaqiradi. 2 ning birinchi qo'shnisi 1 hali belgilanmagan — yana `dfs(1)`, undan yana `dfs(2)` va hokazo. Chaqiruvlar cheksiz ko'payadi va stek to'lib ketadi. Belgi uchga **kirishda**, qo'shnilarni ko'rishdan oldin qo'yiladi; shunda har bir uch uchun `dfs` ko'pi bilan bir marta chaqiriladi.
+<details>
+<summary>Javobni ko'rish</summary>
 
-### Otalar orqali yo'lni tiklash
+1 dan 2 ga kiramiz. 1 hali belgilanmagan, shuning uchun 2 dan yana 1 ga kiramiz, undan yana 2 ga. Bu hech qachon tugamaydi va stek to'lib ketadi.
 
-`to` uchiga birinchi marta `v` dan kirganda `parent[to] = v` deb yozamiz: `v` — `to` ning otasi, xuddi "DP'da yo'lni tiklash" darsidagi kabi. $s$ ning otasi yo'q, uni 0 bilan belgilaymiz: uchlar 1 dan boshlangani uchun 0 hech qaysi uchning raqami emas.
+</details>
 
-$s$ dan boshqa har bir ko'rilgan uchning aynan bitta otasi bor va ota undan oldin ko'rilgan. Shuning uchun $t\to\text{parent}[t]\to\dots$ zanjiri albatta $s$ ga yetib keladi, uni teskari o'girsak, $s$ dan $t$ ga yo'l hosil bo'ladi. Namunada: $6\to5\to2\to1$, o'girilgach `1 2 5 6`. `parent` ko'rsatgan qirralar birgalikda **DFS daraxti (DFS tree)** deyiladi: unda har bir ko'rilgan uchdan $s$ ga yagona yo'l bor.
-
-Bu yo'l eng qisqasi bo'lishi shart emas. Namunada 3-uch 1 ning qo'shnisi, lekin DFS unga 2 va 5 orqali, chuqurlikdan yetib keladi: `parent[3] = 5`. Eng qisqa yo'llarni topish — shu bo'limning keyingi darslaridan birining mavzusi.
+Belgi doim uchga kirishda, qo'shnilarni ko'rishdan **oldin** qo'yiladi.
 
 ### Nega bu to'g'ri?
 
-**Ko'rilgan har bir uch yetib boriladigan.** `dfs(to)` faqat ko'rilgan `v` ichidan, `v`–`to` qirrasi bo'ylab chaqiriladi. Induksiya bo'yicha $s$ dan `v` ga yo'l bor; unga shu qirrani qo'shsak, `to` ga yo'l chiqadi.
+Yangi uchga faqat ko'rilgan uchdan qirra orqali kiramiz. Demak, ko'rilgan har bir uchga $s$ dan yo'l bor. Aksincha, ko'rilgan uchning hamma qo'shnilari ham oxiri ko'riladi. Shuning uchun $s$ dan boshlangan yo'lda ko'rilgan uchdan keyin ko'rilmagani kelishi mumkin emas. 7 va 8 ga esa hech qanday yo'l yo'q, ular belgisiz qoldi.
 
-**Yetib boriladigan har bir uch ko'riladi.** Faraz qilaylik, $s=p_0,p_1,\dots,p_k=x$ yo'li bor, lekin $x$ ko'rilmagan. Yo'ldagi birinchi ko'rilmagan uch $p_i$ bo'lsin ($i\ge1$). $p_{i-1}$ ko'rilgan, demak uning `dfs` chaqiruvi o'z ro'yxatini oxirigacha ko'rib chiqqan. Unda $p_i$ bor: o'sha paytda $p_i$ yo ko'rilgan edi, yo uning uchun `dfs` chaqirilardi. Ikkala holat ham farazga zid.
+<details>
+<summary>To'liq isbot</summary>
 
-Ota zanjiri har qadamda oldinroq ko'rilgan uchga o'tadi, shuning uchun uchlar takrorlanmaydi va zanjir $s$ da tugaydi. Zanjirdagi har bir qadam — haqiqiy qirra.
+Yetib boriladigan har bir uch ko'rilishini ko'rsatamiz. $s$ dan $x$ ga yo'l bor, lekin $x$ ko'rilmagan deb faraz qilaylik. Yo'ldagi birinchi ko'rilmagan uch $b$, undan oldingisi $a$ bo'lsin. $a$ ko'rilgan, demak uning hamma qo'shnilari tekshirilgan. $b$ — shu qo'shnilardan biri. Tekshirilganda u yo ko'rilgan edi, yo unga o'sha zahoti kirardik. Ikkala holda ham $b$ ko'rilgan bo'ladi — ziddiyat.
+
+Ota har doim boladan oldin ko'riladi. Shuning uchun otalar zanjirida uchlar takrorlanmaydi va u otasi yo'q yagona uch $s$ da tugaydi.
+
+</details>
 
 ## Amalga oshirish
+
+"Iz" ni alohida saqlamaymiz: uni "Rekursiya asoslari" darsidagi chaqiruvlar steki o'zi eslab turadi. `dfs(to)` tugasa, dastur `dfs(v)` ning to'xtagan joyiga qaytadi. Bo'r belgisi — `visited[v]`.
 
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
 
 vector<vector<int>> adj;
-vector<char> visited;  // visited[v] = 1 — v ga kirib bo'ldik
-vector<int> parent;    // parent[v] — v ga qaysi uchdan kelganimiz, 0 — hech qaysi
+vector<char> visited;  // visited[v] = 1 — v ga kirganmiz
+vector<int> parent;    // parent[v] — v ning otasi, 0 — otasi yo'q
 
 void dfs(int v) {
-    visited[v] = 1;  // qo'shnilarni ko'rishdan OLDIN belgilaymiz
+    visited[v] = 1;  // qo'shnilarni ko'rishdan OLDIN
     for (int to : adj[v]) {
         if (!visited[to]) {
             parent[to] = v;
             dfs(to);
         }
     }
+}
+
+void print(vector<int>& a) {
+    for (int x : a) cout << x << ' ';
+    cout << '\n';
 }
 
 int main() {
@@ -127,96 +167,100 @@ int main() {
     for (int v = 1; v <= n; v++)
         if (visited[v]) reach.push_back(v);
     cout << reach.size() << '\n';
-    for (int i = 0; i < (int)reach.size(); i++)
-        cout << reach[i] << (i + 1 == (int)reach.size() ? '\n' : ' ');
+    print(reach);
 
-    if (!visited[t]) {
-        cout << -1 << '\n';
-        return 0;
-    }
-    // t dan otalar bo'ylab s gacha yuramiz, keyin teskari aylantiramiz.
     vector<int> path;
-    for (int v = t; v != 0; v = parent[v]) path.push_back(v);
-    reverse(path.begin(), path.end());
-    for (int i = 0; i < (int)path.size(); i++)
-        cout << path[i] << (i + 1 == (int)path.size() ? '\n' : ' ');
+    if (visited[t]) {
+        for (int v = t; v != 0; v = parent[v]) path.push_back(v);
+        reverse(path.begin(), path.end());  // t dan s ga yurgan edik
+    } else {
+        path.push_back(-1);
+    }
+    print(path);
 
     return 0;
 }
 ```
 
-- `adj`, `visited`, `parent` global: rekursiv funksiya ularni parametrsiz ko'radi. Uchlar 1-indeksli, massivlar uzunligi $n+1$; `visited` ning har bir belgisi 1 bayt (`char`).
-- Yetib boriladigan uchlar DFS tartibida emas, `v = 1..n` sikli bilan o'sish tartibida chiqariladi.
-- `parent[s] = 0` — zanjirning to'xtash belgisi. $s=t$ bo'lsa, yo'l bitta uchdan iborat.
-- Sirtmoq va karrali qirralar xalaqit bermaydi: ikkinchi marta uchraganda qo'shni allaqachon belgilangan.
+- `adj`, `visited`, `parent` global, shuning uchun `dfs` ularni parametrsiz ko'radi.
+- `parent[s] = 0` bo'lib qoladi. Uchlar 1 dan boshlangani uchun 0 — "otasi yo'q" belgisi, sikl shu yerda to'xtaydi.
+- Sirtmoq va karrali qirralar xalaqit bermaydi: ikkinchi marta uchragan qo'shni allaqachon ko'rilgan.
 
 ## Misol
 
-Ro'yxatlar kiritish tartibida to'ldirilgan: `adj[1] = {2, 3}`, `adj[2] = {1, 4, 5}`, `adj[3] = {1, 5}`, `adj[4] = {2}`, `adj[5] = {2, 3, 6}`, `adj[6] = {5}`. `dfs(1)` ni kuzatamiz; "Stek" ustunida o'sha paytda faol chaqiruvlar, har bir `dfs(x)` boshida `visited[x] = 1` yoziladi.
+$n=5$, qirralar `3 1`, `1 2`, `2 3`, `4 5`, oxirgi qator `3 4`. Bu safar $s$ dan $t$ ga yo'l yo'q, 1, 2, 3 uchlar esa uchburchak hosil qiladi.
 
-| Qadam | Hodisa | Stek | Yozildi |
-|---|---|---|---|
-| 1 | `dfs(1)` boshlandi | 1 | — |
-| 2 | 1 da: 2 ko'rilmagan → `dfs(2)` | 1 2 | `parent[2] = 1` |
-| 3 | 2 da: 1 ko'rilgan; 4 ko'rilmagan → `dfs(4)` | 1 2 4 | `parent[4] = 2` |
-| 4 | 4 da: 2 ko'rilgan, ro'yxat tugadi → qaytish | 1 2 | — |
-| 5 | 2 da: 5 ko'rilmagan → `dfs(5)` | 1 2 5 | `parent[5] = 2` |
-| 6 | 5 da: 2 ko'rilgan; 3 ko'rilmagan → `dfs(3)` | 1 2 5 3 | `parent[3] = 5` |
-| 7 | 3 da: 1 va 5 ko'rilgan → qaytish | 1 2 5 | — |
-| 8 | 5 da: 6 ko'rilmagan → `dfs(6)` | 1 2 5 6 | `parent[6] = 5` |
-| 9 | 6 da: 5 ko'rilgan → qaytish | 1 2 5 | — |
-| 10 | 5 va 2 tugaydi; 1 da: 3 ko'rilgan → `dfs(1)` tugadi | bo'sh | — |
+Ro'yxatlar: `adj[3] = {1, 2}`, `adj[1] = {3, 2}`, `adj[2] = {1, 3}`. Har bir qator — `dfs(v)` ichida bitta qo'shni `to` ni tekshirish. "Belgi" — shu paytdagi `visited[to]`:
 
-Ko'rish tartibi: 1, 2, 4, 5, 3, 6. Yakuniy holat:
+| № | `v` | `to` | Belgi | Harakat |
+|---|---|---|---|---|
+| 1 | 3 | 1 | 0 | `dfs(1)` |
+| 2 | 1 | 3 | 1 | o'tamiz |
+| 3 | 1 | 2 | 0 | `dfs(2)` |
+| 4 | 2 | 1 | 1 | o'tamiz |
+| 5 | 2 | 3 | ? | ? |
+| 6 | ? | ? | ? | ? |
 
-| $v$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-|---|---|---|---|---|---|---|---|---|
-| `visited[v]` | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 0 |
-| `parent[v]` | 0 | 1 | 5 | 2 | 2 | 5 | 0 | 0 |
+Birinchi qatorda `parent[1] = 3`, uchinchisida `parent[2] = 1` yoziladi.
 
-Otalar zanjiri: $6\to5\to2\to1$, so'ng `parent[1] = 0` da to'xtaymiz; teskari o'girsak, `1 2 5 6`. Eng chuqur paytda (6- va 8-qadamlar) stekda 4 ta chaqiruv bo'ldi.
+Oxirgi ikki qatorni o'zingiz to'ldiring. `dfs(2)` tugagach, dastur qaysi uchga qaytadi va unda qaysi qo'shni qolgan? Dastur nima chiqaradi?
+
+<details>
+<summary>Tekshirish</summary>
+
+| № | `v` | `to` | Belgi | Harakat |
+|---|---|---|---|---|
+| 5 | 2 | 3 | 1 | o'tamiz |
+| 6 | 3 | 2 | 1 | o'tamiz |
+
+`dfs(2)` tugab, `dfs(1)` ga qaytadi. Uning ro'yxati ham tugagan, shuning uchun `dfs(3)` ga qaytamiz. Dastur `3`, `1 2 3` va `-1` ni chiqaradi.
+
+</details>
 
 ## Murakkablik
 
-Har bir uch uchun `dfs` ko'pi bilan bir marta chaqiriladi: chaqiruvdan oldin `visited` tekshiriladi, kirishda esa belgi qo'yiladi. Har bir chaqiruv o'z ro'yxatini bir marta ko'radi, ro'yxatlar uzunliklarining yig'indisi esa qo'l siqishlar lemmasi bo'yicha $2m$. Javobni chiqarish yana $O(n)$. Umumiy vaqt **$O(n+m)$**: eng katta chegarada taxminan $10^5+4\cdot10^5=5\cdot10^5$ ta qadam — oldingi $2\cdot10^{10}$ o'rniga.
+Har bir uch uchun `dfs` ko'pi bilan bir marta chaqiriladi va o'z ro'yxatini bir marta ko'radi. Ro'yxatlarda jami $2m$ ta son bor. Vaqt **$O(n+m)$**: eng katta cheklovda $10^5+4\cdot10^5=5\cdot10^5$ qadam, sodda usulda $2\cdot10^{10}$ edi.
 
-Xotira **$O(n+m)$**: ro'yxatlarda $2m=4\cdot10^5$ ta `int` (1,6 MB), `parent` 0,4 MB, `visited` 0,1 MB. Bunga chaqiruvlar steki qo'shiladi: zanjir ko'rinishidagi grafda (1–2, 2–3, …) rekursiya chuqurligi $n$ ga yetadi. Biz `-O2` bilan o'lchaganimizda bitta `dfs` chaqiruvi stekda taxminan 48 bayt oldi: $n=10^5$ uchun 5 MB stek yetdi, 4 MB esa yetmadi. Cheklov $n\le10^5$ shuning uchun: $2\cdot10^5$ uzunlikdagi zanjirga 10 MB kerak bo'ldi va biz sinagan muhitdagi standart 8 MB stekda dastur yiqildi.
+Xotira **$O(n+m)$**, bunga chaqiruvlar steki qo'shiladi. Graf 1–2–3–… ko'rinishidagi zanjir bo'lsa, rekursiya chuqurligi $n$ ga yetadi. Biz `-O2` bilan o'lchaganimizda bitta chaqiruv 48 bayt oldi: $n=10^5$ ga 5 MB stek yetdi. $2\cdot10^5$ uchli zanjirda esa odatdagi 8 MB stek to'lib, dastur yiqildi.
 
 ## Variantlar
 
-Bu bo'limdagi kodlar to'liq dastur emas, parchalar. `n`, `m`, `s`, `adj`, `visited`, `parent` asosiy dasturdagidek e'lon qilingan va kirish o'qilgan deb hisoblaymiz (panjarada esa `h`, `w`, `grid`).
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. `n`, `m`, `s`, `adj`, `visited`, `parent` asosiy dasturdagidek, panjarada esa `h`, `w`, `grid`, `dx`, `dy` tayyor.
 
 ### Rekursiyasiz DFS: o'z stekimiz
 
-Chaqiruvlar steki har bir faol `dfs(v)` uchun ikki narsani eslaydi: qaysi uch va uning ro'yxatida qayergacha borilgan. Shu ikkisini o'zimiz saqlasak, rekursiya kerak bo'lmaydi.
+"Shu masalaning o'zi, lekin $n\le10^6$ va graf uzun zanjir bo'lishi mumkin."
+
+Chaqiruvlar steki har bir `dfs(v)` uchun ikki narsani eslaydi: uchning o'zi va ro'yxatda qayerga yetgani. Ularni `st` va `idx` da o'zimiz saqlaymiz.
 
 ```cpp
-vector<int> st = {s};       // chaqiruvlar steki o'rnida
-vector<int> idx(n + 1, 0);  // idx[v] — adj[v] ning keyingi ko'riladigan o'rni
+vector<int> st = {s};       // "iz": s dan hozirgi uchgacha
+vector<int> idx(n + 1, 0);  // idx[v] — adj[v] da keyingi o'rin
 visited[s] = 1;
 while (!st.empty()) {
     int v = st.back();
-    if (idx[v] < (int)adj[v].size()) {
-        int to = adj[v][idx[v]++];
-        if (!visited[to]) {   // rekursiyadagi dfs(to) chaqiruvi
-            visited[to] = 1;
-            parent[to] = v;
-            st.push_back(to);
-        }
-    } else {
-        st.pop_back();        // dfs(v) tugadi, otasiga qaytamiz
+    if (idx[v] == (int)adj[v].size()) {
+        st.pop_back();      // dfs(v) tugadi, orqaga
+        continue;
+    }
+    int to = adj[v][idx[v]++];
+    if (!visited[to]) {     // dfs(to) chaqiruvi o'rnida
+        visited[to] = 1;
+        parent[to] = v;
+        st.push_back(to);
     }
 }
 ```
 
-Kod uchlarni aynan rekursiv versiya tartibida ko'radi va bir xil `parent` beradi. Vaqt yana $O(n+m)$: `idx` jami $2m$ marta oshadi, har bir uch stekdan bir marta chiqadi. `st` va `idx` umumiy xotirada turadi, shuning uchun $10^6$ uchli zanjirda ham stek to'lmaydi.
+Uchlar rekursiyadagi tartibda ko'riladi, `parent` ham bir xil chiqadi.
 
 ### Panjarada DFS
 
-Labirint `h` ta qator va `w` ta ustundan iborat: `.` — bo'sh katak, `#` — devor, `S` — boshlang'ich katak. `S` dan nechta katakka (o'zi bilan birga) borish mumkin? "Graflar va ularni saqlash" darsidagidek, panjara — yashirin graf: qo'shnilarni `dx`/`dy` bilan hisoblaymiz, `visited` o'rnida esa ikki o'lchamli `seen` turadi.
+"Labirintda `.` — bo'sh katak, `#` — devor, `S` — boshlang'ich katak. `S` dan nechta katakka borish mumkin?"
+
+Panjara — yashirin graf, qo'shnilarni `dx`/`dy` bilan hisoblaymiz. `visited` o'rnida ikki o'lchamli `seen` turadi.
 
 ```cpp
-// dx = {-1, 0, 1, 0}, dy = {0, 1, 0, -1}; seen — h x w, boshida 0.
 int cnt = 0;  // ko'rilgan kataklar soni
 
 void dfs(int x, int y) {
@@ -224,93 +268,107 @@ void dfs(int x, int y) {
     cnt++;
     for (int d = 0; d < 4; d++) {
         int nx = x + dx[d], ny = y + dy[d];
-        if (nx < 0 || nx >= h || ny < 0 || ny >= w) continue;  // panjaradan tashqari
-        if (grid[nx][ny] == '#' || seen[nx][ny]) continue;     // devor yoki ko'rilgan
+        if (nx < 0 || nx >= h || ny < 0 || ny >= w) continue;
+        if (grid[nx][ny] == '#' || seen[nx][ny]) continue;
         dfs(nx, ny);
     }
 }
 ```
 
-`S..#.`, `.#.#.`, `.#..#`, `##.#.` panjarasida `S` katagidan boshlasak, `cnt` 9 ga teng bo'ladi: o'ng ustundagi uchta bo'sh katakka devorlar yo'l bermaydi. Ehtiyot bo'ling: $1000\times1000$ bo'sh panjarada `S` burchakda tursa, bu DFS ilon izi bo'ylab barcha kataklarni bitta zanjirga tizadi. Biz o'lchaganimizda chuqurlik aynan $10^6$ ga yetdi va 47 MB stek kerak bo'ldi. Katta panjarada rekursiyasiz usulni qo'llang; stekda $(x,y)$ katakni `x * w + y` raqami bilan saqlash qulay.
+$1000\times1000$ bo'sh panjarada `S` burchakda bo'lsa, chuqurlik $10^6$ ga yetadi. Bunday panjarada rekursiyasiz usulni yozing.
 
-### Yo'naltirilgan graf va teskari graf
+### Teskari graf: $t$ ga kimlar yetib keladi
 
-Qirra $u\to v$ bir tomonlama bo'lsa, faqat `adj[u].push_back(v)` qo'shiladi; DFS o'zgarmaydi va $s$ dan strelkalar bo'ylab yetib boriladigan uchlarni topadi. "Qaysi uchlardan $t$ ga yetib kelish mumkin?" degan savol uchun barcha strelkalari teskari burilgan **teskari graf (reversed graph)** quramiz va DFS ni $t$ dan boshlaymiz: undagi $t\to\dots\to x$ yo'l asl grafdagi $x\to\dots\to t$ yo'lning o'zi.
+"Ko'chalar bir tomonlama. Kuryer $s$ dan chiqib, $t$ da ishni tugatadi. U yo'lda qaysi chorrahalardan o'tishi mumkin?"
+
+Mos uch $x$ uchun ikki shart kerak: $s$ dan $x$ ga ham, $x$ dan $t$ ga ham yo'l bor. Ikkinchi shart uchun hamma qirralarni teskari buramiz, bu **teskari graf (reversed graph)**. Undagi $t$ dan $x$ ga yo'l — asl grafda $x$ dan $t$ ga yo'l.
 
 ```cpp
-// Graf parametr sifatida uzatiladi: bitta funksiya adj va radj uchun ishlaydi.
-void dfs(int v, const vector<vector<int>>& g) {
-    visited[v] = 1;
+// main dan oldin. Graf g parametr bo'lib keladi, belgilar vis ga yoziladi.
+void dfs(int v, vector<vector<int>>& g, vector<char>& vis) {
+    vis[v] = 1;
     for (int to : g[v])
-        if (!visited[to]) dfs(to, g);
+        if (!vis[to]) dfs(to, g, vis);
 }
 
-// main ichida:
-vector<vector<int>> adj(n + 1), radj(n + 1);
-for (int i = 0; i < m; i++) {
-    int u, v;
-    cin >> u >> v;          // u -> v qirrasi
-    adj[u].push_back(v);    // faqat bir tomonga
-    radj[v].push_back(u);   // teskari grafda v -> u
-}
-// dfs(s, adj) — s dan boriladiganlar; visited ni tozalab, dfs(t, radj) — t ga keladiganlar.
+// main ichida, har bir u -> v qirrasi uchun:
+adj[u].push_back(v);
+radj[v].push_back(u);  // teskari graf
+
+// Hamma qirralar o'qilgach:
+dfs(s, adj, fromS);
+dfs(t, radj, toT);
+// Javob: fromS[x] va toT[x] ikkalasi ham 1 bo'lgan x lar
 ```
-
-$1\to2$, $2\to3$, $3\to1$, $3\to4$, $5\to4$, $4\to6$ qirralarida `dfs(1, adj)` 1, 2, 3, 4, 6 uchlarini belgilaydi, `dfs(4, radj)` esa 1, 2, 3, 4, 5 ni. 5 dan 4 ga borsa bo'ladi, lekin 1 dan 5 ga yo'l yo'q. Ikki DFS birgalikda $O(n+m)$.
 
 ## Ko'p uchraydigan xatolar
 
 ### DFS yo'lini eng qisqa deb hisoblash
 
-DFS biror yo'lni topadi, uning uzunligi esa qo'shnilar tartibiga bog'liq. Namunada $t=3$ uchun `1 2 5 3` chiqadi, holbuki 1–3 qirrasi bor. Shartda "eng qisqa" yo'l so'ralsa, DFS yaramaydi.
+DFS biror yo'lni topadi, eng qisqasini emas. Namunada $t=3$ bo'lsa, `1 2 5 3` chiqadi, holbuki 1 va 3 orasida qirra bor. Shartda "eng qisqa" so'ralsa, DFS emas, keyingi darslardan biridagi usul kerak.
 
-### Otani har bir qo'shni uchun yozish
+### `parent` ni tekshiruvdan oldin yozish
 
-`parent[to] = v` qatori `if (!visited[to])` ichida turishi shart. Uni tekshiruvdan oldinga chiqarsangiz, ko'rilgan uchlarning otasi qayta yoziladi: namunada `dfs(6)` qo'shni 5 ni ko'rib, `parent[5] = 6` qiladi. Natijada zanjir $6\to5\to6\to\dots$ cheksiz aylanadi va dastur osilib qoladi.
+`parent[to] = v` qatori `if` dan oldinga chiqsa, ko'rilgan uchning otasi ham o'zgaradi. Qarshi misol: $n=2$, qirra `1 2`, $s=1$, $t=2$. `dfs(2)` da `parent[1] = 2` yoziladi va zanjir $2,1,2,1,\dots$ hech qachon tugamaydi. Tuzatish: `parent[to] = v` faqat `if` ichida.
 
-### 0-indeksli uchlarda 0 belgisi
+### Uchlar 0 dan boshlanganda 0 ni belgi qilish
 
-Uchlar 0 dan $n-1$ gacha raqamlansa, 0 — haqiqiy uch va uni "otasi yo'q" belgisi qilib bo'lmaydi: zanjir 0-uchda vaqtidan oldin to'xtaydi. Bunday masalalarda `parent` ni $-1$ bilan to'ldiring va `v != -1` bo'lguncha yuring.
+Unda 0 — haqiqiy uch va sikl unda erta to'xtaydi. Qarshi misol: qirralar `1 0`, `0 2`, $s=1$, $t=2$. `1 0 2` o'rniga `2` chiqadi. Tuzatish: `parent` ni $-1$ bilan to'ldiring va `v != -1` shartini yozing.
+
+### Rekursiya chuqurligini hisobga olmaslik
 
 > [!WARNING]
-> Rekursiv DFS chuqurligi uchlar soniga yetishi mumkin, stek hajmi esa tizimga bog'liq. Chuqurlik bir necha yuz mingdan oshishi mumkin bo'lsa (uzun zanjir, $1000\times1000$ panjara), rekursiyasiz DFS yozing.
+> Kichik testlarda hammasi ishlaydi, uzun zanjirda esa dastur yiqiladi. Biz sinaganimizda bu $2\cdot10^5$ uchli zanjirda yuz berdi. Tuzatish: chuqurlik $10^5$ dan ancha oshishi mumkin bo'lsa, rekursiyasiz DFS yozing.
 
 ## Xulosa
 
-- DFS uchga kirishda belgi qo'yadi va har bir ko'rilmagan qo'shniga chuqur kirib, qaytadi: $O(n+m)$.
-- `dfs(s)` dan keyin `visited[v] = 1` $\Leftrightarrow$ $v$ uchi $s$ dan yetib boriladigan.
-- `parent[to] = v` faqat birinchi kirishda yoziladi; $t$ dan otalar bo'ylab yurib, teskari o'girsak, $s\to t$ yo'l chiqadi. U eng qisqasi bo'lishi shart emas.
-- Rekursiya chuqurligi $n$ gacha yetadi; katta graf va panjarada `st` va `idx` bilan rekursiyasiz DFS yozing.
-- "$t$ ga qaysi uchlardan kelsa bo'ladi?" savoliga teskari grafdagi DFS javob beradi.
+- DFS ko'rilmagan qo'shniga darhol kiradi, bunday qo'shni qolmasa, orqaga qaytadi.
+- Belgi uchga kirishda qo'yiladi, shuning uchun har bir uch bir marta ko'riladi: $O(n+m)$.
+- `dfs(s)` dan keyin `visited[v] = 1` bo'lgan uchlar — aynan $s$ dan yetib boriladiganlar.
+- Yo'l $t$ dan otalar bo'ylab yurib, teskari o'girib olinadi. U eng qisqasi bo'lishi shart emas.
 
-**Qachon kerak?** "Yetib borish mumkinmi?", "qaysi uchlarga borsa bo'ladi?", "istalgan yo'lni ko'rsating", "labirintdagi maydonni toping" kabi savollarda. Keyingi darsda DFS ni har bir ko'rilmagan uchdan qayta ishga tushirib, grafni o'zaro bog'lanmagan bo'laklarga ajratamiz.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "yetib borsa bo'ladimi?", "qaysi uchlarga boradi?" | $s$ dan bitta DFS |
+| "istalgan yo'lni chiqaring" | DFS va `parent` |
+| labirint, "nechta katakka borish mumkin?" | panjarada DFS, `seen` |
+| "qaysi uchlardan $t$ ga kelsa bo'ladi?", bir tomonlama yo'llar | teskari grafda $t$ dan DFS |
+| $n$ yuz mingdan ancha katta yoki panjara $1000\times1000$ | rekursiyasiz DFS, `st` va `idx` |
+
+**Ishlamaydi:** eng qisqa yo'l so'ralsa. Buning uchun "Kenglik bo'yicha qidiruv (BFS)" darsidagi usul kerak.
+
+**Adashtirmang:** "Backtracking" darsida belgini qaytishda o'chirardik, chunki *hamma* yo'llar kerak edi. DFS da belgi qoladi: bizga *bitta* yo'l yoki uchlar ro'yxati yetadi.
+
+Keyingi darsda DFS ni har bir ko'rilmagan uchdan qayta boshlab, grafni alohida bo'laklarga ajratamiz.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
-| Chuqurlik bo'yicha qidiruv | Depth-first search (DFS) | Imkon qadar chuqur kirib, yo'l qolmaganda orqaga qaytadigan aylanib chiqish usuli. |
-| Yo'l | Path | Har ikki ketma-ket uchi qirra bilan tutashgan uchlar ketma-ketligi. |
-| Yetib boriladigan uch | Reachable vertex | $s$ dan unga yo'l mavjud bo'lgan uch. |
+| Chuqurlik bo'yicha qidiruv | Depth-first search (DFS) | Imkon qadar chuqur kirib, iloj qolmaganda orqaga qaytadigan aylanib chiqish usuli. |
+| Yo'l | Path | Har ikki yonma-yon uchi qirra bilan tutashgan uchlar ketma-ketligi. |
+| Yetib boriladigan uch | Reachable vertex | $s$ dan unga yo'l bor uch. |
 | Ota | Parent | Uchga birinchi marta qaysi uchdan kirilgani. |
-| DFS daraxti | DFS tree | `parent` ko'rsatgan qirralar to'plami. |
-| Teskari graf | Reversed graph | Barcha yo'naltirilgan qirralari teskari burilgan graf. |
+| DFS daraxti | DFS tree | Har bir uchni otasi bilan tutashtirgan qirralar to'plami. |
+| Teskari graf | Reversed graph | Hamma qirralari teskari burilgan yo'naltirilgan graf. |
 
 ### O'zingizni tekshiring
 
-1. Namunaning oxirgi qatori `6 1` bo'lsa ($s=6$, $t=1$), dastur nima chiqaradi? `parent[3]` nechaga teng bo'ladi?
-2. Namunadagi `1 2` va `1 3` qatorlari o'rnini almashtiring. Uchlar qaysi tartibda ko'riladi va $t=6$ uchun qaysi yo'l chiqadi?
-3. $n=2000$ uchli to'liq grafda (har ikki uch tutashgan) DFS ro'yxatlardagi nechta elementni ko'rib chiqadi? Rekursiya chuqurligi qancha bo'ladi?
-4. Zanjir grafda (1–2, 2–3, …, $(n-1)$–$n$) $s=1$ bo'lsa, rekursiya chuqurligi qancha? 1-uch qolgan hamma uchlar bilan tutashgan yulduz grafda-chi?
-5. $1\to2$, $2\to3$, $3\to1$, $3\to4$, $5\to4$, $4\to6$ yo'naltirilgan grafida qaysi uchlardan 3 ga yetib kelish mumkin? Buni qanday DFS bilan topasiz?
+1. Qo'lda bajaring: namunaning oxirgi qatori `6 1` bo'lsa, uchlar qaysi tartibda ko'riladi va qaysi yo'l chiqadi?
+2. 1-uch qolgan hamma uchlar bilan tutashgan yulduz grafda $s=1$. Rekursiya chuqurligi qancha? Zanjirda-chi?
+3. Bu yerda shu usul ishlaydimi? "Eng kam ko'chadan o'tib $t$ ga boring." "$t$ ga boradigan yo'l bor-yo'qligini ayting."
+4. Xato qayerda? Yo'lni chiqarishda `reverse` yozilmagan.
+5. Bir tomonlama qirralar: $1\to2$, $2\to3$, $3\to1$, $3\to4$, $5\to4$, $4\to6$. Qaysi uchlardan 3 ga yetib kelish mumkin?
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. `6`, `1 2 3 4 5 6` va `6 5 2 1`. DFS 6 → 5 → 2 → 1 → 3 tartibida kiradi, shuning uchun endi `parent[3] = 1`: ota boshlang'ich uchga bog'liq.
-2. `adj[1] = {3, 2}` bo'ladi. Ko'rish tartibi: 1, 3, 5, 2, 4, 6. Yo'l: `1 3 5 6`.
-3. $2m=2000\cdot1999=3\,998\,000$ ta element, har biri bir marta. Chuqurlik 2000: joriy uch hamma ko'rilmagan uchlarga qo'shni, shuning uchun har bir yangi uch oldingisining ichidan chaqiriladi.
-4. Zanjirda $n$: `dfs(1)` → `dfs(2)` → … → `dfs(n)` hammasi bir vaqtda faol. Yulduzda 2: `dfs(1)` ichida qolgan har bir uch uchun `dfs` chaqiriladi va u darhol qaytadi.
-5. 1, 2 va 3 (3 ning o'zi ham). Teskari graf `radj` ni quramiz va `dfs(3, radj)` ni chaqiramiz: unda $3\to2\to1$ yo'li bor (asl grafda $1\to2\to3$). 4, 5, 6 dan 3 ga strelkalar bo'ylab yo'l yo'q.
+1. Tartib: 6, 5, 2, 1, 3, 4. Yo'l: `6 5 2 1`.
+2. Yulduzda 2: har bir qo'shni uchun `dfs` chaqiriladi va darhol qaytadi. Zanjirda $n$: hamma chaqiruvlar bir vaqtda ochiq turadi.
+3. Birinchisiga yo'q: DFS yo'li uzunroq bo'lishi mumkin. Ikkinchisiga ha: `visited[t]` yetadi.
+4. Yo'l $t$ dan $s$ ga qarab chiqadi: namunada `1 2 5 6` o'rniga `6 5 2 1`.
+5. 1, 2 va 3. Teskari grafda 3 dan 2 ga, 2 dan 1 ga boriladi.
 
 </details>

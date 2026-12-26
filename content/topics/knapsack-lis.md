@@ -5,13 +5,17 @@ prerequisites: [dp-2d, binary-search]
 
 ## Kirish
 
-Sayohatga chiqyapsiz: ryukzak 6 kg dan ortiq ko'tarmaydi, narsalarning har biri o'z og'irligi va foydasiga ega. Qaysilarini olsangiz, umumiy foyda eng katta bo'ladi? Boshqa vaziyat: sportchining har kungi natijalari ketma-ket yozilgan va siz natija har safar yaxshilangan eng uzun kunlar tanlanmasini qidiryapsiz: ba'zi kunlarni tashlab ketish mumkin, tartibni buzish esa mumkin emas. Ikkala masalada ham greedy adashadi. Bu darsda ryukzak masalasini bitta massiv bilan yechishni va eng uzun o'suvchi qism ketma-ketlikni ikkilik qidiruv yordamida $O(n\log n)$ da topishni o'rganasiz.
+Sayohatga chiqyapsiz. Ryukzak 6 kg dan ortiq ko'tarmaydi, har bir narsaning o'z og'irligi va foydasi bor. Qaysilarini olasiz?
+
+Boshqa vaziyat: sportchining har kungi natijalari yozilgan. Ba'zi kunlarni tashlab, natija faqat o'sib boradigan eng uzun ro'yxatni topmoqchisiz.
+
+Ikkalasi ham DP ning mashhur masalasi. Bu darsda birinchisini bitta massiv bilan, ikkinchisini ikkilik qidiruv yordamida tez yechishni o'rganasiz.
 
 ## Muammo
 
 ### Ryukzak
 
-$n$ ta buyum bor, $i$-buyumning og'irligi $w_i$, qiymati $v_i$. Ryukzakning **sig'imi (capacity)** $W$: tanlangan buyumlarning umumiy og'irligi $W$ dan oshmasligi kerak. Har bir buyum yo olinadi, yo olinmaydi. Umumiy qiymatning eng kattasini toping. Bu **0/1 ryukzak masalasi (0/1 knapsack problem)** deyiladi.
+$n$ ta buyum bor, $i$-buyumning og'irligi $w_i$, qiymati $v_i$. Ryukzakning **sig'imi (capacity)** $W$: tanlangan buyumlar og'irligi jami $W$ dan oshmasin. Har bir buyumni yo olamiz, yo olmaymiz. Eng katta umumiy qiymatni toping. Bu **0/1 ryukzak (0/1 knapsack)** masalasi deyiladi.
 
 - **Kirish:** birinchi qatorda $n$ va $W$, keyingi $n$ ta qatorda $w_i$ va $v_i$.
 - **Chiqish:** eng katta umumiy qiymat.
@@ -34,16 +38,17 @@ Chiqish:
 8
 ```
 
-1- va 3-buyumlar: og'irlik $2+4=6$, qiymat $3+5=8$. Qiymat/og'irlik nisbati eng kattasidan boshlab oladigan greedy avval 1-buyumni ($1{,}5$), keyin 2-buyumni oladi va 7 da to'xtaydi: 4-buyum ($1{,}4$) ham, 3-buyum ham endi sig'maydi. Barcha qism to'plamlarni sinash $2^n$ ta variant, $n=100$ da $2^{100}\approx1{,}3\cdot10^{30}$.
+1- va 3-buyumlarni olamiz: og'irlik $2+4=6$, qiymat $3+5=8$. Har kilogrammi eng foydalisidan boshlasak-chi? Avval 1-buyum, keyin 2-buyum olinadi. Boshqasi sig'maydi va 7 chiqadi: greedy adashdi.
 
-### LIS
+Sodda usul — hamma to'plamlarni sinash. Ular $2^n$ ta, $n=100$ da taxminan $1{,}3\cdot10^{30}$. Vaqt qayerga ketyapti? Og'irligi bir xil bo'lgan minglab to'plam alohida-alohida davom ettiriladi, holbuki ulardan eng qimmati yetadi.
 
-$n$ ta butun sondan iborat $a_1,\dots,a_n$ massiv berilgan. "2D dinamik dasturlash" darsidagi kabi, qism ketma-ketlik — ba'zi elementlarni ularning tartibini saqlagan holda tanlash. Uning har bir elementi oldingisidan qat'iy katta bo'lsa, u **o'suvchi (increasing)** deyiladi. Eng uzun o'suvchi qism ketma-ketlik uzunligini toping. Bu **eng uzun o'suvchi qism ketma-ketlik (longest increasing subsequence, LIS)** masalasi.
+### Eng uzun o'suvchi qism ketma-ketlik
+
+$n$ ta sondan iborat $a_1,\dots,a_n$ massiv berilgan. "2D dinamik dasturlash" darsidagidek, ba'zi elementlarni o'chirib, qolganlarining tartibini saqlaymiz. Har bir qolgan son oldingisidan qat'iy katta bo'lsin. Eng ko'pi bilan nechta son qoladi? Bu **eng uzun o'suvchi qism ketma-ketlik (longest increasing subsequence, LIS)** masalasi.
 
 - **Kirish:** birinchi qatorda $n$, ikkinchi qatorda $a_1,\dots,a_n$.
 - **Chiqish:** LIS uzunligi.
-- **Cheklovlar:** $1\le n\le2\cdot10^5$, $|a_i|\le10^9$.
-- Vaqt chegarasi: 1 soniya. Xotira chegarasi: 256 MB.
+- **Cheklovlar:** $1\le n\le2\cdot10^5$, $|a_i|\le10^9$. Vaqt va xotira chegarasi o'sha.
 
 Kirish:
 
@@ -58,70 +63,112 @@ Chiqish:
 4
 ```
 
-Masalan, `1 4 5 9` yoki `3 4 5 6`; beshta elementli o'suvchi qism ketma-ketlik yo'q. Barcha qism ketma-ketliklar $2^n$ ta. Quyida ko'radigan $O(n^2)$ DP ham $n=2\cdot10^5$ da $\frac{n(n-1)}{2}\approx2\cdot10^{10}$ ta solishtirish qiladi — vaqtga sig'maydi.
+Masalan, `1 4 5 9` yoki `3 4 5 6`.
 
-## G'oya
-
-### Ryukzak: holat va o'tish
-
-$dp_{i,c}$ — birinchi $i$ ta buyumdan og'irligi $c$ dan oshmaydigan to'plam tanlanganda eng katta qiymat. Boshlang'ich holat $dp_{0,c}=0$: hech narsa olinmagan. $i$-buyum yo olinmaydi, yo olinadi:
-
-$$
-dp_{i,c}=\max\bigl(dp_{i-1,c},\ dp_{i-1,c-w_i}+v_i\bigr),
-$$
-
-ikkinchi variant faqat $c\ge w_i$ bo'lganda. Javob $dp_{n,W}$. Bu "2D dinamik dasturlash" darsidagi kabi jadval: $(n+1)\times(W+1)$ katak, vaqt $O(nW)$.
-
-### Ryukzak: bitta massiv va teskari sikl
-
-$i$-qator faqat $(i-1)$-qatorga tayanadi, shuning uchun o'tgan darsdagidek ikki qator, hatto bitta massiv `dp[c]` yetadi. $dp_{i,c}$ uchun ikki katak kerak: yuqoridagi $dp_{i-1,c}$ va undan chapdagi $dp_{i-1,c-w_i}$. Massivni **o'ngdan chapga**, $c=W$ dan $c=w_i$ gacha yangilasak, `dp[c]` hisoblanayotganda `dp[c]` ham, `dp[c - w]` ham hali eski, $(i-1)$-qatorga tegishli qiymatni saqlaydi: indeksi kichik kataklarga navbat hali kelmagan.
-
-> [!NOTE]
-> To'xtang va o'ylang: $c$ ni $w_i$ dan $W$ gacha o'sish tartibida yursak nima bo'ladi?
-
-`dp[c - w]` bu safar allaqachon $i$-buyum bilan yangilangan, demak buyum yana bir marta olinadi. Namunada 1-buyumdan keyinoq $dp_4=6$ va $dp_6=9$ chiqadi: 1-buyum ikki va uch marta olingan, javob 8 o'rniga 9. Bu boshqa masalaning yechimi: har bir buyumdan istalgancha olish mumkin bo'lgan **cheklanmagan ryukzak (unbounded knapsack)** aynan shunday yechiladi — "Dinamik dasturlashga kirish" darsidagi tangalar varianti kabi.
-
-### LIS: $O(n^2)$ yechim
-
-$f_i$ — $a_i$ bilan tugaydigan eng uzun o'suvchi qism ketma-ketlik uzunligi. Undan oldingi element biror $a_j$ ($j<i$, $a_j<a_i$) bo'ladi yoki umuman bo'lmaydi:
-
-$$
-f_i=1+\max\{f_j:\ j<i,\ a_j<a_i\},
-$$
-
-bunday $j$ bo'lmasa, $f_i=1$. Javob $f_n$ emas, $\max f_i$: LIS istalgan elementda tugashi mumkin. Namunada $f=1,1,2,1,3,4,2,4$.
+Sodda usul — bir o'lchamli DP. `f[i]` — `a[i]` bilan tugaydigan eng uzun o'suvchi qism ketma-ketlik uzunligi:
 
 ```cpp
-vector<int> f(n, 1);  // f[i] — a[i] bilan tugaydigan eng uzun o'suvchi qism ketma-ketlik
+vector<int> f(n, 1);
 for (int i = 0; i < n; i++)
     for (int j = 0; j < i; j++)
         if (a[j] < a[i]) f[i] = max(f[i], f[j] + 1);
-int ans = *max_element(f.begin(), f.end());
+// Javob: f dagi eng katta son
 ```
 
-### LIS: `tails` massivi
+$n=2\cdot10^5$ da bu $2\cdot10^{10}$ ta solishtirish, vaqtga sig'maydi. Vaqt qayerga ketyapti? Har bir yangi son oldingi hamma sonlar bilan solishtiriladi.
 
-Uzunligi bir xil ikki o'suvchi qism ketma-ketlikdan oxiri kichigi foydaliroq. Namunada 2 o'qilgach, uzunligi 2 bo'lgan ketma-ketliklar orasida `1 4` ham, `1 2` ham bor. Keyin 3 kelsa, uni faqat `1 2` ga ulash mumkin. Demak, har bir uzunlik uchun faqat eng kichik oxirni eslab qolish yetarli: `tails[k]` — shu paytgacha o'qilgan elementlardan tuzilgan, uzunligi $k+1$ bo'lgan o'suvchi qism ketma-ketliklar oxirgi elementining eng kichigi.
+## G'oya
 
-`tails` uzunligi — o'qilgan qismning LIS uzunligi. Algoritmning o'zgarmas sharti: har bir element qayta ishlangach, `tails` yana shu ta'rifga mos keladi va qat'iy o'sadi (isboti pastda). O'sgani uchun yangi $x$ uchun "Ikkilik qidiruv asoslari" darsidagi `lower_bound` bilan birinchi `tails[p] >= x` o'rinni $O(\log n)$ da topamiz:
+### Ryukzak: buyumlarni bittalab qo'shamiz
 
-- $p$ massiv oxiri bo'lsa, $x$ hamma oxirlardan katta: u eng uzun ketma-ketlikni davom ettiradi, `tails` ga qo'shiladi.
-- Aks holda `tails[p] = x`: uzunligi $p$ bo'lgan, `tails[p - 1]` $<x$ bilan tugaydigan ketma-ketlikka ($p=0$ da bo'sh ketma-ketlikka) $x$ ni ulasak, uzunligi $p+1$ va oxiri $x\le$ `tails[p]` bo'ladi.
+Ustun — ryukzak sig'imi $c$. Katakda — shu sig'imga joylanadigan eng katta qiymat. 0-qatorda hali buyum yo'q. Keyingi har bir qatorda bitta yangi buyumga ruxsat beramiz:
+
+| № | $0$ | $1$ | $2$ | $3$ | $4$ | $5$ | $6$ |
+|---|---|---|---|---|---|---|---|
+| 0 | $0$ | $0$ | $0$ | $0$ | $0$ | $0$ | $0$ |
+| 1 | $0$ | $0$ | $3$ | $3$ | $3$ | $3$ | $3$ |
+| 2 | $0$ | $0$ | $3$ | $4$ | $4$ | $7$ | $7$ |
+| 3 | $0$ | $0$ | $3$ | $4$ | $5$ | $7$ | $8$ |
+| 4 | $0$ | $0$ | $3$ | $4$ | $5$ | $7$ | $8$ |
+
+1. 1-buyum (2 kg, qiymati 3) sig'im 2 dan boshlab sig'adi.
+2. 2-buyum (3 kg, 4). Sig'im 5 da uni olsak, 2 kg joy qoladi. Oldingi qatorda 2 kg ga 3 yozilgan: $3+4=7$.
+3. 3-buyum (4 kg, 5). Sig'im 6 da olmasak 7, olsak $3+5=8$. Kattasi 8.
+4. 4-buyum (5 kg, 7). Sig'im 6 da olsak, 1 kg joy qoladi: $0+7=7$. Olmaganimiz yaxshi, 8 qoladi.
+
+**Har bir katak uchun oldingi qatordan ikki son yetadi: xuddi shu sig'imdagi va buyum og'irligicha chapdagi.**
+
+Bu ikki o'lchamli DP. $dp_{i,c}$ — birinchi $i$ ta buyumdan, og'irligi $c$ dan oshmagan holda, eng katta qiymat:
+
+$$
+dp_{i,c}=\max(dp_{i-1,c},\ dp_{i-1,c-w_i}+v_i)
+$$
+
+Masalan, $dp_{3,6}=\max(7,\ 3+5)=8$. $c<w_i$ bo'lsa, buyum sig'maydi va faqat birinchi son qoladi.
+
+Qator faqat oldingisiga tayanadi, shuning uchun bitta massiv `dp[c]` ham yetadi. Uni **o'ngdan chapga** yangilaymiz. Shunda `dp[c]` ga navbat kelganda chapdagi `dp[c - w]` hali eski, ya'ni oldingi qatordagi son bo'ladi.
 
 > [!NOTE]
-> To'xtang va o'ylang: namunada oxirida `tails` $=[1,2,5,6]$. Bu LIS ning o'zimi?
+> To'xtang va o'ylang: massivni chapdan o'ngga yangilasak, 1-buyumdan (2 kg, qiymati 3) keyin `dp[4]` nechaga teng bo'ladi?
 
-Yo'q: massivda 2 soni 5 va 9 dan keyin keladi, shuning uchun `1 2 5 6` qism ketma-ketlik emas. `tails` ning har bir katagi boshqa-boshqa ketma-ketlikning oxiri, ularning faqat soni to'g'ri. LIS ning o'zini "DP'da yo'lni tiklash" darsidagi ota usuli bilan tiklaymiz — "Variantlar" bo'limida.
+<details>
+<summary>Javobni ko'rish</summary>
+
+6 ga. `dp[2]` allaqachon 3 bo'lgan, `dp[4]` esa `dp[2] + 3`. Bitta buyum ikki marta olingan bo'lib qoladi. Namunada oxirgi javob 8 o'rniga 9 chiqadi.
+
+</details>
+
+Chapdan o'ngga yurish — boshqa masalaning yechimi. Har bir buyumdan istalgancha olish mumkin bo'lsa, masala **cheklanmagan ryukzak (unbounded knapsack)** deyiladi va aynan shunday yechiladi. "Dinamik dasturlashga kirish" darsidagi tangalar ham shunday edi.
+
+### LIS: eng kichik oxirlar
+
+Endi LIS namunasini qo'lda yechamiz. Uzunligi bir xil ketma-ketliklardan oxiri kichigi foydali: uni davom ettirish osonroq. Shuning uchun har bir uzunlikka bitta son yozamiz — shu uzunlikdagi ketma-ketliklarning eng kichik oxiri. "Son" — navbatdagi element, qolgan ustunlar — uzunliklar:
+
+| Son | $1$ | $2$ | $3$ | $4$ |
+|---|---|---|---|---|
+| $3$ | $3$ | | | |
+| $1$ | $1$ | | | |
+| $4$ | $1$ | $4$ | | |
+| $1$ | $1$ | $4$ | | |
+| $5$ | $1$ | $4$ | $5$ | |
+| $9$ | $1$ | $4$ | $5$ | $9$ |
+| $2$ | $1$ | $2$ | $5$ | $9$ |
+| $6$ | $1$ | $2$ | $5$ | $6$ |
+
+- 4 kelganda u 1 dan katta: `1 4` hosil bo'ldi, yangi uzunlik ochildi. 5 va 9 da ham shunday.
+- 2 kelganda `1 2` hosil bo'ldi. Uzunligi 2, oxiri 4 dan kichik, shuning uchun 4 o'rniga 2 yozildi.
+- 6 kelganda `1 4 5 6` hosil bo'ldi va 9 o'rniga 6 yozildi.
+
+To'rtta katak to'ldi, javob 4.
+
+**Qator doim o'sib turadi, yangi son esa undagi o'zidan kichik bo'lmagan birinchi sonning o'rniga yoziladi.**
+
+Shu qatorni `tails` deb ataymiz: `tails[k]` — uzunligi $k+1$ bo'lgan ketma-ketliklarning eng kichik oxiri. Har bir $x$ uchun:
+
+1. `tails` da $x$ dan kichik bo'lmagan birinchi sonni ikkilik qidiruv bilan topamiz.
+2. Topilsa, uni $x$ ga almashtiramiz.
+3. Topilmasa, $x$ hammasidan katta: uni oxiriga qo'shamiz.
+
+`tails` uzunligi — javob. Lekin uning o'zi LIS emas. Namunada oxirida `1 2 5 6` turibdi, massivda esa 2 soni 5 dan keyin keladi.
 
 ### Nega bu to'g'ri?
 
-**Ryukzak.** Birinchi $i$ ta buyumdan og'irligi $c$ dan oshmaydigan har bir to'plam yo $i$-buyumsiz (eng yaxshisi $dp_{i-1,c}$), yo u bilan (qolgani birinchi $i-1$ ta buyumdan, og'irligi $c-w_i$ dan oshmaydi, eng yaxshisi $dp_{i-1,c-w_i}$). Bitta massivda kamayish tartibi `dp[c]` va `dp[c - w]` ning eski qiymatlari ishlatilishini kafolatlaydi, ya'ni har bir o'tish $(i-1)$-qatordan $i$-qatorni aynan formula bo'yicha hosil qiladi.
+**Ryukzak.** Har bir to'plamda $i$-buyum yo bor, yo yo'q. Birinchi holda qolgan buyumlarga $c-w_i$ joy qoladi, ikkinchi holda hamma $c$ joy. Ikkalasining eng yaxshisi oldingi qatorda tayyor turibdi.
 
-**LIS.** `tails` qat'iy o'sadi: agar `tails[k]` $\ge$ `tails[k + 1]` bo'lsa, `tails[k + 1]` bilan tugaydigan ketma-ketlikning oxirgi elementini olib tashlaymiz. Uzunligi $k+1$ va oxiri `tails[k + 1]` dan kichik ketma-ketlik qoladi — `tails[k]` eng kichik degan ta'rifga zid. Yangilash o'zgarmas shartni saqlaydi, chunki faqat `tails[p]` o'zgaradi. $x$ bilan tugaydigan ketma-ketlik uzunligi $p+1$ dan oshmaydi: uzunroq bo'lishi uchun oxiri $x$ dan kichik, uzunligi $p+1$ bo'lgan ketma-ketlik kerak edi, lekin bunday oxirlarning eng kichigi `tails[p]` $\ge x$. Kichikroq uzunliklarda esa `tails[k]` $<x$, ya'ni $x$ ularni yaxshilamaydi.
+**LIS.** `tails` o'sib turishi tasodif emas. `1 4 5` ning oxirgi sonini olib tashlasak, oxiri 5 dan kichik, uzunligi 2 bo'lgan ketma-ketlik qoladi. Demak, uzunlik 2 dagi eng kichik oxir albatta uzunlik 3 dagidan kichik. Shuning uchun ikkilik qidiruv ishlaydi.
+
+<details>
+<summary>To'liq isbot</summary>
+
+$x$ keldi va `tails[p]` — $x$ dan kichik bo'lmagan birinchi son bo'lsin. `tails[p - 1]` $<x$, demak uzunligi $p$ bo'lgan ketma-ketlikka $x$ ni ulab, uzunligi $p+1$, oxiri $x$ bo'lganini olamiz. `tails[p]` ni $x$ ga almashtirish to'g'ri. $x$ bilan tugaydigan uzunroq ketma-ketlik yo'q: buning uchun uzunligi $p+1$, oxiri $x$ dan kichigi kerak, lekin bunday oxirlarning eng kichigi `tails[p]` $\ge x$. Kichikroq uzunliklarda oxirlar $x$ dan kichik, ular o'zgarmaydi.
+
+</details>
 
 ## Amalga oshirish
 
 ### Ryukzak
+
+Jadvalning joriy qatori kodda — `dp`, sig'im — `c`.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -133,12 +180,13 @@ int main() {
 
     int n, W;
     cin >> n >> W;
-    // dp[c] — ko'rilgan buyumlardan og'irligi c dan oshmaydigan to'plamning eng katta qiymati.
+
+    // dp[c] — og'irligi c dan oshmaydigan to'plamning eng katta qiymati.
     vector<long long> dp(W + 1, 0);
     for (int i = 0; i < n; i++) {
         int w, v;
         cin >> w >> v;
-        for (int c = W; c >= w; c--) {  // kamayish tartibi: buyum ko'pi bilan bir marta olinadi
+        for (int c = W; c >= w; c--) {  // kamayib: dp[c - w] hali eski
             dp[c] = max(dp[c], dp[c - w] + v);
         }
     }
@@ -148,181 +196,189 @@ int main() {
 }
 ```
 
-- Buyumlar o'qilishi bilan qayta ishlanadi: `dp` ning $i$-o'tishdan keyingi holati jadvalning $i$-qatori.
-- `dp` 0 bilan to'ldirilgan, chunki u "ko'pi bilan $c$" og'irlik uchun: hech narsa olmaslik ham to'g'ri to'plam.
-- `dp` — `long long`: javob $100\cdot10^9=10^{11}$ gacha yetadi, `int` esa taxminan $2{,}1\cdot10^9$ gacha sig'adi. Bitta $v_i\le10^9$ esa `int` ga sig'adi.
+- Buyum o'qilishi bilan ishlatiladi, `w` va `v` ni massivda saqlash shart emas.
+- `long long` kerak: javob $100\cdot10^9=10^{11}$ gacha yetadi.
 
 ### LIS
 
+Bu funksiya LIS uzunligini qaytaradi. `main` da massivni o'qib, uni chaqirish yetadi. `lower_bound` — "Ikkilik qidiruv asoslari" darsidagi funksiya: `x` dan kichik bo'lmagan birinchi o'rinni topadi.
+
 ```cpp
-#include <bits/stdc++.h>
-using namespace std;
-
-int main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
-
-    int n;
-    cin >> n;
-    // tails[k] — uzunligi k + 1 bo'lgan o'suvchi qism ketma-ketliklar oxirlarining eng kichigi.
+int lisLength(vector<int> a) {
+    // tails[k] — uzunligi k + 1 bo'lgan ketma-ketliklarning eng kichik oxiri.
     vector<int> tails;
-    for (int i = 0; i < n; i++) {
-        int x;
-        cin >> x;
-        auto it = lower_bound(tails.begin(), tails.end(), x);  // birinchi tails[p] >= x
-        if (it == tails.end()) tails.push_back(x);  // eng uzun ketma-ketlikni davom ettiradi
-        else *it = x;                               // uzunligi p + 1 uchun kichikroq oxir
+    for (int x : a) {
+        int p = lower_bound(tails.begin(), tails.end(), x) - tails.begin();
+        if (p == (int)tails.size()) tails.push_back(x);  // yangi uzunlik
+        else tails[p] = x;                               // kichikroq oxir
     }
-
-    cout << tails.size() << '\n';
-    return 0;
+    return tails.size();
 }
 ```
 
-- `lower_bound` — "Ikkilik qidiruv asoslari" darsidagi `firstAtLeast` ning kutubxonadagi ko'rinishi: `lo = -1`, `hi = tails.size()` shabloni bilan yozilgan qidiruv ham aynan shu o'rinni beradi.
-- `int` yetadi: qiymatlar faqat solishtiriladi, javob esa $n$ dan oshmaydi.
+- `p` — topilgan o'rin. Bunday son bo'lmasa, `p` massiv uzunligiga teng bo'ladi.
 
 ## Misol
 
-### Ryukzak
+**Ryukzak:** $W=5$, buyumlar $(2,3)$, $(3,4)$, $(4,6)$. Har bir buyumdan keyingi `dp`:
 
-Namunadagi buyumlar uchun har bir o'tishdan keyingi `dp` (bu 2D jadvalning qatorlari):
+| № | $0$ | $1$ | $2$ | $3$ | $4$ | $5$ |
+|---|---|---|---|---|---|---|
+| 1 | $0$ | $0$ | $3$ | $3$ | $3$ | $3$ |
+| 2 | $0$ | $0$ | $3$ | $4$ | $4$ | $7$ |
+| 3 | $0$ | $0$ | ? | ? | ? | ? |
 
-| `dp[c]` | $c=0$ | 1 | 2 | 3 | 4 | 5 | 6 |
-|---|---|---|---|---|---|---|---|
-| boshida | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 1-buyum $(2,3)$ | 0 | 0 | 3 | 3 | 3 | 3 | 3 |
-| 2-buyum $(3,4)$ | 0 | 0 | 3 | 4 | 4 | 7 | 7 |
-| 3-buyum $(4,5)$ | 0 | 0 | 3 | 4 | 5 | 7 | **8** |
-| 4-buyum $(5,7)$ | 0 | 0 | 3 | 4 | 5 | 7 | **8** |
+**LIS:** $a=[5,5,2,7,3,3]$, takrorlanadigan sonlar bor:
 
-2-buyumda $dp_5=\max(3,\ dp_2+4)=7$ — 1- va 2-buyumlar birga. 3-buyumda $dp_6=\max(7,\ dp_2+5)=8$ va $dp_4=\max(4,\ dp_0+5)=5$. 4-buyum hech narsani o'zgartirmaydi: $dp_6=\max(8,\ dp_1+7)=8$. 1-buyum qatorida $dp_4=3$, ya'ni buyum bir marta olingan; o'sish tartibidagi siklda bu katak 6 bo'lardi.
+| $x$ | `p` | `tails` |
+|---|---|---|
+| $5$ | 0 | $5$ |
+| $5$ | 0 | $5$ |
+| $2$ | 0 | $2$ |
+| $7$ | 1 | $2,7$ |
+| $3$ | ? | ? |
+| $3$ | ? | ? |
 
-### LIS
+Ikkinchi 5 yangi uzunlik ochmadi: qat'iy o'sish kerak, teng son davom ettirmaydi. So'roq belgilarini o'zingiz to'ldiring.
 
-Namunadagi massiv uchun `tails` ning o'zgarishi ($p$ — `lower_bound` topgan o'rin):
+<details>
+<summary>Tekshirish</summary>
 
-| $x$ | $p$ | Amal | `tails` |
-|---|---|---|---|
-| 3 | 0 | qo'shiladi | $[3]$ |
-| 1 | 0 | 3 → 1 | $[1]$ |
-| 4 | 1 | qo'shiladi | $[1,4]$ |
-| 1 | 0 | 1 → 1 | $[1,4]$ |
-| 5 | 2 | qo'shiladi | $[1,4,5]$ |
-| 9 | 3 | qo'shiladi | $[1,4,5,9]$ |
-| 2 | 1 | 4 → 2 | $[1,2,5,9]$ |
-| 6 | 3 | 9 → 6 | $[1,2,5,6]$ |
+Ryukzakning 3-qatori: $0,0,3,4,6,7$. Sig'im 5 da $\max(7,\ 0+6)=7$: eng qimmat buyum javobga kirmadi.
 
-Javob — `tails` uzunligi, 4. Ikkinchi 1 hech narsani o'zgartirmadi: qat'iy o'sishda teng element ketma-ketlikni uzaytirmaydi, `lower_bound` esa uni teng qiymat o'rniga qo'yadi. 2 dan keyin `tails[1]` $=2$: uzunligi 2 bo'lgan eng yaxshi ketma-ketlik endi `1 2`.
+LIS da ikkala 3 uchun ham `p = 1`, `tails` $=2,3$. Javob 2.
+
+</details>
 
 ## Murakkablik
 
-### Ryukzak
+**Ryukzak.** Har bir buyum uchun ko'pi bilan $W$ ta katak yangilanadi. Vaqt **$O(nW)$**: $100\cdot10^5=10^7$ ta amal. Xotira **$O(W)$**, taxminan 0,8 MB. To'liq jadval 81 MB olardi.
 
-Har bir buyum uchun ichki sikl $W-w_i+1\le W$ marta ishlaydi: vaqt **$O(nW)$**, eng ko'pi $100\cdot10^5=10^7$ ta amal. Xotira **$O(W)$**: $100\,001$ ta `long long`, taxminan 0,8 MB. To'liq 2D jadval $101\cdot100\,001$ katak, ya'ni taxminan 81 MB olardi.
-
-### LIS
-
-Har bir element uchun bitta ikkilik qidiruv, ko'pi bilan $\lceil\log_2(n+1)\rceil=18$ qadam: vaqt **$O(n\log n)$**, taxminan $2\cdot10^5\cdot18=3{,}6\cdot10^6$ ta solishtirish ($O(n^2)$ da $2\cdot10^{10}$ edi). Xotira **$O(n)$**: `tails` ko'pi bilan $n$ ta `int`, 0,8 MB.
+**LIS.** Har bir son uchun bitta ikkilik qidiruv, ko'pi bilan 18 qadam. Vaqt **$O(n\log n)$**: taxminan $3{,}6\cdot10^6$ ta solishtirish, sodda usuldagi $2\cdot10^{10}$ o'rniga. Xotira **$O(n)$**.
 
 ## Variantlar
 
-Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Kirish o'qilgan, massivlar 0-indeksli deb hisoblaymiz.
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Kirish o'qilgan, massivlar 0 dan indekslangan.
 
 ### Ryukzak: katta sig'im, kichik qiymatlar
 
-$W\le10^9$, lekin $v_i\le10^3$ bo'lsin ($n\le100$). $O(nW)$ endi $10^{11}$. Holat va qiymat o'rnini almashtiramiz: `mn[x]` — umumiy qiymati aynan $x$ bo'lgan to'plamning eng kichik og'irligi. Qiymatlar yig'indisi $V=\sum v_i\le10^5$:
+"$W\le10^9$, lekin har bir qiymat 1000 dan oshmaydi, $n\le100$."
+
+Sig'im bo'yicha jadval endi juda katta. O'rinlarni almashtiramiz: `mn[x]` — qiymati aynan $x$ bo'lgan to'plamning eng kichik og'irligi. $V$ — hamma qiymatlar yig'indisi, ko'pi bilan $10^5$:
 
 ```cpp
-const long long INF = 1e18;
+const long long INF = 1e18;  // "bunday qiymat yig'ilmaydi"
 vector<long long> mn(V + 1, INF);
 mn[0] = 0;
-for (int i = 0; i < n; i++) {
-    for (int x = V; x >= v[i]; x--) {  // yana kamayish tartibi
-        if (mn[x - v[i]] != INF) mn[x] = min(mn[x], mn[x - v[i]] + w[i]);
-    }
-}
-int ans = 0;  // og'irligi W ga sig'adigan eng katta qiymat
-for (int x = 0; x <= V; x++) if (mn[x] <= W) ans = x;
+for (int i = 0; i < n; i++)
+    for (int x = V; x >= v[i]; x--)
+        mn[x] = min(mn[x], mn[x - v[i]] + w[i]);
+int ans = 0;
+for (int x = 0; x <= V; x++)
+    if (mn[x] <= W) ans = x;  // sig'adigan eng katta qiymat
 ```
-
-Bu yerda "aynan $x$" kerak, shuning uchun boshlang'ich qiymatlar INF va javob `mn[V]` emas, og'irligi $W$ ga sig'adigan eng katta $x$. Og'irliklar yig'indisi $100\cdot10^9$ gacha — `long long`. Vaqt $O(nV)=10^7$. Namunada ham javob 8: `mn[8]` $=6$, `mn[9]` $=7>6$.
 
 ### LIS: kamaymaydigan qism ketma-ketlik
 
-Teng qo'shni elementlarga ruxsat berilsa ($a_{i_1}\le a_{i_2}\le\dots$), qism ketma-ketlik **kamaymaydigan (non-decreasing)** deyiladi. Endi $x$ ga teng oxir ham davom ettirilishi mumkin. Shuning uchun birinchi `tails[p] > x` o'rin qidiriladi: asosiy koddagi `lower_bound` o'rniga `upper_bound(tails.begin(), tails.end(), x)` yoziladi, qolgani o'zgarmaydi. $[2,2,2]$ uchun `lower_bound` 1, `upper_bound` 3 beradi. Kamayuvchi ketma-ketlik kerak bo'lsa, har bir elementni $-a_i$ ga almashtirish yetarli.
+"Eng kam nechta sonni o'chirsak, qolganlari kamaymaydigan tartibda turadi?"
+
+Har bir son oldingisidan kichik bo'lmasa, tartib **kamaymaydigan (non-decreasing)** deyiladi. Eng ko'p nechta son qolishini topsak, javob — $n$ dan shuni ayirish. LIS bu yerda yechimning bir qadami.
+
+Endi teng son ham davom ettiradi. Shuning uchun $x$ dan *katta* birinchi o'rin kerak: `lower_bound` o'rniga `upper_bound` yozamiz, qolgani o'zgarmaydi. $[1,3,3,2,3]$ da 4 ta son qoladi (`1 3 3 3`), demak 1 tasi o'chiriladi.
 
 ### LIS ning o'zini tiklash
 
-Har bir `tails[k]` qaysi elementdan kelganini `tailIdx[k]` da saqlaymiz. $a_i$ joylashganda undan oldingi element — shu paytdagi `tailIdx[p - 1]`, uni `parent[i]` ga yozamiz:
+"Eng uzun o'suvchi qism ketma-ketlikning o'zini chiqaring."
+
+"DP'da yo'lni tiklash" darsidagi ota usuli kerak. `tailIdx[k]` — `tails[k]` dagi sonning massivdagi o'rni. Son `p` ga yozilsa, undan oldingisi — shu paytdagi `tailIdx[p - 1]`:
 
 ```cpp
-vector<int> tails, tailIdx;   // tailIdx[k] — tails[k] qiymatli elementning indeksi
-vector<int> parent(n, -1);    // parent[i] — LIS da a[i] dan oldingi element indeksi
+vector<int> tails, tailIdx;
+vector<int> parent(n, -1);  // -1: oldingisi yo'q
 for (int i = 0; i < n; i++) {
     int p = lower_bound(tails.begin(), tails.end(), a[i]) - tails.begin();
-    if (p == (int)tails.size()) { tails.push_back(a[i]); tailIdx.push_back(i); }
-    else { tails[p] = a[i]; tailIdx[p] = i; }
-    if (p > 0) parent[i] = tailIdx[p - 1];  // uzunligi p bo'lgan eng yaxshi ketma-ketlik oxiri
+    if (p == (int)tails.size()) {
+        tails.push_back(a[i]);
+        tailIdx.push_back(i);
+    } else {
+        tails[p] = a[i];
+        tailIdx[p] = i;
+    }
+    if (p > 0) parent[i] = tailIdx[p - 1];
 }
 vector<int> lis;
 for (int i = tailIdx.back(); i != -1; i = parent[i]) lis.push_back(a[i]);
 reverse(lis.begin(), lis.end());
 ```
 
-`parent[i]` yozilgan paytda `tailIdx[p - 1]` — uzunligi $p$ bo'lgan zanjirning oxiri, uning indeksi $i$ dan, qiymati $a_i$ dan kichik. Keyinchalik `tailIdx` o'zgarsa ham, `parent` o'zgarmaydi va zanjir buzilmaydi. Namunada zanjir $7\to4\to2\to1$ (0-indeksli), javob `1 4 5 6`. Qo'shimcha vaqt va xotira $O(n)$. Ryukzakda tanlangan buyumlarni tiklash uchun esa bitta massiv yetmaydi: "DP'da yo'lni tiklash" darsidagidek to'liq 2D jadval kerak.
+Namunada `1 4 5 6` chiqadi.
 
 ## Ko'p uchraydigan xatolar
 
 ### Ryukzakda sikl yo'nalishi
 
-`for (int c = w; c <= W; c++)` deb yozilsa, buyum bir necha marta olinadi: namunada 8 o'rniga 9. Kod jimgina "juda yaxshi" javob beradi. Qoida: 0/1 ryukzak — kamayish, cheklanmagan — o'sish.
+`for (int c = w; c <= W; c++)` yozilsa, bitta buyum bir necha marta olinadi. Qarshi misol: bitta buyum $(1,1)$, $W=2$ — 1 o'rniga 2 chiqadi. Tuzatish: 0/1 ryukzakda $c$ kamayib boradi.
 
 ### "Aynan" va "ko'pi bilan" ni aralashtirish
 
-`dp` ni $-10^{18}$ ("imkonsiz") bilan to'ldirib, faqat `dp[0] = 0` qilsangiz, `dp[c]` "og'irligi aynan $c$" ma'nosini oladi va javob — barcha `dp[c]` ning kattasi. Bunday jadvaldan `dp[W]` ni chiqarish xato: bitta buyum $w=2$ va $W=3$ bo'lsa, `dp[3]` buyum qiymati o'rniga $-10^{18}$ ga yaqin manfiy son bo'lib qoladi.
+`dp` ni $-10^{18}$ bilan to'ldirib, faqat `dp[0] = 0` qilinsa, `dp[c]` "og'irligi *aynan* $c$" degani bo'ladi. Qarshi misol: bitta buyum $(2,3)$, $W=3$. `dp[3]` da 3 emas, katta manfiy son turadi. Tuzatish: hamma kataklarni 0 dan boshlang yoki javobni barcha `dp[c]` dan izlang.
 
-### `tails` ni LIS sifatida chiqarish
+### `tails` ni LIS deb chiqarish
 
-`tails` massivi qism ketma-ketlik bo'lishi shart emas: namunada `1 2 5 6` massivda bu tartibda uchramaydi. Ketma-ketlikning o'zi so'ralsa, `parent` bilan tiklang.
+Qarshi misol: $a=[2,3,1]$. `tails` oxirida `1 3`, massivda esa 1 soni 3 dan keyin keladi. To'g'ri javob — `2 3`. Tuzatish: LIS ning o'zi kerak bo'lsa, `parent` bilan tiklang.
+
+### `lower_bound` va `upper_bound` ni almashtirish
 
 > [!WARNING]
-> Shartdagi "o'suvchi" so'zini diqqat bilan o'qing: qat'iy o'sish ($<$) uchun `lower_bound`, kamaymaslik ($\le$) uchun `upper_bound`. Kodlar bitta so'z bilan farq qiladi, lekin $[1,3,3,2,3]$ uchun javoblar 3 va 4. Takrorlanuvchi qiymatli test bilan tekshiring.
+> Hamma sonlar har xil bo'lsa, ikkalasi bir xil javob beradi va xato ko'rinmaydi. Qarshi misol: $[2,2]$ — `lower_bound` 1, `upper_bound` 2 beradi. Tuzatish: shartni qayta o'qing. "O'suvchi" bo'lsa `lower_bound`, "kamaymaydigan" bo'lsa `upper_bound`.
 
 ## Xulosa
 
-- 0/1 ryukzak: `dp[c] = max(dp[c], dp[c - w] + v)`, $c$ — $W$ dan $w$ gacha kamayib; vaqt $O(nW)$, xotira $O(W)$.
-- Sikl yo'nalishi masalani belgilaydi: kamayish — har bir buyum bir marta, o'sish — istalgancha.
-- $W$ katta, qiymatlar kichik bo'lsa, holatni qiymat bo'yicha olamiz: `mn[x]` — eng kichik og'irlik, vaqt $O(n\sum v_i)$.
-- LIS: `tails[k]` — uzunligi $k+1$ bo'lgan ketma-ketliklarning eng kichik oxiri; u qat'iy o'sadi, har bir element `lower_bound` bilan joylanadi, vaqt $O(n\log n)$.
-- `tails` faqat uzunlikni beradi; LIS ning o'zi `parent` zanjiri bilan tiklanadi.
+- 0/1 ryukzak: `dp[c] = max(dp[c], dp[c - w] + v)`, $c$ kamayib boradi, vaqt $O(nW)$.
+- Sikl yo'nalishi masalani belgilaydi: kamayish — har buyum bir marta, o'sish — istalgancha.
+- LIS: har bir uzunlik uchun eng kichik oxirni saqlaymiz, vaqt $O(n\log n)$.
+- `tails` faqat uzunlikni beradi, LIS ning o'zi `parent` bilan tiklanadi.
 
-**Qachon kerak?** Ryukzak — "cheklangan sig'im yoki budjet, har bir narsani olish yoki olmaslik", "berilgan yig'indini tanlash mumkinmi". LIS — "eng uzun o'suvchi", "bir-birining ichiga joylashadigan narsalar zanjiri", "massivni o'suvchi qilish uchun eng kam nechta elementni o'chirish kerak" (javob $n-\text{LIS}$). Kursning keyingi bo'limida sonlar nazariyasiga qaytib, sonlarni tub ko'paytuvchilarga ajratishni o'rganamiz.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "har birini olish yoki olmaslik", sig'im yoki budjet, $nW\le10^8$ | 0/1 ryukzak, $c$ kamayib boradi |
+| "har biridan istalgancha" | cheklanmagan ryukzak, $c$ o'sib boradi |
+| sig'im $10^9$, qiymatlar kichik | jadval qiymat bo'yicha |
+| "eng uzun o'suvchi", $n\le2\cdot10^5$ | `tails` va ikkilik qidiruv |
+| "eng kam nechtasini o'chirsak, tartibda turadi" | $n$ dan eng uzun qism ketma-ketlikni ayirish |
+
+**Ishlamaydi:** sig'im ham, qiymatlar ham $10^9$ atrofida bo'lsa, jadval sig'maydi. $n\le20$ bo'lsa, "Bitmask bilan qism to'plamlarni sanash" darsidagidek hamma to'plamlarni sinang.
+
+**Adashtirmang:** o'suvchi qism *ketma-ketlikda* sonlar yonma-yon turishi shart emas. Yonma-yon turishi kerak bo'lsa, bitta sikl yetadi, `tails` kerak emas.
+
+Keyingi darsda sonlar nazariyasiga qaytamiz: sonni tub ko'paytuvchilarga ajratamiz.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
-| Ryukzak masalasi | Knapsack problem | Sig'im chegarasida umumiy qiymatni eng katta qiladigan buyumlarni tanlash. |
+| Ryukzak masalasi | Knapsack problem | Sig'imdan oshmay, eng katta qiymatli buyumlarni tanlash. |
 | 0/1 ryukzak | 0/1 knapsack | Har bir buyum ko'pi bilan bir marta olinadigan ryukzak. |
-| Cheklanmagan ryukzak | Unbounded knapsack | Har bir buyumdan istalgancha olish mumkin bo'lgan ryukzak. |
-| Sig'im | Capacity | Tanlangan buyumlar og'irligining yuqori chegarasi. |
-| Eng uzun o'suvchi qism ketma-ketlik | Longest increasing subsequence (LIS) | Elementlari qat'iy o'sib boradigan eng uzun qism ketma-ketlik. |
-| Kamaymaydigan | Non-decreasing | Har bir element oldingisidan kichik bo'lmaydigan ($\le$) tartib. |
+| Cheklanmagan ryukzak | Unbounded knapsack | Har bir buyumdan istalgancha olinadigan ryukzak. |
+| Sig'im | Capacity | Tanlangan buyumlar og'irligining chegarasi. |
+| Eng uzun o'suvchi qism ketma-ketlik | Longest increasing subsequence (LIS) | Har bir soni oldingisidan qat'iy katta bo'lgan eng uzun qism ketma-ketlik. |
+| Kamaymaydigan | Non-decreasing | Har bir soni oldingisidan kichik bo'lmagan tartib. |
 
 ### O'zingizni tekshiring
 
 1. Namunadagi to'rtta buyum uchun $W=8$ bo'lsa, javob nechaga teng? Qaysi buyumlar olinadi?
-2. Bitta buyum: $w=2$, $v=3$, $W=5$. Kamayish va o'sish tartibidagi sikllar qanday javob beradi? Qaysi biri qaysi masalaga to'g'ri?
-3. $a=[2,5,3,7,11,8,10,13,6]$ uchun `tails` ning oxirgi holatini va LIS uzunligini toping. Oxirgi `tails` LIS bo'ladimi?
-4. $[1,3,3,2,3]$ uchun `lower_bound` va `upper_bound` versiyalari qanday javob beradi? Mos qism ketma-ketliklarni yozing.
+2. Qo'lda hisoblang: $a=[2,5,3,7,11,8,10,13,6]$ uchun `tails` ning oxirgi holati va LIS uzunligi. Oxirgi `tails` LIS bo'ladimi?
+3. Xato qayerda? Sodda LIS kodida javob sifatida `f[n - 1]` chiqarilgan.
+4. Bu yerda shu usul ishlaydimi? $n\le100$ ta toshning og'irligi berilgan, har biri 1000 gacha. Ularni og'irligi teng ikki to'daga bo'lish mumkinmi?
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
 1. 11: 2- va 4-buyumlar, og'irlik $3+5=8$, qiymat $4+7=11$.
-2. Kamayishda 3 (0/1 ryukzak). O'sishda 6 — buyum ikki marta olingan; bu cheklanmagan ryukzak uchun to'g'ri javob.
-3. `tails` $=[2,3,6,8,10,13]$, uzunlik 6. Yo'q: 6 massiv oxirida turibdi. LIS, masalan, `2 3 7 8 10 13`.
-4. `lower_bound` — 3 (`1 2 3`), `upper_bound` — 4 (`1 3 3 3`).
+2. `tails` $=[2,3,6,8,10,13]$, uzunlik 6. Yo'q: 6 massiv oxirida turibdi. LIS, masalan, `2 3 7 8 10 13`.
+3. LIS oxirgi elementda tugashi shart emas. $[1,2,1]$ da 2 o'rniga 1 chiqadi. Javob — `f` dagi eng katta son.
+4. Ha. Jami og'irlik $S\le10^5$. $S$ juft bo'lsa, sig'imi $S/2$ va qiymati og'irligiga teng ryukzak yechamiz. Javob $S/2$ chiqsa, bo'lish mumkin.
 
 </details>

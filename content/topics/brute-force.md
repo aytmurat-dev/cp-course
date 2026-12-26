@@ -5,17 +5,17 @@ prerequisites: []
 
 ## Kirish
 
-Stolda 1, 4, 2, 3 yozilgan to'rtta kartochka bor. Yig'indisi 5 bo'ladigan ikkita kartochkani necha xil tanlash mumkin? Kartochkalar oz bo'lsa, barcha juftliklarni tekshirib javob topamiz. Bu darsda siz shu usulni kodga aylantirasiz va kartochkalar ko'payganda tekshiruvlar soni qanday o'sishini baholaysiz.
+Stolda to'rtta kartochka yotibdi. Ularga 1, 4, 2 va 3 sonlari yozilgan. Yig'indisi 5 bo'ladigan ikkita kartochkani necha xil tanlash mumkin? To'rtta kartochkada hamma juftlikni qo'lda ko'rib chiqsa bo'ladi. Kartochkalar 5000 ta bo'lsa-chi? 200 000 ta bo'lsa-chi?
+
+Bu darsda hamma juftlikni tekshiradigan dastur yozishni o'rganasiz. Uning vaqtga sig'ish-sig'masligini esa ishga tushirishdan oldin hisoblay olasiz.
 
 ## Muammo
 
-Sizga $n$ ta butun sondan iborat massiv va $k$ soni beriladi. Turli o'rinlarda turgan, yig'indisi $k$ ga teng elementlar juftliklari sonini toping. Juftlikdagi tartib muhim emas: birinchi va ikkinchi elementni tanlash bilan ikkinchi va birinchini tanlash bitta juftlik hisoblanadi.
-
-Bir xil qiymatli elementlar turli o'rinlarda tursa, ular alohida elementlar. Masalan, $[2, 2, 2]$ massivida yig'indisi 4 bo'lgan uchta juftlik bor: o'rinlari $(1, 2)$, $(1, 3)$ va $(2, 3)$.
+$n$ ta butun sondan iborat massiv va $k$ soni berilgan. Yig'indisi $k$ ga teng juftliklar sonini toping. Juftlik — turli o'rinlarda turgan ikki element. Ularning tartibi muhim emas: "1 va 4" bilan "4 va 1" bitta juftlik.
 
 - **Kirish:** birinchi qatorda $n$ va $k$, ikkinchi qatorda massivning $n$ ta elementi.
-- **Chiqish:** shartni qanoatlantiradigan juftliklar soni.
-- **Cheklovlar (constraints)** — kirish qiymatlarining ruxsat etilgan chegaralari: $1 \le n \le 5000$, $-10^9 \le a_i \le 10^9$, $-2 \cdot 10^9 \le k \le 2 \cdot 10^9$.
+- **Chiqish:** yig'indisi $k$ ga teng juftliklar soni.
+- **Cheklovlar:** $1\le n\le5000$, $-10^9\le a_i\le10^9$, $-2\cdot10^9\le k\le2\cdot10^9$.
 - Vaqt chegarasi: 2 soniya. Xotira chegarasi: 256 MB.
 
 Kirish:
@@ -31,41 +31,81 @@ Chiqish:
 2
 ```
 
-Mos juftliklar — qiymatlari 1 va 4 bo'lgan elementlar hamda qiymatlari 2 va 3 bo'lgan elementlar.
+Mos juftliklar: $1+4$ va $2+3$.
 
-Eng sodda reja: birinchi elementni tanlaymiz, unga sherik bo'ladigan elementlarni tekshiramiz. Keyin keyingi elementga o'tamiz. Bu masalada shu rejaning o'zi yetarli; uni amalga oshirishdan oldin bir juftlikni ikki marta sanamaslik yo'lini aniqlaymiz.
+**Cheklovlar (constraints)** — kirishdagi sonlar qanchalik katta bo'lishi mumkinligi. Usulni aynan ularga qarab tanlaymiz.
+
+Eng sodda usul — har bir elementni qolgan hamma element bilan qo'shib ko'rish:
+
+```cpp
+long long count = 0;
+for (int i = 0; i < n; i++)
+    for (int j = 0; j < n; j++)
+        if (i != j && a[i] + a[j] == k) count++;
+// Javob: count / 2
+```
+
+Ichki sikl har bir `i` uchun $n$ marta ishlaydi. $n=5000$ da jami $5000\cdot5000=25\,000\,000$ ta qadam bo'ladi.
+
+Vaqt qayerga ketyapti? Bu usul $1+4$ ni ham, $4+1$ ni ham hisoblaydi. Har bir juftlik ikki marta tekshiriladi, ishning yarmi ortiqcha.
 
 ## G'oya
 
-### Har bir juftlikni bir marta ko'rish
+### Kartochkalarni birma-bir juftlaymiz
 
-Kartochkalar misoliga qaytaylik. 1 yozilgan kartochkani 4, 2, 3 bilan tekshiramiz. Keyin 4 yozilgan kartochkani faqat undan keyingi 2 va 3 bilan tekshiramiz. Uni 1 bilan yana tekshirish shart emas — bu juftlikni oldin ko'rdik.
+Kartochkalarni qatorga teramiz: 1, 4, 2, 3. Birinchisini olib, o'ngidagi hamma kartochka bilan qo'shamiz. Keyin ikkinchisini olamiz va hokazo.
 
-**Har bir elementni faqat o'zidan keyingi elementlar bilan juftlaymiz.** Shunda element o'zi bilan tanlanmaydi va bir juftlik takrorlanmaydi.
+Jadvalda qator — olingan kartochka, ustun — unga sherik. Katakda ularning yig'indisi turibdi. × — kartochkaning o'zi, unga sherik bo'lolmaydi.
 
-Barcha mumkin bo'lgan variantlarni birma-bir tekshirish usuli **to'liq tanlash (brute force)** deyiladi. Bizda variant — ikkita turli o'rin. Uni tekshirish — shu o'rinlardagi qiymatlarni qo'shib, $k$ bilan solishtirish.
+| | $1$ | $4$ | $2$ | $3$ |
+|---|---|---|---|---|
+| **1** | × | $5$ | $3$ | $4$ |
+| **4** | | × | $6$ | $7$ |
+| **2** | | | × | $5$ |
+| **3** | | | | × |
 
-Kodda o'rinlarni 0 dan boshlab raqamlaymiz: birinchi element `a[0]`, oxirgisi `a[n - 1]`. Birinchi o'rinni $i$, ikkinchisini $j$ deb belgilasak, faqat $i < j$ bo'lgan juftliklar kerak.
+1. 1 ni olamiz: o'ngida 4, 2 va 3 bor. Uchta yig'indi chiqdi, bittasi 5 ga teng.
+2. 4 ni olamiz. Uni 1 bilan qo'shmaymiz: bu juftlikni hozirgina ko'rdik. 2 va 3 qoldi, yig'indilar 6 va 7.
+3. 2 ni olamiz. O'ngida faqat 3 bor: $2+3=5$, bu ikkinchi topilgan juftlik.
+4. 3 ning o'ngida hech kim yo'q.
 
-1. Javob hisoblagichini noldan boshlaymiz.
-2. $i$ ni 0 dan $n-1$ gacha tanlaymiz.
-3. Har bir $i$ uchun $j$ ni $i+1$ dan $n-1$ gacha tanlaymiz.
-4. $a_i + a_j = k$ bo'lsa, hisoblagichga bir qo'shamiz.
+Jami $3+2+1=6$ ta juftlikni tekshirdik, 2 tasi mos keldi. Jadvalning pastki yarmi bo'sh qoldi. U yerda xuddi shu yig'indilar teskari tartibda takrorlanardi.
+
+**Har bir elementni faqat o'zidan o'ngdagilar bilan juftlasak, har bir juftlikni aynan bir marta ko'ramiz.**
+
+### To'liq tanlash
+
+Mumkin bo'lgan barcha variantlarni birma-bir tekshirish usuli **to'liq tanlash (brute force)** deyiladi. Bizda variant — ikkita turli o'rin.
+
+O'rinlarni koddagidek 0 dan raqamlaymiz. Juftlikning chapdagi o'rni `i`, o'ngdagisi `j` bo'lsin. Demak, doim $i<j$.
+
+1. `count` ni 0 dan boshlaymiz.
+2. `i` ni 0 dan $n-1$ gacha yurgizamiz.
+3. Har bir `i` uchun `j` ni $i+1$ dan $n-1$ gacha yurgizamiz.
+4. $a_i+a_j=k$ bo'lsa, `count` ni 1 ga oshiramiz.
 
 > [!NOTE]
-> To'xtang va o'ylang: $[2, 2, 2]$ massivida ikkinchi siklni $i+1$ o'rniga $i$ dan boshlasak, nima o'zgaradi?
+> To'xtang va o'ylang: $a=[2,2,2]$, $k=4$. To'g'ri javob 3. Ichki siklni $i+1$ dan emas, $i$ dan boshlasak, javob qancha chiqadi?
 
-Har bir element o'zi bilan ham juftlanadi. Uchta haqiqiy juftlikka yana uchta noto'g'ri juftlik qo'shilib, javob 6 bo'ladi. Demak, `j = i + 1` masalaning ikki xil element tanlash talabini bajaradi.
+<details>
+<summary>Javobni ko'rish</summary>
 
-### Nega javob to'g'ri?
+6 chiqadi. Uchta haqiqiy juftlikka har bir elementning o'zi bilan "juftligi" qo'shiladi: $2+2=4$ uch marta.
 
-Istalgan ikkita turli o'rinni olaylik. Ularning biri chaproqda, ikkinchisi o'ngroqda turadi. Tashqi sikl chapdagi o'ringa kelganda, ichki sikl o'ngdagi o'ringa albatta yetib boradi. Demak, hech bir juftlik qolib ketmaydi.
+</details>
 
-Ichki sikl faqat o'ngga yuradi, shuning uchun ayni juftlik teskari tartibda qayta ko'rilmaydi. Hisoblagich esa faqat yig'indi $k$ ga teng bo'lganda oshadi. Shu sababli barcha kerakli juftliklar aynan bir martadan sanaladi.
+Demak, `j = i + 1` ikki ishni birdan bajaradi: takrorni ham, elementning o'zi bilan juftlashishini ham yo'qotadi.
+
+### Nega bu to'g'ri?
+
+Istalgan ikki o'rinni olsak, biri chapda, ikkinchisi o'ngda turadi. Masalan, 4 va 3 kartochkalari. `i` chapdagi o'ringa (4 ga) kelganda, `j` o'ngdagiga (3 ga) albatta yetadi. Demak, hech bir juftlik qolib ketmaydi. `j` chapga hech qachon yurmaydi, shuning uchun juftlik ikkinchi marta sanalmaydi.
 
 ## Amalga oshirish
 
-Quyidagi C++17 dastur yuqoridagi to'rtta qadamni bajaradi. Qiymatlar va yig'indi bilan hisoblash uchun `long long` ishlatamiz.
+Jadval qatori — tashqi sikl (`i`), qatordagi kataklar — ichki sikl (`j`).
+
+> [!NOTE] C++ eslatma: `long long`
+> `int` taxminan $2{,}1\cdot10^9$ gacha bo'lgan sonni saqlaydi. `long long` ham butun son turi, lekin taxminan $9\cdot10^{18}$ gacha sig'adi. Musobaqada katta yig'indilar uchun u ko'p kerak bo'ladi.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -99,142 +139,188 @@ int main() {
 }
 ```
 
-- `j = i + 1` o'zini o'zi tanlash va takror sanashning oldini oladi.
-- `j < n` 0 dan boshlangan indekslashga mos: `a[n]` degan element yo'q.
-- $n=1$ bo'lsa, ichki sikl ishlamaydi. Javob 0 bo'ladi, alohida shart yozish kerak emas.
+- `main` boshidagi ikki qator `cin` va `cout` ni tezlashtiradi. Ularni har bir dasturga yozib qo'yamiz.
+- Massiv 0 dan indekslangan: oxirgi element `a[n - 1]`, shuning uchun shart `j < n`.
+- $n=1$ da ichki sikl biror marta ham ishlamaydi va javob 0 chiqadi. Alohida `if` kerak emas.
 
 ## Misol
 
-$a = [1, 4, 2, 3]$ va $k=5$ uchun dastur bajaradigan barcha tekshiruvlarni yozamiz. Jadvaldagi indekslar koddagidek 0 dan boshlanadi.
+Endi $n=4$, $k=1$, $a=[2,-1,2,3]$. Bu yerda manfiy son ham, ikkita teng element ham bor.
 
-| $i$ | $j$ | $a_i + a_j$ | Yig'indi 5 ga tengmi? | Tekshiruvdan keyingi `count` |
+| № | `i` | `j` | Yig'indi | $\mathtt{count}$ |
 |---|---|---|---|---|
-| 0 | 1 | $1+4=5$ | Ha | 1 |
-| 0 | 2 | $1+2=3$ | Yo'q | 1 |
-| 0 | 3 | $1+3=4$ | Yo'q | 1 |
-| 1 | 2 | $4+2=6$ | Yo'q | 1 |
-| 1 | 3 | $4+3=7$ | Yo'q | 1 |
-| 2 | 3 | $2+3=5$ | Ha | 2 |
+| 1 | 0 | 1 | $2+(-1)=1$ | 1 |
+| 2 | 0 | 2 | $2+2=4$ | 1 |
+| 3 | 0 | 3 | $2+3=5$ | 1 |
+| 4 | 1 | 2 | $-1+2=1$ | 2 |
+| 5 | ? | ? | ? | ? |
+| 6 | ? | ? | ? | ? |
 
-$i=3$ bo'lganda o'ngda element qolmaydi. Jami oltita juftlik tekshirildi, ulardan ikkitasi mos keldi. Dastur 2 chiqaradi.
+1- va 4-qadamlarda qiymatlar bir xil: 2 va $-1$. Lekin 2 lar turli o'rinlarda turibdi, shuning uchun bular ikki xil juftlik.
+
+Oxirgi ikki qadamni o'zingiz to'ldiring. Dastur nima chiqaradi?
+
+<details>
+<summary>Tekshirish</summary>
+
+| № | `i` | `j` | Yig'indi | $\mathtt{count}$ |
+|---|---|---|---|---|
+| 5 | 1 | 3 | $-1+3=2$ | 2 |
+| 6 | 2 | 3 | $2+3=5$ | 2 |
+
+Dastur 2 chiqaradi.
+
+</details>
 
 ## Murakkablik
 
-### Tekshiruvlar sonidan Big-O ga
+### Tekshiruvlarni sanaymiz
 
-To'rtta elementda $3+2+1=6$ ta juftlikni tekshirdik. Beshta elementda $4+3+2+1=10$ ta tekshiruv bo'ladi. Umuman, $n$ ta element uchun bu son:
+4 ta elementda $3+2+1=6$ ta juftlik bor edi. $n$ ta elementda ularning soni $\frac{n(n-1)}{2}$. Masalan, $n=4$ da $\frac{4\cdot3}{2}=6$.
 
-$$
-\frac{n(n-1)}{2} = \frac{n^2-n}{2}.
-$$
+| $n$ | Juftliklar soni |
+|---|---|
+| $4$ | $6$ |
+| $1000$ | $499\,500$ |
+| $2000$ | $1\,999\,000$ |
+| $5000$ | $12\,497\,500$ |
+| $200\,000$ | $19\,999\,900\,000$ |
 
-Har bir juftlikda bitta yig'indi va taqqoslash bor. Bu yerda "tekshiruv" kompyuterning bitta buyrug'i degani emas, lekin ish hajmini baholash uchun qulay birlik.
+1000 va 2000 qatorlariga qarang: $n$ ikki baravar oshdi, ish esa to'rt baravar. Kirish kattalashganda ish miqdori qanday o'sishi **vaqt murakkabligi (time complexity)** deyiladi.
 
-Kirish hajmi oshganda bajariladigan ish miqdori qanday o'sishi **vaqt murakkabligi (time complexity)** deyiladi. Juftliklar sonida $n^2$ hadi ustun: $n$ katta bo'lganda uni ikki baravar oshirish ishni taxminan to'rt baravar oshiradi.
+### Big-O
 
-**Big-O belgilash (Big-O notation)** o'sish uchun yuqori chegara beradi: yetarlicha katta $n$ da ish miqdori ko'rsatilgan funksiyaning biror o'zgarmas karrasidan oshmaydi. Biz odatda algoritm o'sishini yaqindan ifodalovchi bahoni tanlaymiz. Shu algoritm uchun $O(n^2)$ deb yozamiz.
+Aniq formula ko'pincha kerak emas. Bizga o'sish tezligi muhim, shuning uchun:
 
-Quyidagi kabi yig'indi va darajali ifodalarda eng tez o'sadigan hadni qoldirib, o'zgarmas ko'paytuvchini olib tashlash mumkin:
+- eng tez o'sadigan qismni qoldiramiz: $n^2-n$ dan $n^2$ qoladi;
+- o'zgarmas ko'paytuvchini tashlaymiz: $\frac{n^2}{2}$ dan $n^2$ qoladi.
 
-| Ish miqdori | Odatda yoziladigan baho | Misol |
-|---|---|---|
-| $7$ | $O(1)$ | Tayyor massivning bitta elementini olish |
-| $3n+2$ | $O(n)$ | Massivni bir marta ko'rib chiqish |
-| $(n^2-n)/2$ | $O(n^2)$ | Barcha juftliklarni tekshirish |
-| $n^3$ | $O(n^3)$ | Har biri $n$ marta ishlaydigan uchta ichma-ich sikl |
+Natija $O(n^2)$ deb yoziladi. Bu yozuv **Big-O belgilash (Big-O notation)** deyiladi. U ish miqdori $n^2$ ga nisbatan tezroq o'smasligini bildiradi. $O(n)$ — massivni bir marta ko'rib chiqish. $O(1)$ — ish miqdori $n$ ga bog'liq emas, masalan bitta elementni o'qish.
 
-$O(1)$ aynan bitta amal degani emas; ish miqdori $n$ oshishiga bog'liq emasligini bildiradi. $O(n)$ bo'lgan ikkita dastur ham amalda turli tezlikda ishlashi mumkin.
-
-### Cheklovlarda tekshirish
-
-Bizning masalada eng katta $n=5000$. Shunda $5000 \cdot 4999 / 2 = 12\,497\,500$ ta juftlik tekshiriladi. Har bir tekshiruv sodda bo'lgani uchun bu yechimni berilgan vaqt chegarasida sinab ko'rish asosli.
-
-$n=200\,000$ bo'lsa, tekshiruvlar soni $19\,999\,900\,000$ taga yetadi. Xuddi shu kod odatiy bir necha soniyalik chegaralar uchun juda ko'p ish bajaradi. Demak, brute force'ning yaroqliligi masala cheklovlariga bog'liq.
+### Vaqtga sig'adimi?
 
 > [!IMPORTANT]
-> $10^8$ ta sodda amal/soniya — faqat qo'pol mo'ljal. Protsessor, kompilyator va sikl ichidagi ish natijaga ta'sir qiladi. Shu songa bo'lib aniq vaqt aytmang; chegaraga yaqin yechimni o'lchab ko'rish kerak.
+> Mo'ljal: 1 soniyada taxminan $10^8$ ta sodda amal bajariladi. Bu qo'pol baho: aniq vaqt kompyuterga va sikl ichidagi ishga bog'liq.
 
-Quyidagi jadval turli o'sishlarni taqqoslashga yordam beradi. Bu "albatta vaqtga sig'adi" jadvali emas.
+$n=5000$ da $1{,}2\cdot10^7$ ta tekshiruv bor — bemalol sig'adi. $n=200\,000$ da esa $2\cdot10^{10}$ ta. Mo'ljal bo'yicha bu 200 soniya, demak boshqa usul kerak.
 
-| Ish miqdori modeli | Misol hajm | Taxminiy miqdor |
+Quyidagi jadvalda har bir o'sish turi odatda qaysi $n$ gacha yetishi yozilgan:
+
+| Vaqt | $n$ gacha | Amallar |
 |---|---|---|
-| $n$ | $10^6$ | $10^6$ |
-| $n\log_2 n$ | $2\cdot10^5$ | $3{,}5\cdot10^6$ |
-| $n^2$ | $5000$ | $2{,}5\cdot10^7$ |
-| $n^3$ | $500$ | $1{,}25\cdot10^8$ |
-| $2^n$ | $20$ | $1\,048\,576$ |
-| $n!$ | $10$ | $3\,628\,800$ |
+| $O(n)$ | $10^6$ | $10^6$ |
+| $O(n\log n)$ | $2\cdot10^5$ | $3{,}5\cdot10^6$ |
+| $O(n^2)$ | $5000$ | $2{,}5\cdot10^7$ |
+| $O(n^3)$ | $500$ | $1{,}25\cdot10^8$ |
+| $O(2^n)$ | $20$ | $1\,048\,576$ |
+| $O(n!)$ | $10$ | $3\,628\,800$ |
 
-Masalan, $8\to4\to2\to1$ ketma-ketligida sonni uch marta ikkiga bo'ldik: $\log_2 8=3$. **Ikkilik logarifm (binary logarithm)** — 2 ni qaysi darajaga ko'targanda berilgan son chiqishini ko'rsatadi. Sonni qayta-qayta ikkiga bo'ladigan algoritmlarda shu o'sish uchraydi.
+Jadvalda ikkita yangi belgi bor:
 
-Yana bir misol: $4!=1\cdot2\cdot3\cdot4=24$. **Faktorial (factorial)** — 1 dan berilgan musbat butun songacha bo'lgan sonlarning ko'paytmasi. Bu o'sishlar boshqa darslarda uchraydi; hozir ularning miqyosi turlicha ekanini ko'rish yetarli.
+- **Ikkilik logarifm (binary logarithm)**, $\log_2 n$ — 1 hosil bo'lguncha $n$ ni necha marta ikkiga bo'lish kerakligi. $8\to4\to2\to1$ — uch marta, demak $\log_2 8=3$. Big-O da asos yozilmaydi: $\log n$.
+- **Faktorial (factorial)**, $n!$ — 1 dan $n$ gacha sonlar ko'paytmasi. $4!=1\cdot2\cdot3\cdot4=24$.
 
-Agar har bir variantni tekshirishning o'zi $n$ qadam olsa, variantlar sonini yana $n$ ga ko'paytiramiz. Masalan, $2^n$ ta variantning har biriga $n$ qadam sarflansa, vaqt $O(n2^n)$ bo'ladi. Bir nechta test bo'lsa, ularning jami ishini ham hisobga olish kerak.
+### Xotira
 
-### Xotirani hisoblash
+Kirish kattalashganda ishlatiladigan xotira qanday o'sishi **xotira murakkabligi (space complexity)** deyiladi. Biz $n$ ta son saqlaymiz: $O(n)$. Bitta `long long` 8 bayt, 5000 tasi 40 KB.
 
-Dastur $n$ ta elementli massiv saqlaydi. Elementlar ikki baravar ko'paysa, massiv uchun kerakli xotira ham ikki baravar oshadi. Kirish hajmi oshganda ishlatiladigan xotira qanday o'sishi **xotira murakkabligi (space complexity)** deyiladi.
+## Variantlar
 
-Bizda jami xotira $O(n)$. Massivdan tashqari bir nechta o'zgaruvchi bor — qo'shimcha xotira $O(1)$. Odatdagi musobaqa muhitida `long long` 8 bayt egallaydi. $5000$ ta elementning o'zi $40\,000$ bayt, taxminan 40 KB bo'ladi. Juftliklarni alohida saqlamaymiz: tekshiramiz va keyingisiga o'tamiz.
+Bu bo'limdagi kodlar to'liq dastur emas, parchalar. Ularda kirish allaqachon o'qilgan, massivlar `vector<long long>`.
+
+### Ikki xil ro'yxatdan tanlash
+
+"$n$ ta ruchka va $m$ ta daftar narxi berilgan. Bittadan olib, $k$ so'mdan oshmaydigan eng katta xarajatni toping."
+
+Endi `i` va `j` boshqa-boshqa ro'yxatda yuradi. Takror bo'lmaydi, shuning uchun `j` 0 dan boshlanadi. Sanash o'rniga eng yaxshi javobni saqlaymiz:
+
+```cpp
+long long best = -1;  // -1: hech narsa sig'madi
+for (int i = 0; i < n; i++)
+    for (int j = 0; j < m; j++)
+        if (pen[i] + book[j] <= k) best = max(best, pen[i] + book[j]);
+```
+
+Vaqt $O(nm)$.
+
+### Oxirgisini tanlamay, hisoblab topish
+
+"$n$ so'mni 1, 5 va 10 so'mlik tangalar bilan necha xil yig'ish mumkin?"
+
+Uchala sonni ham tanlash shart emas. 10 va 5 so'mliklar sonini tanlaymiz, qolgan pulni 1 so'mliklar o'zi to'ldiradi:
+
+```cpp
+long long ways = 0;
+for (int ten = 0; ten * 10 <= n; ten++)
+    for (int five = 0; ten * 10 + five * 5 <= n; five++)
+        ways++;  // qolgani 1 so'mlik tangalar
+```
+
+Bu yerda to'liq tanlash — yechimning bir qadami, ikkinchi qadami esa hisob. $n=10$ da javob 4. Bitta sikl kamaysa, ish keskin qisqaradi.
 
 ## Ko'p uchraydigan xatolar
 
-### Bir juftlikni ikki marta sanash
+### Ichki siklni 0 dan boshlash
 
-`j = 0` dan boshlash $(0,1)$ va $(1,0)$ ni alohida tekshiradi, o'zini o'zi tanlashga ham yo'l ochadi. Javobni shunchaki ikkiga bo'lish ikkinchi muammoni tuzatmaydi. To'g'risi — boshidanoq `j = i + 1` ishlatish.
+`j = 0` dan boshlansa, har bir juftlik ikki marta sanaladi. Namunada 2 o'rniga 4 chiqadi. $a=[5]$, $k=10$ da esa 0 o'rniga 1: element o'zi bilan juftlashdi. Tuzatish: `j = i + 1`.
 
-### Qiymatlar bilan o'rinlarni adashtirish
+### Teng qiymatlarni bitta deb olish
 
-Massivni `set` ga aylantirsak, $[2,2,2]$ dagi uchta elementdan bitta qiymat qoladi. Natijada uchta haqiqiy juftlik yo'qoladi. Bu masalada o'rinlar turlicha bo'lishi kerak; qiymatlar teng bo'lishi mumkin.
+Sonlarni `set` ga solsak, teng elementlar bittaga aylanadi. Qarshi misol: $a=[2,2,2]$, $k=4$. To'g'ri javob 3, `set` bilan esa 0 chiqadi. Tuzatish: qiymatlarni emas, o'rinlarni tanlang.
 
-### Son turi chegarasini tekshirmaslik
+### Yig'indi `int` ga sig'masligi
 
-Odatdagi 32 bitli `int` ning eng katta qiymati $2\,147\,483\,647$. Masalan, $2\cdot10^9+2\cdot10^9=4\cdot10^9$ unga sig'maydi. Hisob natijasi tanlangan son turiga sig'masligi **to'lib ketish (overflow)** deyiladi. Bizning masalamizning ayni cheklovlarida yig'indi va javob `int` ga sig'adi, lekin cheklovlar kengaysa, bu holat o'zgaradi.
+Natija son turiga sig'may qolishi **to'lib ketish (overflow)** deyiladi. Dastur bunda to'xtamaydi, noto'g'ri son bilan davom etadi.
 
 > [!WARNING]
-> `int` elementlar uchun `long long sum = a[i] + a[j];` yozish qo'shishdagi to'lib ketishdan himoya qilmaydi: qo'shish avval `int` da bajariladi. `1LL * a[i] + a[j]` yozing yoki bizning koddagidek elementlarni `long long` da saqlang. C++ da ishorali butun sonning to'lib ketishi ishonchli natija bermaydi.
-
-### Sikllarni faqat sanab xulosa qilish
-
-Ketma-ket turgan ikkita $n$ qadamli sikl jami $2n$ qadam, ya'ni $O(n)$ vaqt oladi. Ichma-ich sikllarda esa ichki sikl necha marta qayta bajarilishini hisoblaymiz. Tashqi sikl $n$, ichki sikl doim 10 marta ishlasa, $10n$ qadam — bu ham $O(n)$.
+> `int` elementlarda `long long s = a[0] + a[1] + a[2];` ham yordam bermaydi: qo'shish avval `int` da bajariladi. Qarshi misol: $a=[10^9,10^9,10^9]$. $3\cdot10^9$ o'rniga odatda $-1294967296$ chiqadi. Tuzatish: elementlarning o'zini `long long` da saqlang.
 
 ## Xulosa
 
-- Brute force yozishda variant nimadan iboratligini va uni qanday tekshirishni aniq belgilang.
-- To'g'rilik uchun barcha kerakli variantlar ko'rilishini, ortiqchasi sanalmasligini asoslang.
-- Vaqtni baholashda variantlar soni bilan bitta variantni tekshirish ishini birga hisoblang.
-- Big-O o'sishni ifodalaydi. Amaliy yaroqlilikni baholash uchun cheklovlar, son turlari va xotirani ham tekshiring.
+- To'liq tanlash hamma variantni birma-bir tekshiradi.
+- `j = i + 1` har bir juftlikni aynan bir marta beradi.
+- Vaqt — variantlar soni bilan bitta variantni tekshirish xarajatining ko'paytmasi.
+- Kod yozishdan oldin eng katta $n$ ni bahoga qo'yib, $10^8$ bilan solishtiring.
 
-**Qachon bu usulni o'ylab ko'rish kerak?** Mumkin bo'lgan tanlovlar soni oz bo'lsa yoki ularni tekshirish arzon bo'lsa. "Barcha juftliklar" kabi talablar yaxshi ishora, ammo oxirgi qarorni hisob-kitob beradi. Keyingi darsda tanlov ikki element bilan cheklanmagan holatlarni ko'ramiz.
+### Qachon qo'llanadi
+
+| Masalada shuni ko'rsangiz | Demak |
+|---|---|
+| "nechta juftlik", $n\le5000$ | ikki sikl, `j = i + 1` dan |
+| ikki ro'yxatdan bittadan tanlash, $nm\le10^7$ | ikki sikl, ikkalasi ham 0 dan |
+| bir nechta son tanlanadi, lekin oxirgisi qolganlaridan kelib chiqadi | oxirgisini hisoblab toping, bitta sikl kamayadi |
+| "bormi?" yoki "eng kattasi", variantlar $10^7$ atrofida | hammasini ko'rib, eng yaxshisini saqlang |
+
+**Ishlamaydi:** variantlar soni $10^8$ dan ancha katta bo'lsa. Masalan, $n=2\cdot10^5$ da barcha juftliklar $2\cdot10^{10}$ ta. Bunda massiv tartibidan yoki oldingi hisoblardan foydalanadigan usullar kerak. Ularni kursning keyingi darslarida o'rganamiz.
+
+Keyingi darsda tanlanadigan elementlar soni oldindan ma'lum bo'lmaydi: ikkita ham, o'nta ham bo'lishi mumkin.
 
 ### Atamalar
 
 | Atama | Inglizcha | Ma'nosi |
 |---|---|---|
-| Cheklovlar | Constraints | Kirish qiymatlarining masalada ruxsat etilgan chegaralari. |
-| To'liq tanlash | Brute force | Barcha mumkin bo'lgan variantlarni birma-bir tekshirish usuli. |
-| Vaqt murakkabligi | Time complexity | Kirish hajmiga qarab bajariladigan ish miqdorining o'sishi. |
-| Big-O belgilash | Big-O notation | Yetarlicha katta kirishlarda o'sishning yuqori chegarasini ifodalovchi belgilash. |
-| Ikkilik logarifm | Binary logarithm | 2 ni qaysi darajaga ko'targanda berilgan son chiqishini ko'rsatadi; $\log_2 8=3$. |
-| Faktorial | Factorial | 1 dan berilgan musbat butun songacha bo'lgan sonlarning ko'paytmasi. |
-| Xotira murakkabligi | Space complexity | Kirish hajmiga qarab ishlatiladigan xotiraning o'sishi. |
-| To'lib ketish | Overflow | Hisob natijasi tanlangan son turining chegarasidan chiqishi. |
+| Cheklovlar | Constraints | Kirishdagi sonlarning ruxsat etilgan chegaralari. |
+| To'liq tanlash | Brute force | Barcha variantlarni birma-bir tekshirish usuli. |
+| Vaqt murakkabligi | Time complexity | Kirish kattalashganda ish miqdorining o'sishi. |
+| Big-O belgilash | Big-O notation | O'sishning yuqori chegarasini ko'rsatadigan yozuv, masalan $O(n^2)$. |
+| Ikkilik logarifm | Binary logarithm | 2 ni qaysi darajaga ko'tarsak, berilgan son chiqadi; $\log_2 8=3$. |
+| Faktorial | Factorial | 1 dan berilgan songacha sonlar ko'paytmasi; $4!=24$. |
+| Xotira murakkabligi | Space complexity | Kirish kattalashganda xotira sarfining o'sishi. |
+| To'lib ketish | Overflow | Natijaning son turiga sig'may qolishi. |
 
 ### O'zingizni tekshiring
 
-Javoblarni ochishdan oldin har birini o'zingiz asoslang.
-
-1. $a=[0,0,0,0]$, $k=0$ bo'lsa, dastur nima chiqaradi? Nega?
-2. Bitta sikl $n$ marta, undan keyingi sikl $n^2$ marta ishlaydi. Jami vaqt murakkabligi qanday?
-3. $n=500$ uchun $O(n^3)$ bahodan dastur 1 soniyaga sig'ishini qat'iy aytish mumkinmi?
-4. Dastur mos juftliklar soni o'rniga kamida bitta mos juftlik borligini aniqlashi kerak bo'lsa, qayerda ertaroq to'xtash mumkin? Eng yomon holatdagi vaqt o'zgaradimi?
+1. Qo'lda hisoblang: $a=[0,0,0,0]$, $k=0$ bo'lsa, dastur nima chiqaradi?
+2. Dasturda avval $n$ qadamli bitta sikl, undan keyin alohida $n^2$ qadamli sikllar bor. Vaqt murakkabligi qanday?
+3. Bu yerda shu usul ishlaydimi? $n\le300$, "yig'indisi $k$ ga teng uchlik (uch element) bormi?" $n\le10^5$ bo'lsa-chi?
+4. Xato qayerda? "Ichma-ich ikkita sikl bor, demak $O(n^2)$." Tashqi sikl $n$ marta, ichki sikl doim 10 marta ishlaydi.
 
 <details>
 <summary>Javoblarni ko'rish</summary>
 
-1. 6 chiqaradi: $4\cdot3/2=6$ ta turli o'rinlar juftligi bor. Qiymatlar tengligi elementlarni birlashtirmaydi.
-2. $O(n^2)$: ishlar qo'shiladi, $n+n^2$ ichida kvadrat had ustun.
-3. Yo'q. $500^3=125\,000\,000$ — ish miqyosi uchun mo'ljal. Aniq vaqt sikl ichidagi amallar va ishlash muhitiga ham bog'liq.
-4. Birinchi mos juftlik topilganda to'xtash mumkin. Lekin mos juftlik umuman bo'lmasa, hammasi tekshiriladi; eng yomon holatda vaqt hamon $O(n^2)$.
+1. 6: hamma $\frac{4\cdot3}{2}=6$ juftlikning yig'indisi 0.
+2. $O(n^2)$. Ketma-ket ishlar qo'shiladi: $n+n^2$, eng tez o'sadigan qismi $n^2$.
+3. $n\le300$ da ishlaydi: uchta ichma-ich siklda $\frac{300\cdot299\cdot298}{6}=4\,455\,100$ ta uchlik bor. $n=10^5$ da esa $1{,}7\cdot10^{14}$ ta — sig'maydi.
+4. Jami $10n$ qadam, ya'ni $O(n)$. Sikllar sonini emas, qadamlar sonini sanash kerak.
 
 </details>
